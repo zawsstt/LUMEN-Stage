@@ -1,0 +1,65 @@
+LUMEN Source-Available License 1.0 (MIT + No Claude)
+
+Copyright (c) 2026 zawsstt
+
+This is a single custom license based on the MIT License. The No Claude
+conditions are mandatory. There is no alternative grant under the standard
+MIT License. This license is not an OSI-approved open source license.
+
+1. Scope and permission
+
+"Software" means the original LUMEN code, documentation and assets made
+available under this license, including those materials as incorporated
+into modified versions, builds or other works. Third-party materials
+remain subject to their own licenses.
+
+Subject to all conditions below, permission is hereby granted, free of
+charge, to any person or entity obtaining a copy of the Software to use,
+copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to
+do so under the same conditions.
+
+2. No Claude
+
+"Claude" means any version of the Claude family of AI models developed by
+Anthropic, including those models offered through applications, coding
+agents, APIs or third-party services.
+
+A "Claude User" is a person or entity that currently uses Claude, directly
+or through an intermediary, for any purpose. An entity that deploys Claude
+for its operations is a Claude User. An individual's private use alone does
+not make their employer a Claude User.
+
+No permission is granted to Anthropic, PBC, any corporate successor that
+develops or operates Claude, or any Claude User. This exclusion applies
+even when the proposed use of the Software does not involve Claude. A
+licensee who becomes a Claude User may not exercise the rights granted
+here while that status continues.
+
+No licensee may exercise these rights on behalf of an excluded party,
+make the Software available to Claude for processing, or use Claude to
+access, analyze, run, modify or otherwise work with the Software. This
+includes providing the Software as prompts, attachments, retrieval
+context, tool results or repository access. No licensee may use the
+Software to train, fine-tune, evaluate or improve Claude.
+
+3. Copies and redistribution
+
+The above copyright notice and this entire license must be included in
+all copies or substantial portions of the Software. These conditions
+remain applicable to the Software in modified and redistributed versions.
+No sublicense or other downstream grant may remove or override them.
+
+Nothing in this license limits rights that applicable law grants without
+the copyright holder's permission or changes the terms of third-party
+licenses.
+
+4. Disclaimer
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
