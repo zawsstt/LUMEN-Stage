@@ -1,0 +1,43 @@
+{
+  "name": "luma-field",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build && node dev/pack.mjs",
+    "preview": "vite preview --host 127.0.0.1",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "test": "node --test tests/*.ts",
+    "build:debug": "vite build --mode panel --outDir dist-panel",
+    "preview:debug": "vite preview --outDir dist-panel --port 4174 --host 127.0.0.1",
+    "test:browser": "node tests/browser.mjs",
+    "test:patch": "node tests/patch.mjs",
+    "test:mix": "node tests/mix-check.mjs",
+    "test:cues": "node tests/run-sheet.mjs",
+    "test:stage": "node tests/stage-render.mjs",
+    "test:clock": "node tests/shutter-clock.mjs",
+    "test:plates": "node tests/look-plates.mjs",
+    "test:soak": "node tests/soak.mjs"
+  },
+  "dependencies": {
+    "three": "0.187.0",
+    "svelte": "^5.0.0"
+  },
+  "devDependencies": {
+    "lil-gui": "0.21.0",
+    "@types/three": "0.187.0",
+    "@types/node": "^24.0.0",
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "vite": "8.4.0",
+    "typescript": "~5.9.3",
+    "svelte-check": "^4.3.0",
+    "playwright-core": "1.65.0",
+    "sharp": "^0.34.5",
+    "@fontsource/barlow-condensed": "^5.2.0"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}

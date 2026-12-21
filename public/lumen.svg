@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 874 112">
+<defs><linearGradient id="chrome" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#eefaff"/><stop offset="1" stop-color="#a3cede"/></linearGradient></defs>
+<g fill="url(#chrome)">
+<path d="M0 0H34V87H147L127 112H0Z"/>
+<path d="M153 0H187V68Q187 87 208 87H258Q279 87 279 68V0H313V70Q313 112 267 112H199Q153 112 153 70Z"/>
+<path d="M344 0H375L437 71 499 0H530V112H497V47L437 112 377 47V112H344Z"/>
+<path d="M561 0H705L685 25H561ZM561 44H689L670 68H561ZM561 87H704L684 112H561Z"/>
+<path d="M720 112V0H750L841 71V0H874V112H845L753 41V112Z"/>
+</g></svg>

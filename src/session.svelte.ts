@@ -1,0 +1,193 @@
+import { AudioEngine, tracks } from './audio'
+import type { Track } from './audio'
+import { config, type Quality } from './config/runtime'
+import type { Field } from './engine/field'
+import { clamp } from './engine/director'
+import { seats } from './engine/positions'
+import type { Photograph } from './photo'
+
+const params = new URLSearchParams(location.hash.slice(1))
+const initial = tracks.find(t=>t.id===params.get('track')) ?? tracks[0]
+const start = clamp(Number(params.get('t'))||0,0,initial.duration-.1)
+const seat = Number(params.get('seat'))-1
+const entrySeat = Number.isInteger(seat)&&seats[seat] ? seat : 1
+const quality = matchMedia('(pointer:coarse)').matches ? (navigator.hardwareConcurrency<=4?'Low':'Medium') : config.defaults.quality
+export const desk=$state({
+  ready:false, entering:false, entered:false, error:'', drawer:false, dialog:'', tab:'歌曲', full:false,
+  title:initial.title, track:initial, playing:false, pending:'', t:start, look:'L00', section:'intro',
+  position:entrySeat, x:0,z:71,yaw:0, toast:'', mic:false, gyro:false, beat:0, visible:true,
+  upload:null as Track|null, analyzing:0, failed:'', highlight:null as Photograph|null, holding:false,
+  volume:config.defaults.volume, reduceFlash:config.defaults.reduceFlash, reduceMotion:config.defaults.reduceMotion,
+  quality:quality as Quality, muted:false, queue:[] as Track[], photoFilter:'原色',
+})
+let toastTimer=0
+export function say(message:string,ms=2400){
+  desk.toast=message; clearTimeout(toastTimer); toastTimer=window.setTimeout(()=>desk.toast='',ms)
+}
+
+export class Session {
+  state={...config.defaults,...config.tiers[quality],quality:quality as Quality}
+  audio = new AudioEngine()
+  field!:Field
+  track=initial
+  time=start
+  private wasReady!:()=>void
+  private ready=new Promise<void>(resolve=>this.wasReady=resolve)
+  private at=0
+  private nextTrack:Track|null=null
+  private changing=false
+  private request=0
+  private pausedAt=start
+  private revision=0
+  constructor(){
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches) this.state.reduceMotion=true
+    try {
+      const pref=JSON.parse(localStorage.getItem('lumen-comfort')||'{}')
+      if(typeof pref.reduceMotion==='boolean') this.state.reduceMotion=pref.reduceMotion
+      if(typeof pref.reduceFlash==='boolean') this.state.reduceFlash=pref.reduceFlash
+    } catch {}
+    desk.reduceMotion=this.state.reduceMotion; desk.reduceFlash=this.state.reduceFlash
+  }
+  attach(field:Field){ this.field=field }
+  readyFrame(){ if(!desk.ready){ desk.ready=true; this.wasReady() } }
+  async enter(){
+    if(desk.entering)return
+    desk.entering=true
+    try {
+      await Promise.all([this.audio.unlock(),this.ready])
+      this.audio.updateSettings(this.state)
+      await this.play(initial,start)
+      desk.entered=true
+      document.body.classList.add('inside')
+      say(matchMedia('(pointer:coarse)').matches?'左侧摇杆移动 · 右侧滑动环顾':'W A S D 移动　·　拖动环顾　·　空格跟拍',4700)
+    } catch(e) { console.error(e); say('音频启动失败，请重试或检查浏览器的声音设置') }
+    finally { desk.entering=false }
+  }
+  private async play(track:Track,t=0){
+    const token=++this.request
+    this.changing=true
+    try{
+      await this.audio.play(track,t)
+      if(token!==this.request)return
+      this.track=track; this.time=this.pausedAt=t
+      desk.track=track; desk.t=t; desk.title=track.title
+      this.nextTrack=null; desk.pending=''
+      desk.playing=true
+    }finally{this.changing=false}
+  }
+  async choose(track:Track, immediate=false,startAt=0){
+    if(this.changing)return
+    if(desk.playing&&!immediate&&this.nextTrack?.id!==track.id){
+      this.at=this.time+Math.min(480/this.track.bpm,this.track.duration-this.time)
+      this.nextTrack=track; desk.pending=track.title
+      say('下一首　'+track.title+'　·　再选一次立即切换')
+    }else {
+      try{ await this.play(track,startAt) } catch(e){ console.error(e); say('无法播放该曲目'); this.nextTrack=null; desk.pending='' }
+    }
+  }
+  next(){
+    const q=desk.queue.shift()
+    const next=q?tracks.find(t=>t.id===q.id):tracks[(tracks.indexOf(this.track)+1)%tracks.length]
+    void this.choose(next??tracks[0],true)
+  }
+  toggle(){
+    if(this.changing)return
+    if(this.audio.playing) {this.pausedAt=this.audio.time();this.audio.pause();desk.playing=false}
+    else void this.play(this.track,this.pausedAt)
+  }
+  seek(t:number){
+    if(this.changing)return
+    this.time=this.pausedAt=clamp(t,0,this.track.duration-.02)
+    this.nextTrack=null;desk.pending=''
+    this.audio.seek(this.time);desk.t=this.time
+  }
+  tick(){
+    if(this.audio.playing)this.time=this.audio.time()
+    const left=this.at-this.time, beat=60/this.track.bpm
+    const fade=this.nextTrack?clamp((left-beat)/(7*beat)):1
+    if(this.audio.playing&&!this.changing) {
+      if(this.nextTrack && left<=.02)void this.choose(this.nextTrack,true)
+      else if(this.time>=this.track.duration-.015)this.next()
+    }
+    return fade
+  }
+  settings(){
+    const s=this.state
+    desk.quality=s.quality;desk.volume=s.volume
+    desk.reduceFlash=s.reduceFlash; desk.reduceMotion=s.reduceMotion
+    desk.playing=this.audio.playing
+    if(desk.entered)desk.t=this.time
+  }
+  quality(level:Quality){
+    Object.assign(this.state,config.tiers[level],{quality:level})
+    desk.quality=level
+    this.field.rebuild()
+  }
+  comfort(key:'reduceFlash'|'reduceMotion'){
+    desk[key]=this.state[key]=!this.state[key]
+    try{localStorage.setItem('lumen-comfort',JSON.stringify({reduceFlash:desk.reduceFlash,reduceMotion:desk.reduceMotion}))}catch{}
+  }
+  async mic(){
+    try { await this.audio.setMic(!desk.mic); desk.mic=!desk.mic }
+    catch {say('无法访问麦克风，请检查浏览器权限')}
+  }
+  async analyze(file:File){
+    const token=++this.revision
+    desk.analyzing=.01;desk.failed=''; desk.upload=null
+    try{
+      this.audio.updateSettings(this.state)
+      const track = await this.audio.analyze(file, (p:number)=>{if(token===this.revision)desk.analyzing=Math.max(p,.01)})
+      if(token===this.revision)desk.upload=track
+    }catch(e){if(token===this.revision)desk.failed=e instanceof Error?e.message:'未能解码音频'}
+    finally{if(token===this.revision)desk.analyzing=0}
+  }
+  rearrange(shift=0){
+    const edited=desk.upload
+    if(!edited)return
+    const set=this.audio.locals.get(edited.id)
+    if(!set)return
+    const next=set.arrange(this.state,edited,shift)
+    desk.upload=next
+    // A new lighting pass on the song already playing leaves the audio
+    // source, cursor, and queued track untouched.
+    if(this.track.id===next.id)desk.track=this.track=next
+  }
+  launch(at?:number){
+    if(!desk.upload)return
+    const next=$state.snapshot(desk.upload)
+    if(at===undefined&&this.track.id===next.id&&this.audio.playing){
+      desk.track=this.track=next
+    }else void this.choose(next,true,at??0)
+    desk.dialog='';desk.drawer=false
+  }
+  async photo(auto=false){
+    // Queue the exact cue frame before yielding. Keep one unencoded canvas
+    // in memory. A firework never forces a JPEG readback or loads the encoder.
+    const {id,title,artist}=this.track
+    const time=this.time,look=this.field.frame.look,filter=desk.photoFilter
+    const image=await this.field.capture()
+    desk.highlight={image,id,title,artist,time,look,filter}
+    if(auto)say('已捕捉高潮画面　·　可在拍照模式中保存')
+    else await this.save()
+  }
+  async save(){
+    const shot=desk.highlight
+    if(!shot)return
+    try {
+      const {exposePhoto}=await import('./photo')
+      const url=await exposePhoto(shot)
+      const a=document.createElement('a')
+      a.href=url;a.download='LUMEN-'+shot.id+'.jpg';a.click()
+      window.setTimeout(()=>URL.revokeObjectURL(url),15000)
+    } catch {say('照片生成失败，请重试')}
+  }
+  async share(){
+    if(!tracks.includes(this.track)){ say('本地歌曲仅可分享照片'); return }
+    const url=new URL(location.href)
+    url.hash=new URLSearchParams({artist:this.track.artist,track:this.track.id,
+      t:this.time.toFixed(3),seat:String(desk.position+1)}).toString()
+    try{await navigator.clipboard.writeText(url.href);say('已复制此刻的演出链接')}
+    catch {location.hash=url.hash; say('已将演出时刻写入地址栏')}
+  }
+}
+export const session=new Session()
