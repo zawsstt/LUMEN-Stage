@@ -10,6 +10,7 @@
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "test": "node --test tests/*.ts",
     "build:debug": "vite build --mode panel --outDir dist-panel",
+    "build:pages": "npm run build && npm run build:debug && node dev/pages.mjs",
     "preview:debug": "vite preview --outDir dist-panel --port 4174 --host 127.0.0.1",
     "test:browser": "node tests/browser.mjs",
     "test:patch": "node tests/patch.mjs",

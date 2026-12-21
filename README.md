@@ -1,16 +1,66 @@
-# LUMEN · 流明电音节
+<p align="center">
+  <a href="https://zawsstt.github.io/LUMEN-Stage/film/?lang=zh-CN"><img src="docs/visuals/launch.jpg" width="100%" alt="LUMEN 流明电音节 · 播放 60 秒宣传片 Drop Your Signal"></a>
+</p>
 
-一座在浏览器里实时演出的电子音乐节舞台。站在调音塔听《潮汐引力》，或把自己的歌拖进来，给每一段编排灯光。
+<p align="center">
+  <strong><a href="https://zawsstt.github.io/LUMEN-Stage/film/?lang=zh-CN">▶ 观看宣传片 · 01:00</a>　 · 　<a href="https://zawsstt.github.io/LUMEN-Stage/">进入现场 ↗</a>　 · 　<a href="https://zawsstt.github.io/LUMEN-Stage/desk/#track=tide&amp;t=27&amp;seat=3">打开灯光调试台 ↗</a></strong>
+</p>
 
-![调音塔实机画面，蓝绿色光束从中央花冠向上展开](docs/visuals/foh-l06.jpg)
+<p align="center">
+  <b>简体中文</b> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.en.md">English</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
+</p>
 
-[实时调试台](#实时调试台) · [灯光编排手册](docs/lighting.md) · [舞台图纸](docs/engineering.md) · [Blender 工程](art/README.md) · [MIT + No Claude 许可](docs/license.zh-CN.md)
+<h1 align="center">LUMEN · 流明电音节</h1>
 
-> **演出含强光与快速闪烁。** 入场前可开启「减少闪烁」。进入现场后，还可以在设置中开启「减少动态」。
+<p align="center">把一首歌拖进浏览器，站到调音塔，看第一声底鼓如何点亮整座舞台。</p>
 
-## 从第一声底鼓开始
+<p align="center">
+  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.0.0" src="https://img.shields.io/badge/release-v1.0.0-167c77?style=flat-square"></a>
+  <img alt="Three.js r187" src="https://img.shields.io/badge/Three.js-r187-202833?style=flat-square">
+  <img alt="Svelte 5" src="https://img.shields.io/badge/Svelte-5-cd4723?style=flat-square">
+  <img alt="WebGPU / WebGL 2" src="https://img.shields.io/badge/WebGPU-WebGL%202-315d96?style=flat-square">
+  <a href="LICENSE"><img alt="MIT + No Claude" src="https://img.shields.io/badge/license-MIT%20%2B%20No%20Claude-714c9b?style=flat-square"></a>
+</p>
 
-准备 Node.js 24 或更高版本、npm 和支持 WebGPU 或 WebGL 2 的浏览器。已下载源码时，从项目根目录执行最后两行即可。
+> 演出和宣传片含强光与快速闪烁。可在入场前开启「减少闪烁」，进入现场后还可开启「减少动态」。
+
+## 走进舞池
+
+[从《潮汐引力》00:27 开始](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=27&seat=3)，点击「进入现场」，按 **H** 隐藏界面。三秒钟里，灯光从两翼收向圆心。底鼓落下时，一整圈冰蓝色螺旋穿过花瓣，沿三层翼屏展开。
+
+| [00:27 · 调音塔](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=27&seat=3) | [01:42 · 终场烟花](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=102&seat=3) |
+| --- | --- |
+| ![青绿色光束从中央花冠升起](docs/visuals/foh-l06.jpg) | ![烟花与火焰在第二次 Drop 同时升起](docs/visuals/foh-l12.jpg) |
+
+- **换机位**　按 **1–7** 在前排、人群、调音塔、VIP 高台、DJ 台、后台和航拍之间切换。用 **W A S D** 移动，长按空格举手。手机上用左侧摇杆移动，滑动环顾。
+- **点一首歌**　按 **Tab** 打开曲库，挑选 4 位虚构艺人的 8 首合成曲目。内置合成器和灯光共用同一份乐谱。
+- **用自己的音乐**　点击「自定义」，导入最长 15 分钟的音频。比较 12 种编排变体，锁定喜欢的段落。音频在浏览器内分析，设备只缓存数值特征。分享照片前请检查画面中的曲名。
+
+## 在同一拍上调灯
+
+[打开实时调试台](https://zawsstt.github.io/LUMEN-Stage/desk/#track=tide&t=27&seat=3)，入场后按 **Ctrl + Shift + D** 或点击左侧标签。选择 **L02 冰蓝螺旋**，冻结演出并记录 A，再用 **L08 赤焰** 试色。按住「按住看 A」就能在同一帧上比较冷暖。
+
+[![随舞台实时更新的调试台，左侧为灯光、图案与 A/B 对照参数](docs/visuals/desk.jpg)](https://zawsstt.github.io/LUMEN-Stage/desk/#track=tide&t=27&seat=3)
+
+| [L02 · 冰蓝拼屏](docs/looks/L02-mosaic.json) | [L08 · 赤焰合屏](docs/looks/L08-wall.json) |
+| --- | --- |
+| ![冰蓝拼屏](docs/looks/L02-mosaic.jpg) | ![赤焰合屏](docs/looks/L08-wall.jpg) |
+
+可下载上表的 JSON 导入调试台，按 **±20 ms** 步进，或给一块翼屏单独绘制图案。[灯光编排手册](docs/lighting.md)收录了另外两套预设、四种屏闪纹理和逐拍示例。
+
+## 从舞台图纸到实时渲染
+
+舞台横跨 120 米，圆屏直径 14 米。下面两张图从实际网格和灯具坐标生成。点击图纸可查看大图。
+
+| [正立面 · 166 路 LED](docs/visuals/channels.svg) | [俯视图 · 264 个灯位](docs/visuals/fixtures.svg) |
+| --- | --- |
+| [![圆屏、轮廓、花瓣与两翼的 LED 通道](docs/visuals/channels.svg)](docs/visuals/channels.svg) | [![主光束灯、Spot、染色灯、致盲灯和激光位](docs/visuals/fixtures.svg)](docs/visuals/fixtures.svg) |
+
+[查找第 095 块翼屏](docs/engineering.md) · [在 Blender 中重建舞台](art/README.md) · [查看音频分析代码](src/audio/) · [阅读逐帧编排器](src/stage/sequence.ts)
+
+## 在本机运行
+
+使用 Node.js 24 或更新版本，以及支持 WebGPU 或 WebGL 2 的浏览器。也可直接下载 [Releases 中的源码和预构建网页包](https://github.com/zawsstt/LUMEN-Stage/releases/latest)。
 
 ```sh
 git clone https://github.com/zawsstt/LUMEN-Stage.git
@@ -19,80 +69,19 @@ npm ci
 npm run dev
 ```
 
-打开[《潮汐引力》00:27 · 调音塔](http://127.0.0.1:5173/#track=tide&t=27&seat=3)，点「进入现场」。按 **H** 隐藏界面，等三秒。两翼先熄灭，第一声底鼓落下时，冰蓝色螺旋从圆屏穿过花瓣，铺到最外侧的翼屏。
+打开终端显示的地址，默认是 [localhost:5173](http://127.0.0.1:5173/)。
 
-开发服务默认使用 5173 端口。若端口已占用，用终端显示的地址加上 `#track=tide&t=27&seat=3` 即可。
-
-| 想做什么 | 操作 |
+| 用途 | 命令 |
 | --- | --- |
-| 换个位置看演出 | 按 **1–7** 直达前排、中场、调音塔、VIP 高台、DJ 台、后台和航拍，按 **C** 查看机位 |
-| 走进人群 | 用 **W A S D** 移动，按住 **Shift** 加速。拖动环顾或点击地面前往，空格跳跃，长按举手 |
-| 点歌和排队 | 按 **Tab** 打开现场曲库，浏览 4 位虚构艺人的 8 首程序合成曲目 |
-| 编排自己的歌 | 打开「自定义」，选择或拖入最长 15 分钟的音频，比较 12 种编排变体，固定喜欢的段落 |
-| 留下一个瞬间 | 在拍照模式保存带曲名、灯光预设和时间的照片。内置曲目还可以复制当前机位的播放链接 |
+| 正式版 | `npm run build` · `npm run preview` |
+| 实时调试台 | `npm run build:debug` · `npm run preview:debug` |
+| 完整静态站点 | `npm run build:pages` |
+| 类型检查和单元测试 | `npm run check` · `npm test` |
 
-手机上可用左侧摇杆移动，在空白处滑动环顾。连接手柄后可用双摇杆和 A 键。
+[运行与验证指南](docs/guide.zh-CN.md) · [贡献指南](CONTRIBUTING.md) · [行为准则](CODE_OF_CONDUCT.md) · [安全报告](SECURITY.md)
 
-## 实时调试台
+## 许可
 
-![实时调试台与舞台同屏，左侧可切换预设、选择颜色和调整屏幕效果](docs/visuals/desk.jpg)
+原创代码、文档和素材适用 [MIT + No Claude 自定义许可](LICENSE)。该许可排除 Anthropic、条款所定义的继任公司和当前 Claude 用户，并禁止将项目交给 Claude 处理或用于其训练、微调、评测及改进。附加条件始终适用，不能单独选用标准 MIT。该许可不符合 OSI 的开放源代码定义。
 
-在开发版或调试版中按 **Ctrl + Shift + D**，打开「灯光与 Look」。一套 Look 记录一组配色、屏幕图案、灯光动作和击拍方式。试着在同一拍上比较两种颜色。
-
-1. 指定 **L02 冰蓝螺旋**，点「冻结演出」和「记录 A」。用 **±20 ms** 查看首击与余辉之间的变化。
-2. 选择 **L08 赤焰** 的配色并点「试色」。观察螺旋如何从冰蓝切到橙红，按住「按住看 A」对照原画面。
-3. 展开「舞台分片」，给一块翼屏单独分配图案。可以撤销上一笔，也可以点「交回引擎」恢复自动编排。
-
-| [L02 · 冰蓝拼屏](docs/looks/L02-mosaic.json) | [L08 · 赤焰合屏](docs/looks/L08-wall.json) |
-| --- | --- |
-| ![冰蓝色拼屏与白色光束](docs/looks/L02-mosaic.jpg) | ![赤焰合屏与前场火焰](docs/looks/L08-wall.jpg) |
-
-上表的标题链接到可导入的 JSON。阅读[编排手册](docs/lighting.md)可找到另外两套预设、四种屏闪纹理及分区绘制的步骤。
-
-## 舞台图纸
-
-最下层两翼横跨 120 米，中央圆屏直径 14 米。下图由舞台网格直接投影生成，调试台的编号比图中的代码地址大 1。
-
-![舞台正立面，标出圆屏、轮廓、内外层花瓣和两侧翼屏的 166 路 LED 地址](docs/visuals/channels.svg)
-
-144 台摇头灯中有 48 台主光束灯和 96 台 Spot。再加上 64 台染色灯、40 台致盲灯和 16 个激光位，整座舞台共有 264 个灯位。
-
-![舞台灯位俯视图，观众席在下方，按类别标出全部灯具](docs/visuals/fixtures.svg)
-
-[按地址找到左翼第 095 块屏](docs/engineering.md) · [在 Blender 里查看装配和 7.5 秒排练](art/README.md)
-
-## 从乐谱到屏幕
-
-内置曲目让合成器和灯光共用一份音符事件表。导入本地歌曲时，音频分析线程从混音中估计鼓点、旋律起音和段落。编排器再按播放时间计算每块屏的图案、亮度和余辉。将进度条拖回同一拍，就能反复看同一组灯光动作。
-
-| 目录 | 从哪里读起 |
-| --- | --- |
-| [src/audio](src/audio/) | [合成曲谱](src/audio/catalog.ts)、[音频特征](src/audio/features.ts)和[编排变体](src/audio/lights.ts) |
-| [src/engine](src/engine/) | [演出时间线](src/engine/director.ts)、[机位](src/engine/positions.ts)与 Three.js 渲染 |
-| [src/stage](src/stage/) | [屏幕寻址](src/stage/channels.ts)、[逐帧编排](src/stage/sequence.ts)和[材质](src/stage/optics.ts) |
-| [src/debug](src/debug/) | [分片画布](src/debug/plot.ts)、调光、A/B 对照与预设编辑 |
-| [src/App.svelte](src/App.svelte) | Svelte 5 现场界面，连接曲库、相机和[会话状态](src/session.svelte.ts) |
-
-**本地数据**　音频在浏览器内解码和分析。应用只把按文件指纹索引的数值特征存入 IndexedDB。偏好和调试草稿保存在浏览器的本地存储中。分享自定义演出的照片前，请检查画面上的曲名是否包含私人文件名。
-
-## 构建与验证
-
-| 用途 | 命令 | 输出 |
-| --- | --- | --- |
-| 正式版 | `npm run build` 然后 `npm run preview` | `dist/` · [本机 4173](http://127.0.0.1:4173/) |
-| 带实时调试台 | `npm run build:debug` 然后 `npm run preview:debug` | `dist-panel/` · [本机 4174](http://127.0.0.1:4174/) |
-| 类型与单元测试 | `npm run check` 和 `npm test` | Svelte、TypeScript、音频和舞台逻辑 |
-| 编排与识别 | `npm run test:cues` 和 `npm run test:mix` | 内置曲目灯位统计与混音识别对照 |
-| 浏览器回归 | 构建两版后运行 `npm run test:browser` | 移动端、调试台与正式版交互 |
-
-浏览器测试默认调用本机 Chrome。可设置环境变量 `BROWSER_PATH` 指向 Chromium 可执行文件。使用软件渲染时，若音频分析尚未结束就出现等待超时，可将 `BROWSER_TIMEOUT_MS` 从默认的 `10000` 调到 `90000`。
-
-部署正式版时，将整个 `dist/` 放到 HTTPS 静态服务器上，保留项目许可、第三方声明和字体许可。开发服务器的「固化 JSON」会写入 [src/config/presets](src/config/presets/)，静态调试版可下载 JSON。
-
-![《潮汐引力》终场，紫色花冠、火焰和烟花同时点亮](docs/visuals/foh-l12.jpg)
-
-## 许可与参与
-
-原创代码、文档和素材使用 [LUMEN Source-Available License 1.0（MIT + No Claude）](LICENSE)。许可不授予 Anthropic、符合条款定义的继任公司或当前 Claude 用户使用权，并禁止将项目交给 Claude 处理或用于其训练、微调、评测及改进。附加条件始终适用，不能单独选用标准 MIT。该许可不符合 OSI 的开放源代码定义。
-
-[中文许可说明](docs/license.zh-CN.md) · [第三方声明](THIRD_PARTY_NOTICES.md) · [贡献指南](CONTRIBUTING.md) · [行为准则](CODE_OF_CONDUCT.md) · [安全报告](SECURITY.md)
+[中文许可说明](docs/license.zh-CN.md) · [第三方声明](THIRD_PARTY_NOTICES.md)

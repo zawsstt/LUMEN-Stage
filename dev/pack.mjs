@@ -22,12 +22,17 @@ for(const file of list) {
 const version = hash.digest('hex').slice(0,14)
 const pattern = /\/local-|analysis\.worker|photo-|\.(wasm|md)$/
 const urls = list.map(f=>'./'+f.replaceAll('\\','/')).filter(f=> !pattern.test(f))
-const sw = `const name = 'lumen-${version}', files = ${JSON.stringify(urls)};
+const sw = `const scope = new URL(self.registration.scope);
+const prefix = 'lumen:' + scope.pathname + ':';
+const name = prefix + '${version}', files = ${JSON.stringify(urls)};
 self.addEventListener('install',e=>e.waitUntil(caches.open(name).then(c=>c.addAll(files)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('lumen-')&&k!==name).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(prefix)&&k!==name).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
  const r=e.request, u=new URL(r.url);
  if(r.method!=='GET'||u.origin!==location.origin||!r.url.startsWith(self.registration.scope)) return;
+ // The player, MP4 range requests and license documents are separate resources.
+ const home=u.pathname===scope.pathname || u.pathname===scope.pathname+'index.html';
+ if((r.mode==='navigate' && !home) || r.headers.has('range') || u.pathname.startsWith(scope.pathname+'film/')) return;
  const key=r.mode==='navigate'?'./index.html':r;
  e.respondWith(caches.open(name).then(async c=>{
    // Immutable local files do not vary by request Origin. A module preload
@@ -35,7 +40,7 @@ self.addEventListener('fetch',e=>{
    const hit=await c.match(key,{ignoreVary:true});
    if(hit) return hit;
    const res=await fetch(r);
-   if(res.ok && u.pathname.includes('/assets/')) await c.put(key,res.clone());
+   if(res.ok && u.pathname.startsWith(scope.pathname+'assets/')) await c.put(key,res.clone());
    return res;
  }));
 });`

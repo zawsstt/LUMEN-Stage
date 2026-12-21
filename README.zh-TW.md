@@ -1,0 +1,87 @@
+<p align="center">
+  <a href="https://zawsstt.github.io/LUMEN-Stage/film/?lang=zh-TW"><img src="docs/visuals/launch.jpg" width="100%" alt="LUMEN 流明電音節 · 播放 60 秒宣傳片 Drop Your Signal"></a>
+</p>
+
+<p align="center">
+  <strong><a href="https://zawsstt.github.io/LUMEN-Stage/film/?lang=zh-TW">▶ 觀看宣傳片 · 01:00</a>　 · 　<a href="https://zawsstt.github.io/LUMEN-Stage/">進入現場 ↗</a>　 · 　<a href="https://zawsstt.github.io/LUMEN-Stage/desk/#track=tide&amp;t=27&amp;seat=3">開啟燈光控制台 ↗</a></strong>
+</p>
+
+<p align="center">
+  <a href="README.md">简体中文</a> · <b>繁體中文</b> · <a href="README.en.md">English</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
+</p>
+
+<h1 align="center">LUMEN · 流明電音節</h1>
+
+<p align="center">將一首歌拖進瀏覽器，站上調音塔，看第一聲大鼓如何點亮整座舞台。</p>
+
+<p align="center">
+  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.0.0" src="https://img.shields.io/badge/release-v1.0.0-167c77?style=flat-square"></a>
+  <img alt="Three.js r187" src="https://img.shields.io/badge/Three.js-r187-202833?style=flat-square">
+  <img alt="Svelte 5" src="https://img.shields.io/badge/Svelte-5-cd4723?style=flat-square">
+  <img alt="WebGPU / WebGL 2" src="https://img.shields.io/badge/WebGPU-WebGL%202-315d96?style=flat-square">
+  <a href="LICENSE"><img alt="MIT + No Claude" src="https://img.shields.io/badge/license-MIT%20%2B%20No%20Claude-714c9b?style=flat-square"></a>
+</p>
+
+> 演出和宣傳片含強光與快速閃爍的畫面。入場前可開啟「減少閃爍」，進入現場後還可開啟「減少動態」。
+
+## 走進舞池
+
+[從〈潮汐引力〉00:27 開始](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=27&seat=3)，點選「進入現場」，按 **H** 隱藏介面。接下來三秒，燈光從兩翼收向圓心。大鼓一響，冰藍色的螺旋光紋便穿過花瓣，沿著兩翼的三層螢幕向外展開。
+
+| [00:27 · 調音塔](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=27&seat=3) | [01:42 · 終場煙火](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=102&seat=3) |
+| --- | --- |
+| ![青綠色光束從中央花冠升起](docs/visuals/foh-l06.jpg) | ![煙火與火焰在第二次 Drop 同時升起](docs/visuals/foh-l12.jpg) |
+
+- **切換視角**　按 **1–7** 在前排、人群、調音塔、VIP 高台、DJ 台、後台與空拍視角間切換。用 **W A S D** 移動，按住空白鍵舉手。手機上用左側搖桿移動，滑動畫面環顧四周。
+- **點一首歌**　按 **Tab** 開啟曲庫，從 4 位虛構藝人的 8 首合成曲目中挑一首。內建合成器和燈光系統共用同一份樂譜。
+- **用自己的音樂**　點選「自訂」（介面顯示為「自定义」），匯入最長 15 分鐘的音檔。比較 12 種燈光編排，鎖定喜歡的段落。瀏覽器會在本機分析音訊，裝置只快取分析出的特徵數值。分享照片前，請先檢查畫面中的曲名。
+
+## 在同一拍上微調燈光
+
+[開啟即時燈光控制台](https://zawsstt.github.io/LUMEN-Stage/desk/#track=tide&t=27&seat=3)，入場後按 **Ctrl + Shift + D** 或點選左側標籤。選擇 **L02 冰藍螺旋**，凍結演出並點選「記錄 A」，再用 **L08 赤焰** 試色。長按「按住看 A」即可在同一畫格比較冷暖色調。
+
+[![與舞台同步更新的燈光控制台，左側可調整燈光、圖案與 A/B 比對設定](docs/visuals/desk.jpg)](https://zawsstt.github.io/LUMEN-Stage/desk/#track=tide&t=27&seat=3)
+
+| [L02 · 冰藍拼接螢幕](docs/looks/L02-mosaic.json) | [L08 · 赤焰全景螢幕](docs/looks/L08-wall.json) |
+| --- | --- |
+| ![冰藍拼接螢幕](docs/looks/L02-mosaic.jpg) | ![赤焰全景螢幕](docs/looks/L08-wall.jpg) |
+
+從上表的連結下載 JSON 預設檔，再匯入燈光控制台。試著用 **±20 ms** 微調播放位置，或單獨為側翼的一塊螢幕繪製圖案。[燈光編排手冊](docs/lighting.md)還收錄了另外兩組預設、四種螢幕閃光紋理和逐拍範例。
+
+## 從舞台圖面到即時算圖
+
+舞台橫跨 120 公尺，中央圓形螢幕的直徑為 14 公尺。下方兩張圖直接取自舞台模型的網格與燈具座標。點選圖面即可放大查看。
+
+| [正立面圖 · 166 路 LED](docs/visuals/channels.svg) | [俯視圖 · 264 個燈位](docs/visuals/fixtures.svg) |
+| --- | --- |
+| [![圓形螢幕、外框、花瓣與兩翼的 LED 通道](docs/visuals/channels.svg)](docs/visuals/channels.svg) | [![主光束燈、聚光燈、染色燈、觀眾燈和雷射燈的位置](docs/visuals/fixtures.svg)](docs/visuals/fixtures.svg) |
+
+[找出編號 095 的左翼螢幕](docs/engineering.md) · [在 Blender 中重建舞台](art/README.md) · [查看音訊分析程式碼](src/audio/) · [閱讀逐格燈光編排程式](src/stage/sequence.ts)
+
+## 在本機執行
+
+請使用 Node.js 24 或更新版本，以及支援 WebGPU 或 WebGL 2 的瀏覽器。也可以直接從 [Releases 下載原始碼和已建置的網站套件](https://github.com/zawsstt/LUMEN-Stage/releases/latest)。
+
+```sh
+git clone https://github.com/zawsstt/LUMEN-Stage.git
+cd LUMEN-Stage
+npm ci
+npm run dev
+```
+
+開啟終端機顯示的網址，預設為 [localhost:5173](http://127.0.0.1:5173/)。
+
+| 用途 | 指令 |
+| --- | --- |
+| 正式版 | `npm run build` · `npm run preview` |
+| 即時燈光控制台 | `npm run build:debug` · `npm run preview:debug` |
+| 完整靜態網站 | `npm run build:pages` |
+| 型別檢查與單元測試 | `npm run check` · `npm test` |
+
+[執行與驗證指南](docs/guide.zh-CN.md) · [貢獻指南](CONTRIBUTING.md) · [行為準則](CODE_OF_CONDUCT.md) · [回報安全性問題](SECURITY.md)
+
+## 授權
+
+原創程式碼、文件和素材適用 [MIT + No Claude 自訂授權條款](LICENSE)。Anthropic、條款所定義的繼受公司及目前使用 Claude 的個人或組織均未獲授權。條款禁止將本專案交由 Claude 處理，也禁止用本專案訓練、微調、評測或改進 Claude。附加條件始終適用，無法單獨選用標準 MIT 授權。本授權不符合 OSI 的開放原始碼定義。
+
+[中文授權說明](docs/license.zh-CN.md) · [第三方聲明](THIRD_PARTY_NOTICES.md)

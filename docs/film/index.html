@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060b11">
+<meta name="description" content="A 60-second tour of LUMEN, a real-time electronic music festival in your browser.">
+<meta property="og:title" content="LUMEN — Drop Your Signal">
+<meta property="og:image" content="https://zawsstt.github.io/LUMEN-Stage/film/launch.jpg">
+<title>LUMEN · Drop Your Signal</title>
+<link rel="icon" href="../lotus.svg">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:16px/1.55 system-ui,sans-serif;background:#060b11;color:#edf9ff}
+body{margin:auto;max-width:1344px;padding:0 clamp(16px,4vw,64px) 36px;background:radial-gradient(ellipse at top,#0e202e,transparent 76%)}
+header,nav,.bar,footer{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{height:clamp(60px,9vh,94px)}header img{display:block;width:clamp(126px,14vw,178px)}
+a{color:inherit;text-decoration:none}a:hover{color:#8ce7ff}a:focus-visible,select:focus-visible{outline:2px solid #8ce7ff;outline-offset:4px}
+select{font:inherit;font-size:14px;border:1px solid #385364;border-radius:6px;padding:6px 9px;background:#0a141d;color:#c9e5f5}
+.screen{position:relative;background:#000;aspect-ratio:16/9;max-width:calc((100svh - 216px)*16/9);min-width:58%;margin:auto;box-shadow:0 15px 60px #0006}
+video{display:block;width:100%;height:100%;object-fit:contain}
+#start{position:absolute;inset:0 0 20%;width:100%;height:80%;padding:0;border:0;background:transparent;cursor:pointer}
+#start:focus-visible{outline:3px solid #8ce7ff;outline-offset:-4px}
+.bar{padding:24px 0 21px;border-bottom:1px solid #24333e;flex-wrap:wrap}
+p,h1{margin:0}h1{font-size:clamp(24px,3vw,34px);font-weight:620;letter-spacing:-.04em}
+small{color:#92cbe4;font:12px/1.6 ui-monospace,monospace;letter-spacing:.12em}
+nav{gap:12px;flex-wrap:wrap}nav a{padding:11px 20px;border-radius:999px;border:1px solid #3f5869;font-weight:550;font-size:15px}
+.primary{background:#b9f2ff;color:#07161e;border-color:#b9f2ff}.primary:hover{background:white;color:#07161e}
+footer{margin-top:16px;font-size:14px;color:#adc0cf;flex-wrap:wrap}footer a{text-decoration:underline;text-underline-offset:4px}footer div{display:flex;gap:20px}
+@media(max-width:620px){nav{gap:8px}nav a{font-size:14px;padding:10px 15px}.bar{gap:12px;padding:14px 0}footer{font-size:13px}}
+@media(orientation:landscape) and (max-height:550px){.screen{max-width:calc(100svh * 16/9);min-width:0}header{height:44px}}
+</style>
+</head>
+<body>
+<header>
+<a href="../"><img src="../lumen.svg" alt="LUMEN"></a>
+<select aria-label="Language" id="language">
+<option value="en">English</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="ja">日本語</option><option value="ko">한국어</option>
+</select>
+</header>
+<main>
+<div class="screen">
+<video controls playsinline preload="metadata" poster="launch.jpg" src="LUMEN-Mobile.mp4" aria-label="LUMEN · Drop Your Signal" aria-describedby="warning"></video>
+<button type="button" id="start" aria-label="Play LUMEN"></button>
+</div>
+<div class="bar">
+<div><small>LUMEN &nbsp; / &nbsp; 01:00</small><h1>Drop Your Signal</h1></div>
+<nav><a class="primary" href="../" id="enter">Enter the show ↗</a><a href="../desk/#track=tide&amp;t=27&amp;seat=3" id="desk">Lighting desk ↗</a></nav>
+</div>
+</main>
+<footer><p id="warning">Contains bright flashes. Watch with sound.</p>
+<div><a href="LUMEN-Mobile.mp4" download="LUMEN-Mobile.mp4" id="download">Download MP4</a>
+<a href="https://github.com/zawsstt/LUMEN-Stage">GitHub ↗</a></div></footer>
+<script>
+const copy = {
+  en: ['Enter the show','Lighting desk','Contains bright flashes. Watch with sound.','Download MP4'],
+  'zh-CN': ['进入现场','灯光调试台','画面含强光和闪烁。建议开启声音观看。','下载 MP4'],
+  'zh-TW': ['進入現場','燈光控制台','畫面含強光與閃爍。建議開啟聲音觀賞。','下載 MP4'],
+  ja: ['会場へ','照明卓','強い光と点滅を含みます。音声と一緒にお楽しみください。','MP4 を保存'],
+  ko: ['공연 입장','조명 콘솔','강한 빛과 섬광이 포함되어 있습니다. 소리를 켜고 감상해 보세요.','MP4 저장']
+}
+const locale = document.querySelector('select')
+const lang = new URLSearchParams(location.search).get('lang') || navigator.language
+const pick = lang => Object.hasOwn(copy, lang) ? lang :
+  /^zh-(TW|HK|MO|Hant)/i.test(lang) ? 'zh-TW' : /^zh/i.test(lang) ? 'zh-CN' :
+  /^(ko|ja)/i.test(lang) ? lang.slice(0,2).toLowerCase() : 'en'
+function render(code) {
+  locale.value = document.documentElement.lang = code
+  const words = copy[code]
+  ;['enter','desk','warning','download'].forEach((id,i) => {
+    document.getElementById(id).textContent = words[i] + (i < 2 ? ' ↗' : '')
+  })
+}
+locale.onchange = () => render(locale.value)
+render(pick(lang))
+const video = document.querySelector('video')
+const start = document.getElementById('start')
+video.addEventListener('play', () => { start.hidden = true })
+start.onclick = () => {
+  video.play().then(() => video.focus()).catch(() => { start.hidden = true })
+}
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  video.play().catch(() => { start.hidden = false })
+}
+</script>
+</body>
+</html>

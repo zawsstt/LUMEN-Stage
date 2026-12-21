@@ -1,0 +1,86 @@
+name: Release LUMEN
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/release-version']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: publish-lumen
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'zawsstt/LUMEN-Stage' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Verify release version
+        run: |
+          set -euo pipefail
+          tag="v$(node -p "require('./package.json').version")"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$tag" = "$(cat .github/release-version)"
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+
+      - name: Check, test and build the show
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run check
+          npm test
+          npm run build:pages
+          test -s dist-pages/index.html
+          test -s dist-pages/desk/index.html
+          test -s dist-pages/film/index.html
+          echo "804792247e9d69dc1c8d26721d85bddb8d1e1f5819b6cbe351853781f94e2140  dist-pages/film/LUMEN-Mobile.mp4" | sha256sum --check
+
+      - name: Prepare the source and ready-to-host archives
+        run: |
+          set -euo pipefail
+          mkdir packages
+          git archive --format=zip --prefix="LUMEN-Stage-$TAG/" -o "packages/LUMEN-Stage-$TAG-source.zip" "$GITHUB_SHA"
+          (cd dist-pages && zip -qr "../packages/LUMEN-Stage-$TAG-web.zip" .)
+          cp dist-pages/film/LUMEN-Mobile.mp4 packages/
+          cd packages
+          for f in *.zip; do unzip -tq "$f"; done
+          sha256sum *.zip *.mp4 > SHA256SUMS.txt
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)" = "$GITHUB_SHA"
+          else
+            gh release create "$TAG" packages/* --target "$GITHUB_SHA" --title "LUMEN Stage $TAG · Drop Your Signal" --notes-file .github/release-notes.md
+          fi
+
+      - name: Publish the verified static files to gh-pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin refs/heads/gh-pages:refs/remotes/origin/gh-pages
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          export GIT_INDEX_FILE="$RUNNER_TEMP/pages.index"
+          git read-tree origin/gh-pages
+          git --work-tree="$PWD/dist-pages" add -f -- .
+          tree=$(git write-tree)
+          if [ "$tree" != "$(git rev-parse 'origin/gh-pages^{tree}')" ]; then
+            commit=$(git commit-tree "$tree" -p origin/gh-pages -m "Publish LUMEN $TAG from $GITHUB_SHA")
+            git push origin "$commit:refs/heads/gh-pages"
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
