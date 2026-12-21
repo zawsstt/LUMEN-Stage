@@ -1,0 +1,2 @@
+<svg viewBox="0 0 60 46" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#baf8ff" stroke-width="2.3">
+<path d="M30 2Q12 21 30 43Q48 21 30 2Z"/><path id="l" d="M30 43Q12 39 10 10Q29 16 30 43Q9 42 2 23Q20 23 30 43Z"/><use href="#l" transform="translate(60) scale(-1 1)"/><path d="M30 18L34 26 30 34 26 26Z" fill="#baf8ff" stroke="none"/></svg>
