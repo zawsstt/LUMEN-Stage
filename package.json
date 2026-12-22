@@ -1,6 +1,6 @@
 {
   "name": "luma-field",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,6 +12,7 @@
     "build:debug": "vite build --mode panel --outDir dist-panel",
     "build:pages": "npm run build && npm run build:debug && node dev/pages.mjs",
     "preview:debug": "vite preview --outDir dist-panel --port 4174 --host 127.0.0.1",
+    "test:online": "node tests/online.mjs",
     "test:browser": "node tests/browser.mjs",
     "test:patch": "node tests/patch.mjs",
     "test:mix": "node tests/mix-check.mjs",

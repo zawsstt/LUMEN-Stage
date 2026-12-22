@@ -13,6 +13,14 @@ Barlow Condensed © 2017 The Barlow Project Authors。随字体分发的版权�
 
 分发网页构建产物时，请保留 LUMEN 的 `LICENSE` 全文、Vite 生成的 `NOTICES.md` 和字体的 `Barlow-OFL.md`。下列声明覆盖应用及调试台所用的运行时组件。工具链和测试依赖的版本见 [package-lock.json](package-lock.json)，各自的授权条款以对应软件包内的许可为准。
 
+## 在线曲库与可选的 musicdl 服务
+
+[musicdl 2.14.2](https://github.com/CharlesPikachu/musicdl) 的版权归 CharlesPikachu 所有，独立适用 [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/)。使用 [Python 本机服务](gateway/README.md)或重新导出曲库时，请自行安装该依赖，并遵循[上游使用声明](https://github.com/CharlesPikachu/musicdl/blob/master/docs/Disclaimer.md)，限非商业的个人学习与实验。LUMEN 的源码包和网页包均不含 musicdl 库。
+
+GitHub Pages 版使用通过 musicdl 导出的[搜索地址模板](src/audio/musicdl-routes.json)和[精选曲目元数据](src/audio/musicdl-picks.json)。浏览器可直接查询 Wikimedia Commons、Internet Archive 和 Audius。本机服务另可通过 musicdl 查询 Wikimedia Commons 和 OpenGameArt。搜索关键词会发送给所选来源，选曲后才请求音频。LUMEN 的发行包不分发这些来源的音频文件。
+
+歌曲、录音和表演的权利归各自权利人所有。LUMEN 的项目许可不授予使用这些作品的权利。请查看曲目所链接的来源页面，核对下载许可、公有领域或 CC0 声明，以及 CC BY、CC BY-SA 等许可下的署名和相同方式共享要求。公开演出、改编或再分发前，请确认已取得所需授权。
+
 ## lil-gui - 0.21.0 (MIT)
 
 MIT License

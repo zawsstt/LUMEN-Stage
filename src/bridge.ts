@@ -13,7 +13,7 @@ export function connect(field:Field, session:Session) {
   const events = new Map<string,number>()
   const age=(k:string)=>field.frame.time-(events.get(k)??-100)
   const transport={
-    toggle:session.toggle,seek:session.seek,next:session.next,choose:session.choose,
+    loadOnline:session.loadOnline,toggle:session.toggle,seek:session.seek,next:session.next,choose:session.choose,
     launch:session.launch,enter:session.enter,rearrange:session.rearrange,
   }
   const disabled=async()=>{say('请先退出卷帘或解冻演出')}
@@ -93,6 +93,7 @@ export function connect(field:Field, session:Session) {
       if(on===frozen)return
       frozen=on
       if(on){
+        session.cancelOnline()
         resume=audio.playing
         if(resume)audio.pause()
         field.advance=()=>{}

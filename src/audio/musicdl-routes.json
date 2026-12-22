@@ -1,0 +1,5 @@
+{
+  "version": "2.14.2",
+  "audius": "https://api.audius.co/v1/tracks/search?query=LUMEN_QUERY&limit=50&offset=0&app_name=musicdl",
+  "commons": "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=LUMEN_QUERY+filetype%3Aaudio&gsrnamespace=6&gsrlimit=16&gsroffset=0&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Cextmetadata&iiurlwidth=500&format=json&formatversion=2&origin=%2A"
+}

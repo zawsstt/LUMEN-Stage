@@ -110,7 +110,7 @@ function workerAnalysis(buffer:AudioBuffer, signal:AbortSignal, progress?: (v:nu
   })
 }
 
-export async function readLocal(ctx:AudioContext,file:File,signal:AbortSignal,progress?: (v:number)=>void):Promise<LocalSet> {
+export async function readLocal(ctx:AudioContext,file:File,signal:AbortSignal,progress?: (v:number)=>void, credit?:{title:string, artist:string}):Promise<LocalSet> {
   signal.throwIfAborted()
   if (!/\.(mp3|m4a|aac|flac|wav|ogg|opus)$/i.test(file.name))
     throw new Error('请选择 MP3、M4A、AAC、FLAC、WAV、OGG 或 Opus 音频。受保护的文件无法解码。')
@@ -147,8 +147,8 @@ export async function readLocal(ctx:AudioContext,file:File,signal:AbortSignal,pr
     }
   }
   progress?.(1)
-  const id = 'local-' + (key.slice(-18) || Math.round(performance.now()*1000))
-  const title = file.name.replace(/\.[^.]*$/,'')
+  const id = (credit?'local-net-':'local-') + (key.slice(-18) || Math.round(performance.now()*1000))
+  const title = credit?.title || file.name.replace(/\.[^.]*$/,'')
   let baseline: Track
   const edits=new Edits()
   let take=firstTake(id)
@@ -157,7 +157,7 @@ export async function readLocal(ctx:AudioContext,file:File,signal:AbortSignal,pr
     arrange(settings,edited,shift=0) {
       take=((edited?.arrangement?.index??take)+shift+variationCount)%variationCount
       if(id===lastId)lastTake=take
-      const track:Track = {id,title,artist:'本地音乐',genre:fallback?'基础联动':'自定义',...arrange(features,settings,take)}
+      const track:Track = {id,title,artist:credit?.artist || '本地音乐',genre:fallback?'基础联动':'自定义',...arrange(features,settings,take)}
       const old = baseline
       baseline = {...track, drops:track.drops.map(d=>({...d})), sections:track.sections.map(s=>({...s}))}
       return old && edited ? retainEdits(track,old,edited,edits) : track

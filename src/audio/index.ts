@@ -242,6 +242,13 @@ export class AudioEngine {
     return Math.sqrt(total / (b-a)) / 255
   }
 
+  cancelAnalysis() { this.analysis?.abort() }
+
+  async prepareOnline(file:File, signal:AbortSignal, credit:{title:string, artist:string}, progress:(p:number)=>void) {
+    const [, {readLocal}] = await Promise.all([this.unlock(),import('./local.ts')])
+    return readLocal(this.ctx!,file,signal,progress,credit)
+  }
+
   async analyze(file: File, progress?: (value: number) => void) {
     this.analysis?.abort()
     const request = this.analysis = new AbortController()

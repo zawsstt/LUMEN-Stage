@@ -33,6 +33,19 @@ npm run dev
 
 手机上可用左侧摇杆移动，在空白处滑动环顾。连接手柄后可用双摇杆和 A 键。
 
+## 从在线曲库点歌
+
+[![本机 musicdl 在现场曲库搜索 electronic，并播放 WAV 音频](visuals/online.jpg)](https://zawsstt.github.io/LUMEN-Stage/#library=online)
+
+图中的波形由 Peter Ironlock 的 [Under The Spell](https://commons.wikimedia.org/wiki/File:Under_The_Spell.wav) 生成，作品采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可。点击图片进入网页版在线曲库。
+
+1. 按 **Tab** 或点屏幕右侧的曲名，选择 **在线**。可以从十首 musicdl 精选开始，例如肖邦的《D 大调玛祖卡》。也可以先在「歌曲」中输入歌名或艺人，再点「在线搜索」。
+2. 默认只显示 **FLAC 和 WAV**。同一录音有多个版本时，优先选择无损文件，有位深和采样率记录时按这两项从高到低尝试。若接受 MP3、M4A、OGG 或 Opus，可关闭「仅无损」。格式取决于来源和浏览器的解码能力，程序不会将有损文件转成无损。在线单曲上限为 15 分钟、160 MiB。
+3. 点曲名后，播放器在后台下载、校验文件、解码并分析节拍与段落。原曲会继续播放，新歌就绪后自动切换灯光和音频。可以收起曲库看舞台，也可以点进度旁的 × 取消。点击 **＋** 只把曲目信息加入队列，轮到这首歌时才下载。
+4. 点曲目下方的来源链接查看原作和许可。GitHub Pages 版从浏览器直接访问 Wikimedia Commons、Internet Archive 和 Audius。若音源限制访问或没有匹配的授权文件，可以更换来源，也可以用「自定义」导入自己已有的音频。
+
+要在同一搜索框使用 Python 版 musicdl 查询 Wikimedia Commons 和 OpenGameArt，请按[本机曲库指南](../gateway/README.md)启动服务。该依赖仅供非商业学习与实验。搜索词会发给所选来源，本地导入文件不会上传。详见[第三方许可](../THIRD_PARTY_NOTICES.md)。
+
 ## 实时调试台
 
 ![实时调试台与舞台同屏，左侧可切换预设、选择颜色和调整屏幕效果](visuals/desk.jpg)
@@ -82,6 +95,7 @@ npm run dev
 | 正式版 | `npm run build` 然后 `npm run preview` | `dist/` · [本机 4173](http://127.0.0.1:4173/) |
 | 带实时调试台 | `npm run build:debug` 然后 `npm run preview:debug` | `dist-panel/` · [本机 4174](http://127.0.0.1:4174/) |
 | 类型与单元测试 | `npm run check` 和 `npm test` | Svelte、TypeScript、音频和舞台逻辑 |
+| 在线曲库 | 先执行 `npm run build`，再运行 `npm run test:online` | Chromium 模拟网关，检查搜索、取消、排队、自动播放和本地导入。可用 `BROWSER_PATH` 指定浏览器 |
 | 编排与识别 | `npm run test:cues` 和 `npm run test:mix` | 内置曲目灯位统计与混音识别对照 |
 | 浏览器回归 | 构建两版后运行 `npm run test:browser` | 移动端、调试台与正式版交互 |
 

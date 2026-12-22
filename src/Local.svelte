@@ -77,7 +77,7 @@
   {#if desk.analyzing}
     <div class="analyzing"><div>正在分析歌曲结构　{Math.round(desk.analyzing*100)}%</div><progress aria-label="分析进度" value={desk.analyzing} max="1"></progress></div>
   {:else if track}
-    <div class="row chosen"><span><b title={track.title}>{track.title}</b><small>{basic?'实时音量联动':track.bpm.toFixed(1)+' BPM'}　·　{stamp(track.duration)}　·　本地音频</small></span>
+    <div class="row chosen"><span><b title={track.title}>{track.title}</b><small>{basic?'实时音量联动':track.bpm.toFixed(1)+' BPM'}　·　{stamp(track.duration)}　·　{desk.credit?.id===track.id?desk.credit.format:'本地音频'}</small></span>
       <button class="link" onclick={()=>input.click()}>重新选择</button></div>
     {#if plan}
       <div class="take">

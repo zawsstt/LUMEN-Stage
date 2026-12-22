@@ -1,0 +1,164 @@
+{
+  "tracks": [
+    {
+      "id": "commons:143923478",
+      "title": "Sonatema - The Techno Funk Man",
+      "artist": "Lebrozu",
+      "source": "Wikimedia Commons",
+      "license": "CC0",
+      "page": "https://commons.wikimedia.org/wiki/File:Sonatema_-_The_Techno_Funk_Man.wav",
+      "duration": 241.846,
+      "files": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/7/71/Sonatema_-_The_Techno_Funk_Man.wav",
+          "format": "wav",
+          "size": 42661608
+        }
+      ]
+    },
+    {
+      "id": "commons:145898195",
+      "title": "Ambient music test, Yamaha CK61",
+      "artist": "Wilfredo Rodríguez (Wilfredor)",
+      "source": "Wikimedia Commons",
+      "license": "CC0",
+      "page": "https://commons.wikimedia.org/wiki/File:Ambient_music_test,_Yamaha_CK61.flac",
+      "duration": 197.754,
+      "files": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/4/49/Ambient_music_test%2C_Yamaha_CK61.flac",
+          "format": "flac",
+          "size": 10185435
+        }
+      ]
+    },
+    {
+      "id": "commons:155172006",
+      "title": "Chopin - Mazurka in D major, B. 4 (Edward Neeman)",
+      "artist": "Frédéric Chopin",
+      "source": "Wikimedia Commons",
+      "license": "Public domain",
+      "page": "https://commons.wikimedia.org/wiki/File:Chopin_-_Mazurka_in_D_major,_B._4_(Edward_Neeman).flac",
+      "duration": 53.009,
+      "files": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Chopin_-_Mazurka_in_D_major%2C_B._4_%28Edward_Neeman%29.flac",
+          "format": "flac",
+          "size": 2288607
+        }
+      ]
+    },
+    {
+      "id": "commons:146213403",
+      "title": "Techno music 001",
+      "artist": "Luisalvaz",
+      "source": "Wikimedia Commons",
+      "license": "CC0",
+      "page": "https://commons.wikimedia.org/wiki/File:Techno_music_001.wav",
+      "duration": 238.209,
+      "files": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Techno_music_001.wav",
+          "format": "wav",
+          "size": 63030086
+        }
+      ]
+    },
+    {
+      "id": "commons:166673777",
+      "title": "Relaxing-piano-music-351844",
+      "artist": "Clavier Music",
+      "source": "Wikimedia Commons",
+      "license": "CC0",
+      "page": "https://commons.wikimedia.org/wiki/File:Relaxing-piano-music-351844.wav",
+      "duration": 60.696,
+      "files": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/5/57/Relaxing-piano-music-351844.wav",
+          "format": "wav",
+          "size": 11653710
+        }
+      ]
+    },
+    {
+      "id": "commons:155171743",
+      "title": "Chopin - Nocturne No. 21 in C minor, B. 108 (Diana Hughes)",
+      "artist": "Frédéric Chopin",
+      "source": "Wikimedia Commons",
+      "license": "Public domain",
+      "page": "https://commons.wikimedia.org/wiki/File:Chopin_-_Nocturne_No._21_in_C_minor,_B._108_(Diana_Hughes).flac",
+      "duration": 193.063,
+      "files": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Chopin_-_Nocturne_No._21_in_C_minor%2C_B._108_%28Diana_Hughes%29.flac",
+          "format": "flac",
+          "size": 27020838
+        }
+      ]
+    },
+    {
+      "id": "commons:143878374",
+      "title": "Sonatema - Sesión tecno imaginaria",
+      "artist": "Lebrozu",
+      "source": "Wikimedia Commons",
+      "license": "CC0",
+      "page": "https://commons.wikimedia.org/wiki/File:Sonatema_-_Sesi%C3%B3n_tecno_imaginaria.wav",
+      "duration": 298.182,
+      "files": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Sonatema_-_Sesi%C3%B3n_tecno_imaginaria.wav",
+          "format": "wav",
+          "size": 52599392
+        }
+      ]
+    },
+    {
+      "id": "commons:155171666",
+      "title": "Chopin - Waltz No. 18 in E-flat, B. 133 (Aya Higuchi)",
+      "artist": "Frédéric Chopin",
+      "source": "Wikimedia Commons",
+      "license": "Public domain",
+      "page": "https://commons.wikimedia.org/wiki/File:Chopin_-_Waltz_No._18_in_E-flat,_B._133_(Aya_Higuchi).flac",
+      "duration": 105.173,
+      "files": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/f/f4/Chopin_-_Waltz_No._18_in_E-flat%2C_B._133_%28Aya_Higuchi%29.flac",
+          "format": "flac",
+          "size": 15025584
+        }
+      ]
+    },
+    {
+      "id": "commons:147911794",
+      "title": "03 TempleOS Hymn Risen (Piano Cover)",
+      "artist": "Dave Eddy",
+      "source": "Wikimedia Commons",
+      "license": "Public domain",
+      "page": "https://commons.wikimedia.org/wiki/File:03_TempleOS_Hymn_Risen_(Piano_Cover).flac",
+      "duration": 167.131,
+      "files": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/c/cd/03_TempleOS_Hymn_Risen_%28Piano_Cover%29.flac",
+          "format": "flac",
+          "size": 8367470
+        }
+      ]
+    },
+    {
+      "id": "commons:155171643",
+      "title": "Chopin - Fugue in A minor, B. 144 (Aya Higuchi)",
+      "artist": "Frédéric Chopin",
+      "source": "Wikimedia Commons",
+      "license": "Public domain",
+      "page": "https://commons.wikimedia.org/wiki/File:Chopin_-_Fugue_in_A_minor,_B._144_(Aya_Higuchi).flac",
+      "duration": 160.085,
+      "files": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/d/da/Chopin_-_Fugue_in_A_minor%2C_B._144_%28Aya_Higuchi%29.flac",
+          "format": "flac",
+          "size": 22121494
+        }
+      ]
+    }
+  ]
+}

@@ -5,6 +5,10 @@ import type { Field } from './engine/field'
 import { clamp } from './engine/director'
 import { seats } from './engine/positions'
 import type { Photograph } from './photo'
+import type { OnlineSong } from './audio/onlineTypes'
+
+type Transfer = {song:OnlineSong; stage:string; format:string; progress:number; received:number}
+type Credit = {id:string; song:OnlineSong; format:string}
 
 const params = new URLSearchParams(location.hash.slice(1))
 const initial = tracks.find(t=>t.id===params.get('track')) ?? tracks[0]
@@ -18,7 +22,8 @@ export const desk=$state({
   position:entrySeat, x:0,z:71,yaw:0, toast:'', mic:false, gyro:false, beat:0, visible:true,
   upload:null as Track|null, analyzing:0, failed:'', highlight:null as Photograph|null, holding:false,
   volume:config.defaults.volume, reduceFlash:config.defaults.reduceFlash, reduceMotion:config.defaults.reduceMotion,
-  quality:quality as Quality, muted:false, queue:[] as Track[], photoFilter:'原色',
+  quality:quality as Quality, muted:false, queue:[] as (Track|OnlineSong)[],
+  transfer:null as Transfer|null, credit:null as Credit|null, onlineError:'', photoFilter:'原色',
 })
 let toastTimer=0
 export function say(message:string,ms=2400){
@@ -39,6 +44,7 @@ export class Session {
   private request=0
   private pausedAt=start
   private revision=0
+  private onlineJob?:AbortController
   constructor(){
     if(matchMedia('(prefers-reduced-motion: reduce)').matches) this.state.reduceMotion=true
     try {
@@ -59,7 +65,10 @@ export class Session {
       await this.play(initial,start)
       desk.entered=true
       document.body.classList.add('inside')
-      say(matchMedia('(pointer:coarse)').matches?'左侧摇杆移动 · 右侧滑动环顾':'W A S D 移动　·　拖动环顾　·　空格跟拍',4700)
+      if(params.get('library')==='online'){
+        desk.tab='在线'
+        desk.drawer=true
+      }else say(matchMedia('(pointer:coarse)').matches?'左侧摇杆移动 · 右侧滑动环顾':'W A S D 移动　·　拖动环顾　·　空格跟拍',4700)
     } catch(e) { console.error(e); say('音频启动失败，请重试或检查浏览器的声音设置') }
     finally { desk.entering=false }
   }
@@ -77,6 +86,7 @@ export class Session {
   }
   async choose(track:Track, immediate=false,startAt=0){
     if(this.changing)return
+    this.cancelOnline()
     if(desk.playing&&!immediate&&this.nextTrack?.id!==track.id){
       this.at=this.time+Math.min(480/this.track.bpm,this.track.duration-this.time)
       this.nextTrack=track; desk.pending=track.title
@@ -87,11 +97,89 @@ export class Session {
   }
   next(){
     const q=desk.queue.shift()
+    if(q && 'files' in q){void this.loadOnline(q);return}
     const next=q?tracks.find(t=>t.id===q.id):tracks[(tracks.indexOf(this.track)+1)%tracks.length]
     void this.choose(next??tracks[0],true)
   }
+  cancelOnline(){
+    this.onlineJob?.abort()
+    this.onlineJob=undefined
+    desk.transfer=null
+    desk.onlineError=''
+  }
+  async loadOnline(song:OnlineSong){
+    if(this.changing)return
+    this.cancelOnline()
+    this.audio.cancelAnalysis()
+    ++this.revision
+    desk.analyzing=0
+    this.nextTrack=null
+    desk.pending=''
+    desk.onlineError=''
+    const job=this.onlineJob=new AbortController()
+    const signal=job.signal
+    desk.transfer={song,stage:'连接音源',format:'',progress:0,received:0}
+    try{
+      // Unlock on the click, before the first network round trip. Keep the old
+      // audio node alive until the new buffer and its lighting cues are ready.
+      const [, {downloadSong}]=await Promise.all([this.audio.unlock(),import('./audio/download')])
+      let lastError:unknown
+      for(const file of song.files){
+        signal.throwIfAborted()
+        const status=desk.transfer!
+        const format=file.format.toUpperCase()
+        Object.assign(status,{format,stage:'正在下载',progress:0,received:0})
+        let prepared
+        try{
+          const input=await downloadSong(song,file,signal,(size,total)=>{
+            status.received=size
+            status.progress=total?Math.min(.99,size/total):0
+          })
+          signal.throwIfAborted()
+          status.stage='正在解码'
+          status.progress=0
+          this.audio.updateSettings(this.state)
+          prepared=await this.audio.prepareOnline(input,signal,song,p=>{
+            status.stage=p<.2?'正在解码':'分析节拍与灯光'
+            status.progress=p
+          })
+        }catch(error){
+          signal.throwIfAborted()
+          lastError=error
+          continue
+        }
+        signal.throwIfAborted()
+        const next=prepared.arrange(this.state)
+        const old=this.audio.locals.get(next.id)
+        this.audio.locals.set(next.id,prepared)
+        try{await this.play(next)}
+        catch(error){
+          if(old)this.audio.locals.set(next.id,old)
+          else this.audio.locals.delete(next.id)
+          throw error
+        }
+        for(const id of this.audio.locals.keys()) if(id!==next.id)this.audio.locals.delete(id)
+        desk.upload=next
+        desk.failed=''
+        desk.credit={id:next.id,song,format}
+        if(!desk.drawer)say('正在播放　'+next.title+' · '+format)
+        return
+      }
+      throw lastError||new Error('未找到可播放的版本')
+    }catch(error){
+      if(signal.aborted)return
+      desk.onlineError=error instanceof Error?error.message:'在线歌曲加载失败'
+      say(desk.onlineError,4200)
+    }finally{
+      if(this.onlineJob===job){
+        this.onlineJob=undefined
+        desk.transfer=null
+      }
+    }
+  }
   toggle(){
     if(this.changing)return
+    this.cancelOnline()
     if(this.audio.playing) {this.pausedAt=this.audio.time();this.audio.pause();desk.playing=false}
     else void this.play(this.track,this.pausedAt)
   }
@@ -107,7 +195,13 @@ export class Session {
     const fade=this.nextTrack?clamp((left-beat)/(7*beat)):1
     if(this.audio.playing&&!this.changing) {
       if(this.nextTrack && left<=.02)void this.choose(this.nextTrack,true)
-      else if(this.time>=this.track.duration-.015)this.next()
+      else if(this.time>=this.track.duration-.015){
+        if(this.onlineJob){
+          this.pausedAt=this.time
+          this.audio.pause()
+          desk.playing=false
+        }else this.next()
+      }
     }
     return fade
   }
@@ -132,6 +226,7 @@ export class Session {
     catch {say('无法访问麦克风，请检查浏览器权限')}
   }
   async analyze(file:File){
+    this.cancelOnline()
     const token=++this.revision
     desk.analyzing=.01;desk.failed=''; desk.upload=null
     try{

@@ -8,6 +8,7 @@
   import Local from './Local.svelte'
   import { config, type Quality } from './config/runtime'
   import { viewer } from './config/source'
+  let custom=$derived(desk.track.id.startsWith('local-')&&desk.credit?.id!==desk.track.id)
   let oldVolume=config.defaults.volume||viewer.volume.max,stickX=$state(0),stickY=$state(0)
   let sliders=$state({exposure:config.defaults.exposure,focus:config.defaults.focus,grain:config.defaults.grain})
   function thumbnail(node:HTMLCanvasElement){
@@ -86,8 +87,8 @@
     </div>
     {#if desk.entered}
       <div class="modes">
-        <button class={{modeon:!desk.track.id.startsWith('local')}} onclick={()=>{if(!desk.drawer)library();else open()}}><i></i>现场演出</button>
-        <button class={{modeon:desk.track.id.startsWith('local')}} onclick={()=>open('local')}><Icon name="file" size={15}/>自定义</button>
+        <button class={{modeon:!custom}} onclick={()=>{if(!desk.drawer)library();else open()}}><i></i>现场演出</button>
+        <button class={{modeon:custom}} onclick={()=>open('local')}><Icon name="file" size={15}/>自定义</button>
       </div>
     {/if}
     <div class={['tools',{covered:desk.drawer}]}>
@@ -101,7 +102,7 @@
     {#if !desk.drawer}
       <button class="rail" aria-label="打开现场曲库" title="现场曲库 · Tab" onclick={library}>
         <img src={cover(desk.track)} alt=""/><i class={['equalizer',{off:!desk.playing}]}><i></i><i></i><i></i><i></i></i>
-        <span>{desk.title}</span><Icon name="list" size={18}/>
+        <span>{#if desk.transfer}{desk.transfer.stage}{desk.transfer.progress?' '+Math.round(100*desk.transfer.progress)+'%':''}{:else}{desk.title}{/if}</span><Icon name="list" size={18}/>
       </button>
     {:else}<Library/>{/if}
     <button class="map" onclick={()=>open('seats')} title="切换机位 · C" aria-label="切换机位">
