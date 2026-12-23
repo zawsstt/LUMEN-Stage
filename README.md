@@ -28,4 +28,10 @@ SHA-256 · `97753043b472744db12e1d5ff881058eec90937ef72bc5f5263890bd8876d6f0`
 
 SHA-256 · `b1311d9f8a8218b48c0cc6181aac37f6b8be8bb061c528583cc6fd99db19544c`
 
+## First seven panoramas
+
+The [56.25-second audience view](recordings/v1.3.1/LUMEN-LED-Stage-720p.mp4) includes eight chapters. The [11.25-second portrait clip](recordings/v1.3.1/LUMEN-LED-Phone.mp4) pairs two LED close-ups with the corresponding stage view. Both use the original Tide score and contain bright flashes.
+
+[SHA-256 checksums](recordings/v1.3.1/LUMEN-LED-Web-SHA256.txt)
+
 [MIT + No Claude](LICENSE)
