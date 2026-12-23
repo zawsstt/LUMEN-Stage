@@ -30,7 +30,11 @@
 
 [![〈Halide〉00:48，朱雀在聯屏舞臺上展翅](docs/visuals/phoenix.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=halide&t=48&seat=3&scene=phoenix&relay=ripple&length=32)
 
-<p align="center"><b><a href="https://zawsstt.github.io/LUMEN-Stage/guide/?lang=zh-TW">開啟選景手冊，按曲目瀏覽 85 個片段，或自選畫面與分區連動 ↗</a></b></p>
+<p align="center">
+  <b><a href="https://zawsstt.github.io/LUMEN-Stage/guide/?lang=zh-TW">選景手冊 ↗</a></b> ·
+  <a href="https://zawsstt.github.io/LUMEN-Stage/film/?v=stage&amp;lang=zh-TW">▶ 分區連動與煙火 · 00:41</a> ·
+  <a href="https://zawsstt.github.io/LUMEN-Stage/film/?v=patterns&amp;lang=zh-TW">▶ 12 組高潮圖案 · 01:30</a>
+</p>
 
 | [00:31 · 赤金光闌 · 三排接力](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=31&seat=3&scene=shutter&relay=rows) | [00:22.50 · 雲海列車 · 32 拍](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=rail&length=32) |
 | :---: | :---: |

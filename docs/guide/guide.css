@@ -159,3 +159,10 @@ html[lang=ko] body{word-break:keep-all}
  .tabs button{font-size:13px}
 }
 @media(max-width:350px){.brand>img:first-child{display:none}#start{font-size:14px}.filters button{padding-inline:3px;font-size:12px}}
+.films{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:32px 0 0}
+.films a{display:flex;align-items:center;gap:12px;padding:16px 22px;border-radius:12px;border:1px solid #314052;background:#0d1620;color:#d6e3ef}
+.films a:hover{border-color:#77c6c0}
+.films span{font-size:13px;color:var(--accent)}
+.films b{font-weight:600}
+.films small{font-variant-numeric:tabular-nums;margin-inline-start:auto;color:#a6bac7}
+@media(max-width:650px){.films{grid-template-columns:1fr;gap:9px;margin-top:22px}.films a{padding:13px 16px}}

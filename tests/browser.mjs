@@ -23,7 +23,11 @@ async function run(panel,small=false){
   const server=await preview({build:{outDir:panel?'dist-panel':'dist'},preview:{host:'127.0.0.1',port:0},logLevel:'error'})
   const context=await browser.newContext({viewport:small?{width:390,height:844}:{width:1366,height:768},isMobile:small,hasTouch:small})
   const page=await context.newPage()
-  const url='http://127.0.0.1:'+server.httpServer.address().port+'/'
+  // The local gateway owns localhost and 127.0.0.1. Its HTML must be fetched
+  // from the running launcher to expose the active adapters. Use a separate
+  // secure loopback origin for the static site's offline navigation test.
+  const host=!panel&&!small?'stage.localhost':'127.0.0.1'
+  const url='http://'+host+':'+server.httpServer.address().port+'/'
   const snap=async name=>{await wait(260);await page.screenshot({path:'.qa/'+label+'-'+name+'.jpg',quality:90,timeout:30000})}
   const wait=ms=>page.waitForTimeout(ms)
   const btn=name=>page.getByRole('button',{name,exact:true})
@@ -40,7 +44,8 @@ async function run(panel,small=false){
   const withCamera=!panel&&!small
   if(withCamera)await page.addInitScript(()=>{
     // Keep the system clipboard intact while exercising the real share action.
-    Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.sharedLink=text}},configurable:true})
+    window.linkWrites=0
+    Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.sharedLink=text;window.linkWrites++}},configurable:true})
   })
   try{
     await page.goto(url+(withCamera?'#track=tide&t=27.021&seat=3':''))
@@ -64,13 +69,18 @@ async function run(panel,small=false){
       assert.ok(+stamp.get('t')>=27.021)
       await btn('关闭').click()
     }
-    await btn('打开现场曲库').click();await snap('library')
+    await btn('打开现场曲库').click()
+    // Freeze transport before searching. The end of the current song must
+    // not consume the queued item between the two button clicks on slow CI.
+    await btn('暂停').click()
+    await btn('播放').waitFor()
+    await snap('library')
     const search=page.getByLabel('搜索',{exact:true})
     await search.fill('lx')
     assert.equal(await page.locator('.song').count(),2)
     await search.fill('')
     await btn('加入队列 Halide').click()
-    await btn('暂停').click()
+    await btn('队列 1').waitFor()
     await btn('下一首').click()
     await page.locator('.player b',{hasText:'Halide'}).waitFor()
     await btn('收起曲库').click()
@@ -103,6 +113,27 @@ async function run(panel,small=false){
     await snap('score')
     await click('开始演出')
     await page.locator('.rail',{hasText:'Pulse'}).waitFor()
+    if(withCamera){
+      // Slow software renderers can run past the end of the fixture during
+      // the camera tour. Test the active local track before changing seats.
+      await btn('拍照模式').click()
+      assert.match(await page.locator('.rail').textContent(),/Pulse/)
+      const prior=await page.evaluate(()=>{
+        new MutationObserver((_,observer)=>{
+          if(document.querySelector('output.toast')?.textContent==='本地歌曲仅可分享照片'){
+            window.localShareDenied=true
+            observer.disconnect()
+          }
+        }).observe(document.body,{subtree:true,childList:true,characterData:true})
+        return [window.linkWrites,window.sharedLink]
+      })
+      assert.equal(prior[0],1)
+      await click('复制此刻链接')
+      await page.waitForFunction(()=>window.localShareDenied)
+      assert.deepEqual(await page.evaluate(()=>[window.linkWrites,window.sharedLink]),prior,'Local file must not be shared')
+      await btn('关闭').click()
+      console.log('Local share declined on Pulse, clipboard untouched')
+    }
     await btn('设置').click()
     const settings=page.locator('.pane.pop')
     const scene=settings.getByLabel('联屏画面')
@@ -141,14 +172,13 @@ async function run(panel,small=false){
       }
       await page.keyboard.press('h')
       await btn('拍照模式').click()
-      const prior=await page.evaluate(()=>window.sharedLink)
-      await click('复制此刻链接')
-      assert.equal(await page.evaluate(()=>window.sharedLink),prior,'Local file must not be shared')
       const [download]=await Promise.all([page.waitForEvent('download'),click('拍摄并保存')])
       assert.match(download.suggestedFilename(),/\.jpg$/)
       await page.evaluate(()=>navigator.serviceWorker.ready)
+      await page.waitForFunction(()=>!!navigator.serviceWorker.controller)
       await context.setOffline(true)
-      await page.reload()
+      const offline=await page.reload()
+      assert.ok(offline?.ok()&&offline.fromServiceWorker(),'Offline entry must come from the static show cache')
       await page.locator('.enter').waitFor()
       await page.locator('.enter').click()
       await page.locator('body.inside').waitFor({state:'attached'})

@@ -28,6 +28,8 @@ function localize(lang){
  document.documentElement.lang=lang
  document.title=words.site
  $('language').value=lang
+ $('stageFilm').href='https://zawsstt.github.io/LUMEN-Stage/film/?v=stage&lang='+lang
+ $('patternFilm').href='https://zawsstt.github.io/LUMEN-Stage/film/?v=patterns&lang='+lang
  if(hosted){
    const here=new URL(location.href)
    here.searchParams.set('lang',lang)

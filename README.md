@@ -30,7 +30,11 @@
 
 [![调音塔视角，朱雀在联屏展翼，两侧灯束随光圈向舞台边缘传递](docs/visuals/phoenix.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=halide&t=48&seat=3&scene=phoenix&relay=ripple&length=32)
 
-<p align="center"><b><a href="https://zawsstt.github.io/LUMEN-Stage/guide/?lang=zh-CN">打开选景手册，按曲目看 85 个片段，或自选画面和分块联动 ↗</a></b></p>
+<p align="center">
+  <b><a href="https://zawsstt.github.io/LUMEN-Stage/guide/?lang=zh-CN">选景手册 ↗</a></b> ·
+  <a href="https://zawsstt.github.io/LUMEN-Stage/film/?v=stage&amp;lang=zh-CN">▶ 分块联动与烟花 · 00:41</a> ·
+  <a href="https://zawsstt.github.io/LUMEN-Stage/film/?v=patterns&amp;lang=zh-CN">▶ 12 套高潮图案 · 01:30</a>
+</p>
 
 | [00:31 · 赤金光阑 × 三排接力](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=31&seat=3&scene=shutter&relay=rows) | [00:22.50 · 云海列车 × 32 拍](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=rail&length=32) |
 | :---: | :---: |

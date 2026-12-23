@@ -1,10 +1,17 @@
 # LUMEN · 屏幕与灯光编排
 
-**演出含强光与快速闪烁。** 可在入口和现场设置里开启「减少闪烁」。下方示例均为静帧。
+**演出和录像含强光与快速闪烁。** 实时演出可在入口和现场设置里开启「减少闪烁」。文中的图片均为静帧。
 
 [全部画面](#二十幅全景与十二套图案) · [分块联动](#八种分块联动) · [烟花时间表](#七种烟花) · [首批七景](#七套联屏画面) · [逐拍看演出](#从第一声底鼓开始) · [设备校准](#校准灯光提前量) · [选景优先级](#自动选景与手动覆盖) · [调试台](#单独搭配颜色与图案) · [实现与验证](#地址与实现)
 
 ## 二十幅全景与十二套图案
+
+| 实录 | 从哪一刻看起 |
+| --- | --- |
+| [分块联动与烟花 · 41.25 秒](https://zawsstt.github.io/LUMEN-Stage/film/?v=stage&lang=zh-CN) | [00:08.75](https://zawsstt.github.io/LUMEN-Stage/film/?v=stage&t=8.75&lang=zh-CN) 看烟花升空和三排接力。[00:22.50](https://zawsstt.github.io/LUMEN-Stage/film/?v=stage&t=22.5&lang=zh-CN) 看两翼汇聚，随后转入左右应答。 |
+| [12 套高潮图案 · 90 秒](https://zawsstt.github.io/LUMEN-Stage/film/?v=patterns&lang=zh-CN) | 每章 16 拍。试试 [00:37.50 的音浪山脊](https://zawsstt.github.io/LUMEN-Stage/film/?v=patterns&t=37.5&lang=zh-CN)和 [01:15 的竞速天际](https://zawsstt.github.io/LUMEN-Stage/film/?v=patterns&t=75&lang=zh-CN)。 |
+
+点章节后，播放器底部的「进入现场」和「灯光调试台」均会定位到对应章节的起点。动态图案的入口会指定同一画面、全景同屏和 16 拍时长。想单独比较分块方式，入场后只改「分块联动」即可。
 
 [打开现场选景手册](https://zawsstt.github.io/LUMEN-Stage/guide/?lang=zh-CN)后，按曲目浏览 8 首歌里的 85 个现场片段。点选带烟花标记的片段会提前 2.5 秒入场。切到「自选搭配」可从 32 个画面、整屏或 8 种分块联动、3 档时长中选择，组合出 864 种设置。手册用静帧展示画面风格，点入场按钮看实际演出，也能复制链接分享同一拍位。
 
@@ -214,6 +221,8 @@
 ### 验证与参考
 
 运行 `npm run build:pages` 后，执行 `node tests/guide.mjs`，用 Chromium 校验选景手册的入场链接、烟花拍位、语言切换、窄屏排版和复制链接功能。
+
+播放器默认打包宣传片和首批七景。新增的两段实录单独托管，避免增加安装包体积。运行 `node tests/film.mjs` 会验证已打包的视频以及放在 `dist-pages/film/` 的可选录像。从 [媒体分支](https://github.com/zawsstt/LUMEN-Stage/tree/media/recordings/v1.4.0)复制原画、1080p 和 720p 三个 MP4 后，可设置环境变量 `LUMEN_TEST_RECORDINGS=1` 要求三份文件全部通过播放、跳章和下载验证。
 
 运行 `npm run test:panorama`，用 Chromium 检查 20 个主景和 12 套图案在不同画质和窗口下的素材加载、选景、暂停、跳转重现、减少动态和减少闪烁。可用 `BROWSER_PATH` 指定本机浏览器可执行文件。
 

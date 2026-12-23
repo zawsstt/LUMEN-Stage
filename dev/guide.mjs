@@ -99,4 +99,34 @@ export function buildGuide(out) {
   writeFileSync(join(out,'index.html'),html)
   copyFileSync(join(root,'node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2'),join(out,'barlow.woff2'))
   for (const name of ['guide.css','guide.js'])copyFileSync(join(src,name),join(out,name))
+  return data
+}
+
+// Match the two films to the same scene names and route IDs as the live
+// performance. Film times are relative to each take, stage times to Tide.
+export function buildFilmPlayer(out, { translations }) {
+  const order = ['shutter','mercury','tunnel','spectrum','sails','ridges',
+    'skyline','poles','scales','lenses','speedway','crystals']
+  const ids = order.map(slug=>scenes.find(s=>s.slug===slug && s.type==='motif')?.id)
+  assert.equal(new Set(ids).size,12)
+  assert.ok(ids.every(Number.isInteger))
+  const labels = {}
+  for (const [locale,d] of Object.entries(translations)) {
+    const scene = slug => d.sceneNames[scenes.find(s=>s.slug===slug).id]
+    const shell = form => d.shells[shellForms.indexOf(form)]
+    const action = slug => d.motion[motion.indexOf(slug)]
+    labels[locale] = {
+      guide:d.guide, patterns:d.patternFilm, stage:d.stageFilm,
+      art:ids.map(i=>d.sceneNames[i]),
+      cues:[scene('cranes'),scene('voyager'),shell('crown')+' · '+action('rows'),
+        scene('city')+' · '+shell('palm'),scene('ridges')+' · '+action('converge'),
+        scene('bloom')+' · '+action('answer')]
+    }
+    assert.ok(!JSON.stringify(labels[locale]).includes('undefined'))
+  }
+  const source = readFileSync(join(root,'docs/film/index.html'),'utf8')
+  const marker = '/*__RECORDINGS__*/null'
+  assert.equal(source.split(marker).length,2)
+  const json = JSON.stringify({ order,labels }).replaceAll('<','\\u003c')
+  writeFileSync(join(out,'index.html'),source.replace(marker,()=>json))
 }

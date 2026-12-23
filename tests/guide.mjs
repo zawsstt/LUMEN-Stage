@@ -10,7 +10,7 @@ import { Program } from '../src/stage/program.ts'
 import { shellPlan } from '../src/engine/fireworks.ts'
 import { sceneId, relayId } from '../src/engine/repertoire.ts'
 
-const server=await preview({build:{outDir:'dist-pages'},preview:{host:'127.0.0.1',port:0},logLevel:'error'})
+const server=await preview({configFile:false,build:{outDir:'dist-pages'},preview:{host:'127.0.0.1',port:0},logLevel:'error'})
 const base='http://127.0.0.1:'+server.httpServer.address().port+'/'
 const browser=await chromium.launch({executablePath:process.env.BROWSER_PATH,channel:process.env.BROWSER||'chrome',args:['--disable-gpu']})
 const errors=[]
@@ -20,6 +20,7 @@ try {
  page.on('console',e=>{if(e.type()==='error')errors.push(e.text().slice(0,170))})
  page.on('pageerror',e=>errors.push(e.message))
  page.on('request',r=>{if(!r.url().startsWith(base)||r.method()!=='GET')errors.push('Unexpected request '+r.url().slice(0,160))})
+ page.on('request',r=>{if(r.resourceType()==='media')errors.push('The guide should only load stills')})
  page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())})
  await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async s=>window.sent=s}}))
  await page.goto(base+'guide/?lang=zh-CN')
@@ -96,6 +97,10 @@ try {
    await page.selectOption('#language',lang)
    assert.equal(await page.locator('html').getAttribute('lang'),lang)
    assert.equal(await page.title(),data.translations[lang].site)
+   for (const [link,video] of [['stageFilm','stage'],['patternFilm','patterns']]) {
+     assert.equal(await page.locator('#'+link).getAttribute('href'),
+       'https://zawsstt.github.io/LUMEN-Stage/film/?v='+video+'&lang='+lang)
+   }
    for(const [w,h] of [[320,568],[390,844],[844,390],[1366,950]])await bounds(w,h,lang)
    await page.locator('#custom').click()
    await page.selectOption('#art','22')
