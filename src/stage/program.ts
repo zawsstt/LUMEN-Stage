@@ -1,4 +1,5 @@
 import type { Accents } from '../audio/types.ts'
+import { pictureAt } from '../engine/phrases.ts'
 import type { State } from '../config/runtime.ts'
 import type { Change, Overrides } from '../debug/overrides.ts'
 import type { Frame } from '../engine/director.ts'
@@ -50,6 +51,9 @@ export class Program {
   id=0
   phase=0
   mix=0
+  // A dip between two consecutive pictures dims the image but keeps the
+  // wall in charge. The old pattern and lasers stay behind the shutter.
+  focus=0
   direction=1
   weight=0
   cursor=0
@@ -57,7 +61,7 @@ export class Program {
   attacks?:Accents
   loop=false
   sample(f:StageFrame) {
-    this.mix=this.phase=this.id=this.weight=0
+    this.focus=this.mix=this.phase=this.id=this.weight=0
     this.direction=1
     this.attacks=undefined
     this.cursor=this.period=0
@@ -68,42 +72,32 @@ export class Program {
     if(!forced && (f.pattern===1||f.screenRoute||f.pinned))return
     const beat=f.sectionBeat, key=f.songKey, section=f.section
     const voiceAt=(start:number)=>f.barCues?.[Math.floor(start/4)]?.voice
-    let start=0,length=16,id=0
+    const total=Math.round((beat+f.remaining)*1e6)/1e6
+    const take=forced?undefined:pictureAt(section,beat,total)
+    if(!forced&&!take)return
+    const start=take?.start??(beat-(f.beat%16))
+    const length=take?take.end-start:16
+    let id=0
     if(forced){
       id=f.cinema
       this.loop=id!==strings
-      start=beat-(f.beat%16)
     }else if(section==='drop'){
-      // The initial hit belongs to the full rig. A long motif enters after
-      // the shells, gas and front wash have cleared the central disk.
-      const group=Math.floor(beat/32), within=beat%32
-      start=group*32+(group%2?0:8)
-      if(beat<start||within>=start-group*32+16)return
+      const group=Math.floor(beat/32)
       const voice=voiceAt(start)
       const family=key+f.dropIndex+(voice==='note'?3:voice==='snare'?1:0)
       id=lead[(family+group)%4]
     }else if(section==='build'){
-      // The two terms come from separate time differences. At an exact
-      // 8/24-beat cut their sum can round either side on successive frames.
-      const total=Math.round((f.sectionBeat+f.remaining)*1e6)/1e6
-      if(total<8)return
-      const first=total>=24 && beat<total-16
+      const first=total>=24 && start===0
       const voice=voiceAt(0)
       const variation=key+Math.max(0,f.sectionIndex-1)+(voice==='note'?1:voice==='snare'?2:0)
       const index=variation%opening.length
       // Retain a breath between the two images. Very short builds only
       // have room for one complete approach and arrival.
       id=first?opening[index]:arrival[index]
-      start=first?0:Math.max(0,total-16)
-      length=first?total-16:Math.min(16,total)
     }else if(section==='intro'){
-      if(beat<16)return
-      start=16
       id=soft[key%4]
     }else if(section==='breakdown'||section==='verse'){
       const group=Math.floor(beat/16)
-      if(group%3===2)return
-      start=group*16
       const voice=voiceAt(start)
       const choice=key+f.sectionIndex+group+(voice==='note'?1:0)
       // Select from fixed phrase features. Never let instantaneous bass
@@ -112,16 +106,11 @@ export class Program {
       else id=section==='verse'&&group===1&&f.sectionEnergy>.58?lead[(choice+2)%4]:soft[choice%4]
     }
     if(!id)return
-    const position=beat-start
-    // Avoid showing only half a journey if a short section interrupts
-    // the usual sixteen-beat window. A fragment leaves the desk in charge.
-    if(!forced){
-      length=Math.min(length,position+f.remaining)
-      if(length<7.999)return
-    }
-    const end=length-position
+    const position=beat-start,end=length-position
+    const from=take&&position<1.55&&(start===0?f.pictureBefore:!!pictureAt(section,start-.00001,total))
+    const into=take&&end<1.8&&(take.end===total?f.pictureAfter:!!pictureAt(section,take.end,total))
     const blend=forced?1:fade(position/1.55)*fade(end/1.8)
-    if(blend<=0)return
+    if(blend<=0&&!from&&!into)return
     this.id=id
     const still=f.motion<1
     this.phase=still?.5:position/length
@@ -132,6 +121,7 @@ export class Program {
       this.attacks=f.attacks
     }
     this.mix=blend*(1-f.gather)
+    this.focus=from||into?1-f.gather:this.mix
     this.weight=f.steady||still?0:Math.min(1,Math.max(f.kick,.56*f.snare,.22*f.note))
   }
 }

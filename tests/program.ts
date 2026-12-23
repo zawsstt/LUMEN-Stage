@@ -81,6 +81,46 @@ test('the tip crosses the centre on beat eight, and its lights track actual towe
   }
 })
 
+test('consecutive pictures keep the moving heads parked through the dip, even after a seek',()=>{
+  const show=new Sequence()
+  for(const t of [15,22.5,75,82.5,90,97.5]){
+    for(const delta of [0,-.001,.001,-.375,.375,-.7,.7]){
+      const s=cue(t+delta,{},show)
+      assert.equal(s.program.focus,1,'lost the wall at '+(t+delta))
+      assert.equal(count(s.lasers)+count(s.spots)+count(s.blinders),0)
+      if(!delta)assert.equal(s.program.mix,0)
+      const before=s.texture.slice()
+      cue(30.035,{},show)
+      cue(t+delta,{},show)
+      assert.deepEqual(s.texture,before)
+    }
+  }
+  for(const t of [7.7,29.7,33.95,41.05]){
+    const {mix,focus}=cue(t).program
+    assert.ok(mix>0&&mix<1)
+    assert.equal(focus,mix,'the house rig should own the adjoining gap')
+  }
+})
+
+test('a short or locked neighbouring section cannot claim a panoramic handover',()=>{
+  const sections=tide.sections.map(s=>({...s}))
+  const song={...tide,sections}
+  sections[1].pinned=true
+  assert.ok(cue(14.96,{},new Sequence(),song).program.focus<.1)
+  assert.equal(cue(15.04,{},new Sequence(),song).program.focus,0)
+  sections[1].pinned=false
+  sections[0].pinned=true
+  assert.ok(cue(15.04,{},new Sequence(),song).program.focus<.1)
+  sections[0].pinned=false
+  sections[2].t=18
+  assert.ok(cue(14.96,{},new Sequence(),song).program.focus<.1)
+  for(const patch of [{cinema:Scene.classic},{pattern:1},{screenRoute:2},{strikeStyle:1},{led:0}])
+    assert.equal(cue(22.5,patch).program.focus,0)
+  const manual=cue(22.5,{cinema:Scene.moon}).program
+  assert.equal(manual.mix,1)
+  assert.equal(manual.focus,1)
+})
+
 test('strings show both upcoming and past notes, aligned with the unquantized event',()=>{
   const times=[.1,.2,2,.6,2.003,.4,2.5,.83,8,.9]
   const result:number[][]=[]

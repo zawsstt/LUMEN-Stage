@@ -398,7 +398,7 @@ export class Sequence {
       const echo=this.select===4&&offset===2
       // A continuous picture must remain legible as the underlying chase
       // changes. Preserve the region masters, LED dimmer and physical trim.
-      const filmMix=this.program.mix
+      const filmMix=this.program.focus
       if(filmMix){
         const radiance=(wing?.89:petal?.94:rim?.52:1.04)*level*this.bus*(rim?f.trimLevel:1)
         gain+=(radiance-gain)*filmMix
@@ -439,7 +439,7 @@ export class Sequence {
     // One visual lead per phrase. Paired towers frame the principal picture
     // while moving heads reset in the dark. Respect the operator's own patch.
     if(f.beamRoute||f.strikeStyle||!this.bus||!f.pattern)return
-    const mix=this.program.mix, b=f.sectionBeat
+    const mix=this.program.focus, b=f.sectionBeat
     const rest=f.section==='breakdown'||f.section==='outro'
     const accent=f.section==='drop'&&b%32<1.25
     const quieter=rest?.6:f.section==='build'?.75:1
@@ -455,7 +455,8 @@ export class Sequence {
       const focus=this.program.id===Scene.lance
         ?block(abs(towers[i].canvasX-front),crown?5.2:7.3)*.34
         :Number(!crown&&(pair%12===9||pair%12===10))*(.17+this.program.weight*.065)
-      const edge=focus*this.bus*f.beam*(.83+.17*side*wing*sin(PI*this.program.phase*2))
+      const edge=focus*this.bus*f.beam*(.83+.17*side*wing*sin(PI*this.program.phase*2))*
+        (1-.8*(mix-this.program.mix))
       this.beams[i]=base+(edge-base)*mix
     }
     for(let i=0;i<this.spots.length;i++){

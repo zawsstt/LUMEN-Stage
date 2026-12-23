@@ -2,6 +2,7 @@ import type { Accents, BarCue, Track } from '../audio/types.ts'
 import type { State } from '../config/runtime.ts'
 import { config, daylight } from '../config/runtime.ts'
 import { musicalBeat } from '../audio/phase.ts'
+import { pictureAt } from './phrases.ts'
 import { Pulse } from './pulse.ts'
 import { flameReplyBeats, shellReplyBeats } from './cueSound.ts'
 
@@ -21,6 +22,7 @@ export class Director {
   frame = {
     time:0, cursor:0, attacks:undefined as Accents|undefined, beat:0, bar:1, section:'intro', look:'L00', energy:0, kick:0, build:0,
     songKey:0, sectionIndex:0, dropIndex:0, pinned:false, sectionEnergy:0,
+    pictureBefore:false, pictureAfter:false,
     barCues:null as BarCue[]|null,
     sectionBeat:0, progress:0, remaining:0, snare:0, hat:0, note:0, pitch:0,
     noteIndex:0, hitIndex:0, snareIndex:0, mic:0, spb:0,
@@ -90,6 +92,10 @@ export class Director {
       f.remaining=Math.max(0,(end-t)/spb)
     }
     f.section=section.type
+    // Look across a section boundary only near the cut. Seeking directly
+    // into a dissolve must give the same answer as playing through it.
+    f.pictureBefore=inShow&&f.sectionBeat<2&&this.adjacent(track,i-1,true,spb,base)
+    f.pictureAfter=inShow&&f.remaining<2&&this.adjacent(track,i+1,false,spb,base)
     f.look=inShow?section.look:'L00'
     f.artist=track.id.startsWith('local-')?'LUMEN':track.artist
     f.low=clamp(levels.low+levels.mic*.6); f.high=levels.high; f.mid=levels.mid
@@ -115,6 +121,20 @@ export class Director {
       f.barCues=section.visual.bars
     }
     return s
+  }
+  private adjacent(track:Track,index:number,tail:boolean,spb:number,base:State){
+    const s=track.sections[index]
+    if(!s||s.pinned)return false
+    const look=config.looks[s.look]
+    const motif=s.visual?.look===s.look?config.looks[s.visual.motif]:undefined
+    if((motif?.pattern??look?.pattern??base.pattern)<2)return false
+    const end=track.sections[index+1]?.t??track.duration
+    const at=(t:number)=>{
+      const b=musicalBeat((t-track.offset)/spb,track.rhythm)
+      return track.rhythm&&Math.abs(b-Math.round(b))<.04?Math.round(b):b
+    }
+    const length=at(end)-at(s.t)
+    return !!pictureAt(s.type,tail?length-.00001:0,length)
   }
   light(s:State,levels:Levels){
     const f=this.frame

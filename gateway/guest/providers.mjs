@@ -104,9 +104,22 @@ function ncRecord(s) {
     duration: (s?.dt ?? s?.duration) / 1000, fee: s?.fee }
 }
 
+// The SDK can reject with a transport error or with a response whose
+// original verification code is nested inside an otherwise generic error.
+function ncBlocked(reply) {
+  const response = reply?.response
+  return [reply, reply?.body, reply?.body?.data, response, response?.body,
+    response?.body?.data, response?.data, response?.data?.data].some(blocked)
+}
+const ncFailure = error => ncBlocked(error) ? 'verification' : 'unavailable'
+const ncServerError = value => [value?.status, value?.code].some(c => Number(c) >= 500 && Number(c) < 600)
+const ncFailed = reply => ncServerError(reply) || ncServerError(reply?.body)
+
 async function netease(api, query, options) {
-  const r = (await api.search({ ...options, keywords: query, type: 1, limit: 60 })).body
-  if (r.code !== 200) return status([], 0, blocked(r) ? 'verification' : 'unavailable')
+  const response = await api.search({ ...options, keywords: query, type: 1, limit: 60 })
+  const r = response?.body
+  if (ncBlocked(response)) return status([], 0, 'verification')
+  if (r?.code !== 200 || ncFailed(response)) return status([], 0, 'unavailable')
   const rows = Array.isArray(r.result?.songs) ? r.result.songs.filter(Boolean) : []
   const explicit = rows.some(s => hasCredit(query, s.name, namesFor(s.ar ?? s.artists)))
   const artist = rows.flatMap(row => row.ar ?? row.artists ?? []).find(a => canonical(a?.name) === canonical(query))
@@ -125,37 +138,54 @@ async function netease(api, query, options) {
     // A single batched availability check avoids one request per unavailable
     // song. Only the separate download endpoint may supply a final URL.
     const ids = candidates.map(x => x.id).join(',')
-    const result = (await api.song_url({ ...options, id: ids, br: 999000 })).body
-    if (blocked(result) || result.data?.some?.(blocked)) return 'verification'
-    if (!Array.isArray(result.data)) return 'unavailable'
-    const available = new Set(result.data.filter(d => d?.code === 200 && d.url && !denied(d))
+    const probe = await api.song_url({ ...options, id: ids, br: 999000 })
+    const entries = probe?.body?.data
+    if (ncBlocked(probe) || entries?.some?.(blocked)) return 'verification'
+    if (!Array.isArray(entries) || ncFailed(probe)) return 'unavailable'
+    const available = new Set(entries.filter(d => d?.code === 200 && d.url && !denied(d))
       .map(d => d.id))
     const picks = candidates.filter(row => available.has(row.id)).slice(0, 6 - out.length)
+    let unavailable = entries.some(ncServerError)
     for (let i = 0; i < picks.length; i += 2) {
       const found = await Promise.allSettled(picks.slice(i, i + 2).map(async row => {
         const result = await api.song_download_url_v1({ ...options, id: row.id, level: 'hires' })
-        if (blocked(result.body) || blocked(result.body?.data)) return 'verification'
-        return neteaseFile(row, result.body.data)
+        if (ncBlocked(result)) return 'verification'
+        const body = result?.body
+        if (body?.data === undefined || ncFailed(result) || ncServerError(body.data)) return 'unavailable'
+        return neteaseFile(row, body.data)
       }))
-      for (const x of found) if (x.status === 'fulfilled' && x.value && x.value !== 'verification') out.push(x.value)
-      if (found.some(x => x.status === 'fulfilled' && x.value === 'verification')) return 'verification'
+      // Keep a valid sibling even when verification stops all later batches.
+      // Failed probes must not be cached as a definite lack of permission.
+      let verification = false
+      for (const item of found) {
+        const value = item.status === 'fulfilled' ? item.value : ncFailure(item.reason)
+        if (value === 'verification') verification = true
+        else if (value === 'unavailable') unavailable = true
+        else if (value) out.push(value)
+      }
+      if (verification) return 'verification'
     }
+    if (unavailable) return 'unavailable'
   }
-  const initial = await check(rows)
-  if (initial) return status(out, count, initial)
-  // An artist's top results can be entirely subscriber-only. Look further
-  // into that exact artist's own catalog, without changing the search term.
-  if (artist && Number.isSafeInteger(artist.id) && typeof api.artist_songs === 'function') {
-    for (let page = 0; page < 3 && out.length < 3; page++) {
-      const more = (await api.artist_songs({ ...options, id: artist.id, order: 'hot',
-        limit: 100, offset: page * 100 }).catch(apiFailure))?.body
-      if (blocked(more)) return status(out, count, 'verification')
-      if (!Array.isArray(more?.songs)) break
-      const failure = await check(more.songs.filter(row => row?.ar?.some(a => a.id === artist.id)))
-        .catch(() => 'unavailable')
-      if (failure) return status(out, count, failure)
-      if (!more.more || more.songs.length < 100) break
+  try {
+    const initial = await check(rows)
+    if (initial) return status(out, count, initial)
+    // An artist's top results can be entirely subscriber-only. Look further
+    // into that exact artist's own catalog, without changing the search term.
+    if (artist && Number.isSafeInteger(artist.id) && typeof api.artist_songs === 'function') {
+      for (let page = 0; page < 3 && out.length < 3; page++) {
+        const pageResult = await api.artist_songs({ ...options, id: artist.id, order: 'hot',
+          limit: 100, offset: page * 100 })
+        const more = pageResult?.body
+        if (ncBlocked(pageResult)) return status(out, count, 'verification')
+        if (!Array.isArray(more?.songs) || ncFailed(pageResult)) return status(out, count, 'unavailable')
+        const failure = await check(more.songs.filter(row => row?.ar?.some(a => a.id === artist.id)))
+        if (failure) return status(out, count, failure)
+        if (!more.more || more.songs.length < 100) break
+      }
     }
+  } catch (error) {
+    return status(out, count, ncFailure(error))
   }
   return status(out, count)
 }
@@ -246,6 +276,7 @@ export async function search(provider, query, adapter) {
     if (provider === 'qq') return await tencent(adapter || await import('qqmusic-api-enhanced'), query)
     return await kugou(adapter || (await import('kugoumusicapi')).default, query)
   } catch (error) {
+    if (provider === 'netease') return status([], 0, ncFailure(error))
     return status([], 0, blocked(error) || blocked(error?.response) ? 'verification' : 'unavailable')
   }
 }

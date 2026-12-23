@@ -132,7 +132,7 @@ export class Field {
     this.director.protect(s)
     this.controls.update(s,f,this.delta)
     this.stage.update(Object.assign(this.stageFrame,s,f),this.camera)
-    const focus=this.stage.show.program.mix
+    const focus=this.stage.show.program.focus
     if(focus){
       s.primary=this.stageFrame.primary
       s.secondary=this.stageFrame.secondary

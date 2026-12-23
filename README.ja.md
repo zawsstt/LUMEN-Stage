@@ -15,7 +15,7 @@
 <p align="center">ブラウザに曲をドロップして、音響卓のあるタワーへ。最初のキックでステージ全体が光り出す瞬間を見届けよう。</p>
 
 <p align="center">
-  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.3.0" src="https://img.shields.io/badge/release-v1.3.0-167c77?style=flat-square"></a>
+  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.3.1" src="https://img.shields.io/badge/release-v1.3.1-167c77?style=flat-square"></a>
   <img alt="Three.js r187" src="https://img.shields.io/badge/Three.js-r187-202833?style=flat-square">
   <img alt="Svelte 5" src="https://img.shields.io/badge/Svelte-5-cd4723?style=flat-square">
   <img alt="WebGPU / WebGL 2" src="https://img.shields.io/badge/WebGPU-WebGL%202-315d96?style=flat-square">
@@ -80,11 +80,11 @@
 
 ## ダウンロードとローカル実行
 
-| v1.3.0 · ダウンロード | 内容と動作環境 |
+| v1.3.1 · ダウンロード | 内容と動作環境 |
 | --- | --- |
-| [ゲスト版](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.0/LUMEN-Stage-v1.3.0-guest.zip) | 手元のパソコンから 3 サービスを検索。Node.js 24 以上と Python 3.10 以上が必要です。 |
-| [ビルド済みサイト](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.0/LUMEN-Stage-v1.3.0-web.zip) | 展開して HTTPS 対応の静的サイトに配置します。ステージ、照明卓、映像を収録しています。 |
-| [ソースコード](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.0/LUMEN-Stage-v1.3.0-source.zip) | 開発とテスト用。Node.js 24 以上が必要です。 |
+| [ゲスト版](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.1/LUMEN-Stage-v1.3.1-guest.zip) | 手元のパソコンから 3 サービスを検索。Node.js 24 以上と Python 3.10 以上が必要です。 |
+| [ビルド済みサイト](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.1/LUMEN-Stage-v1.3.1-web.zip) | 展開して HTTPS 対応の静的サイトに配置します。ステージ、照明卓、映像を収録しています。 |
+| [ソースコード](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.1/LUMEN-Stage-v1.3.1-source.zip) | 開発とテスト用。Node.js 24 以上が必要です。 |
 
 初回はオンラインでステージのキャッシュが完了するまでお待ちください。内蔵曲の再生とローカル曲の読み込みはオフラインでも可能です。サイトデータの消去後、再度オンラインで開いてください。曲の検索やダウンロードにはネット接続が必要です。
 

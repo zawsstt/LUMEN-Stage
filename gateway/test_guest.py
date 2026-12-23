@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import runpy
+import shutil
 import subprocess
 import tempfile
 import threading
@@ -111,6 +112,58 @@ class Protocol(unittest.TestCase):
             with patch('time.monotonic', return_value=700):
                 guest.search('netease', 'Song')
                 self.assertEqual(run.call_count, 3)
+
+    @unittest.skipUnless(shutil.which('node'), 'Guest adapter requires Node.js')
+    def test_netease_download_failures_and_cooldown(self):
+        # Run the real adapter with a local SDK stub, then pass each result
+        # through the same Python validation and caching as a worker reply.
+        script = """
+            import { search } from './gateway/guest/providers.mjs'
+            const songs = [1, 2, 3].map(id => ({id, name:'Test', ar:[{name:'LUMEN'}], dt:60000, fee:0}))
+            const file = id => ({id, code:200, time:60000, fee:0, type:'flac', size:32000,
+              url:'https://m1.music.126.net/' + id + '.flac'})
+            const cases = {}
+            for (const mode of ['denied', 'offline', 'server', 'partial', 'verify', 'rate', 'mixed']) {
+              const calls = []
+              const result = await search('netease', 'Test', {
+                search: async () => ({body:{code:200, result:{songs}}}),
+                song_url: async () => ({body:{data:songs.map(s => file(s.id))}}),
+                song_download_url_v1: async ({id}) => {
+                  calls.push(id)
+                  if (mode === 'offline' || (mode === 'partial' && id === 1) ||
+                      (mode === 'mixed' && id === 1)) throw new Error('offline')
+                  if (mode === 'verify' && id === 1) throw {status:400, body:{code:20028}}
+                  if (mode === 'rate' && id === 1) throw {response:{status:429}}
+                  if (mode === 'mixed' && id === 2) throw {status:403}
+                  if (mode === 'server') return {body:{code:502}}
+                  if (mode === 'denied') return {body:{data:{...file(id), downloadable:false}}}
+                  return {body:{data:file(id)}}
+                }
+              })
+              cases[mode] = {calls, result}
+            }
+            console.log(JSON.stringify(cases))
+        """
+        proc = subprocess.run(['node', '--input-type=module', '-e', script], cwd=ROOT,
+                              stdout=subprocess.PIPE, check=True, timeout=8)
+        cases = json.loads(proc.stdout)
+        for mode, reason, ids in [('denied', 'restricted', []), ('offline', 'unavailable', []),
+                                  ('server', 'unavailable', []), ('partial', 'unavailable', [2, 3]),
+                                  ('verify', 'verification', [2]), ('rate', 'verification', [2]),
+                                  ('mixed', 'verification', [])]:
+            case = cases[mode]
+            guest = offline_guest()
+            with self.subTest(mode=mode), patch('subprocess.run', return_value=worker(case['result'])) as run:
+                result = guest.search('netease', 'Test')
+                self.assertEqual(result['reason'], reason)
+                self.assertEqual(result['count'], 3)
+                self.assertEqual([track['id'] for track in result['tracks']], [f'netease:{i}' for i in ids])
+                if reason == 'verification':
+                    self.assertEqual(case['calls'], [1, 2])
+                    self.assertEqual(guest.search('netease', 'other'), dict(reason=reason, count=0, tracks=[]))
+                else:
+                    guest.search('netease', 'Test')
+                self.assertEqual(run.call_count, 2 if reason == 'unavailable' else 1)
 
     def test_partial_or_transformed_media_rejected(self):
         for status, header in [(206, {}), (200, {'Content-Length': '500'}),

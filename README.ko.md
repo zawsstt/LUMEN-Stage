@@ -15,7 +15,7 @@
 <p align="center">브라우저에 곡을 끌어다 놓고 음향 타워에 올라 보세요. 첫 킥이 울리는 순간 무대 전체가 빛납니다.</p>
 
 <p align="center">
-  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.3.0" src="https://img.shields.io/badge/release-v1.3.0-167c77?style=flat-square"></a>
+  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.3.1" src="https://img.shields.io/badge/release-v1.3.1-167c77?style=flat-square"></a>
   <img alt="Three.js r187" src="https://img.shields.io/badge/Three.js-r187-202833?style=flat-square">
   <img alt="Svelte 5" src="https://img.shields.io/badge/Svelte-5-cd4723?style=flat-square">
   <img alt="WebGPU / WebGL 2" src="https://img.shields.io/badge/WebGPU-WebGL%202-315d96?style=flat-square">
@@ -80,11 +80,11 @@
 
 ## 다운로드 및 로컬 실행
 
-| v1.3.0 · 다운로드 | 용도 및 요구 사항 |
+| v1.3.1 · 다운로드 | 용도 및 요구 사항 |
 | --- | --- |
-| [게스트 버전](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.0/LUMEN-Stage-v1.3.0-guest.zip) | 세 음악 서비스의 로컬 검색에 Node.js 24 이상과 Python 3.10 이상이 필요합니다. |
-| [빌드된 웹사이트](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.0/LUMEN-Stage-v1.3.0-web.zip) | 압축을 풀고 HTTPS 정적 사이트에 배포하세요. 공연, 조명 콘솔, 홍보 영상이 포함됩니다. |
-| [소스 코드](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.0/LUMEN-Stage-v1.3.0-source.zip) | 개발과 테스트에 Node.js 24 이상이 필요합니다. |
+| [게스트 버전](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.1/LUMEN-Stage-v1.3.1-guest.zip) | 세 음악 서비스의 로컬 검색에 Node.js 24 이상과 Python 3.10 이상이 필요합니다. |
+| [빌드된 웹사이트](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.1/LUMEN-Stage-v1.3.1-web.zip) | 압축을 풀고 HTTPS 정적 사이트에 배포하세요. 공연, 조명 콘솔, 홍보 영상이 포함됩니다. |
+| [소스 코드](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.1/LUMEN-Stage-v1.3.1-source.zip) | 개발과 테스트에 Node.js 24 이상이 필요합니다. |
 
 처음에는 온라인으로 무대 캐시가 완료될 때까지 기다려 주세요. 이후에는 오프라인에서도 내장곡을 재생하고 기기의 음악을 불러올 수 있습니다. 사이트 데이터를 지우면 다시 접속해야 합니다. 온라인 검색과 다운로드에는 네트워크 연결이 필요합니다.
 

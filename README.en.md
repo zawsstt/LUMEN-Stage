@@ -15,7 +15,7 @@
 <p align="center">Drag a track into your browser, take your place at the mixing tower, and watch the first kick light up the stage.</p>
 
 <p align="center">
-  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.3.0" src="https://img.shields.io/badge/release-v1.3.0-167c77?style=flat-square"></a>
+  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.3.1" src="https://img.shields.io/badge/release-v1.3.1-167c77?style=flat-square"></a>
   <img alt="Three.js r187" src="https://img.shields.io/badge/Three.js-r187-202833?style=flat-square">
   <img alt="Svelte 5" src="https://img.shields.io/badge/Svelte-5-cd4723?style=flat-square">
   <img alt="WebGPU / WebGL 2" src="https://img.shields.io/badge/WebGPU-WebGL%202-315d96?style=flat-square">
@@ -80,11 +80,11 @@ The stage spans 120 meters, with a 14-meter circular screen at its center. Both 
 
 ## Download and run locally
 
-| v1.3.0 · Download | Contents and requirements |
+| v1.3.1 · Download | Contents and requirements |
 | --- | --- |
-| [Guest edition](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.0/LUMEN-Stage-v1.3.0-guest.zip) | Search three music services locally with Node.js 24+ and Python 3.10+. |
-| [Prebuilt site](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.0/LUMEN-Stage-v1.3.0-web.zip) | Extract and serve over HTTPS. Includes the show, lighting desk, and film. |
-| [Source code](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.0/LUMEN-Stage-v1.3.0-source.zip) | Develop and test with Node.js 24+. |
+| [Guest edition](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.1/LUMEN-Stage-v1.3.1-guest.zip) | Search three music services locally with Node.js 24+ and Python 3.10+. |
+| [Prebuilt site](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.1/LUMEN-Stage-v1.3.1-web.zip) | Extract and serve over HTTPS. Includes the show, lighting desk, and film. |
+| [Source code](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.1/LUMEN-Stage-v1.3.1-source.zip) | Develop and test with Node.js 24+. |
 
 Once the stage has finished caching, you can play the built-in music and import local songs offline. Reconnect after clearing site data. Online search and downloads still require a connection.
 

@@ -278,8 +278,11 @@ export function optics(show:Sequence) {
     update(f: StageFrame) {
       const k = Math.round(f.pattern)
       reel.update(f,show.program)
-      story.value=show.program.mix
-      exposure.value=f.led*(f.steady?1.11:1.96+.19*show.program.weight)
+      story.value=show.program.focus
+      // Fade to the unlit set at a direct cut, without exposing the older
+      // procedural layer. This costs no extra texture or off-screen pass.
+      const dimmer=1-show.program.focus+show.program.mix
+      exposure.value=f.led*(f.steady?1.11:1.96+.19*show.program.weight)*dimmer
       c1.value.set(f.primary)
       c2.value.set(f.secondary)
       c3.value.set(f.accent)
