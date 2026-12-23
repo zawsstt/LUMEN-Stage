@@ -64,7 +64,7 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)" = "$GITHUB_SHA"
           else
-            gh release create "$TAG" packages/* --target "$GITHUB_SHA" --title "LUMEN Stage $TAG · Online Library" --notes-file .github/release-notes.md
+            gh release create "$TAG" packages/* --target "$GITHUB_SHA" --title "LUMEN Stage $TAG · Music Discovery" --notes-file .github/release-notes.md
           fi
 
       - name: Publish the verified static files to gh-pages

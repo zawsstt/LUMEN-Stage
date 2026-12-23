@@ -15,7 +15,7 @@
 <p align="center">將一首歌拖進瀏覽器，站上調音塔，看第一聲大鼓如何點亮整座舞台。</p>
 
 <p align="center">
-  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.1.0" src="https://img.shields.io/badge/release-v1.1.0-167c77?style=flat-square"></a>
+  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.2.0" src="https://img.shields.io/badge/release-v1.2.0-167c77?style=flat-square"></a>
   <img alt="Three.js r187" src="https://img.shields.io/badge/Three.js-r187-202833?style=flat-square">
   <img alt="Svelte 5" src="https://img.shields.io/badge/Svelte-5-cd4723?style=flat-square">
   <img alt="WebGPU / WebGL 2" src="https://img.shields.io/badge/WebGPU-WebGL%202-315d96?style=flat-square">
@@ -34,8 +34,9 @@
 
 - **切換視角**　按 **1–7** 在前排、人群、調音塔、VIP 高台、DJ 台、後台與空拍視角間切換。用 **W A S D** 移動，按住空白鍵舉手。手機上用左側搖桿移動，滑動畫面環顧四周。
 - **點一首歌**　按 **Tab** 開啟曲庫，從 4 位虛構藝人的 8 首合成曲目中挑一首。內建合成器和燈光系統共用同一份樂譜。
-- **線上點歌**　在「線上」（介面顯示為「在线」）搜尋歌名或歌手，或從 musicdl 精選中挑一首。預設只顯示 FLAC 和 WAV。選曲後，瀏覽器會在背景下載並分析音訊，準備好後自動播放。GitHub Pages 版直接查詢 Wikimedia Commons、Internet Archive 和 Audius。若想透過 Python 搜尋，可啟動 [musicdl 本機服務](gateway/README.md)。
-- **用自己的音樂**　點選「自訂」（介面顯示為「自定义」），匯入最長 15 分鐘的音檔。比較 12 種燈光編排，鎖定喜歡的段落。瀏覽器會在本機分析音訊，裝置只快取分析出的特徵數值。分享照片前，請先檢查畫面中的曲名。
+- **線上點歌**　在「在线」輸入歌名或歌手，搜尋 Wikimedia Commons、Internet Archive、Audius 和 Dogmazic（Ampache）開放下載的曲目。預設顯示所有支援的格式，優先選用 FLAC 和 WAV。勾選「仅无损」即可篩選無損音檔。選曲後瀏覽器會在背景下載並分析，自動播放後還能儲存原始檔案。
+- **查詢錄音資料**　MusicBrainz、LRCLIB v2 和 Apple iTunes Search 補充曲名、歌手與專輯資訊。目錄項目只提供資料和查詢連結。啟動[本機服務](gateway/README.md)也能使用 musicdl，或獨立搜尋自己的 Navidrome / OpenSubsonic 私人曲庫。
+- **用自己的音樂**　點選「自訂」（介面顯示為「自定义」），匯入最長 15 分鐘的音檔。比較 12 種燈光編排，鎖定喜歡的段落。瀏覽器會在本機分析音訊，裝置只快取分析出的特徵數值。分享照片前，請先檢查畫面中的曲名。 選擇「本机音乐」可一次加入多個檔案，依標籤搜尋並排入佇列，檔案不會上傳。
 
 ## 在同一拍上微調燈光
 
@@ -61,7 +62,7 @@
 
 ## 在本機執行
 
-請使用 Node.js 24 或更新版本，以及支援 WebGPU 或 WebGL 2 的瀏覽器。也可以直接下載 v1.1.0 的[原始碼](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.1.0/LUMEN-Stage-v1.1.0-source.zip)或[已建置的網站套件](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.1.0/LUMEN-Stage-v1.1.0-web.zip)。
+請使用 Node.js 24 或更新版本，以及支援 WebGPU 或 WebGL 2 的瀏覽器。也可以直接下載 v1.2.0 的[原始碼](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.2.0/LUMEN-Stage-v1.2.0-source.zip)或[已建置的網站套件](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.2.0/LUMEN-Stage-v1.2.0-web.zip)。
 
 ```sh
 git clone https://github.com/zawsstt/LUMEN-Stage.git

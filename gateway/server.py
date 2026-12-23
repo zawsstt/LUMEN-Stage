@@ -1,5 +1,6 @@
 """Loopback-only, same-origin LUMEN server. No accounts, arbitrary URLs or file uploads."""
 import argparse
+import http.client
 import json
 import mimetypes
 import os
@@ -14,7 +15,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
+from personal import Library
+
 BASE = '/api/musicdl/'
+PERSONAL = b'<meta name="lumen-personal" content="navidrome">'
 MARKER = b'<meta name="lumen-musicdl" content="/api/musicdl/">'
 MIME = {'flac': 'audio/flac', 'wav': 'audio/wav', 'mp3': 'audio/mpeg',
         'm4a': 'audio/mp4', 'ogg': 'audio/ogg', 'opus': 'audio/ogg'}
@@ -33,7 +37,8 @@ class Tickets:
             self.items[token] = (time.monotonic() + self.lifetime, file)
             if len(self.items) > self.limit:
                 self.items.popitem(last=False)
-        return {**file, 'url': BASE + 'audio/' + token}
+        public = {k: file[k] for k in ('size', 'format', 'bits', 'rate') if k in file}
+        return {**public, 'url': BASE + 'audio/' + token}
 
     def resolve(self, token):
         with self.lock:
@@ -64,7 +69,8 @@ class Budget:
 class LocalServer(ThreadingHTTPServer):
     daemon_threads = True
 
-    def __init__(self, root, port):
+    def __init__(self, root, port, personal=None):
+        self.personal = personal
         self.root = root.resolve()
         self.tickets = Tickets()
         self.searches, self.downloads = Budget(24), Budget(12)
@@ -113,7 +119,7 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
-    def begin(self, code, mime, length=None):
+    def begin(self, code, mime, length=None, location=None):
         self.started = True
         self.send_response(code)
         self.send_header('Content-Type', mime)
@@ -122,6 +128,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Referrer-Policy', 'no-referrer')
         self.send_header('Cross-Origin-Resource-Policy', 'same-origin')
         self.send_header('X-Frame-Options', 'DENY')
+        if location is not None:
+            self.send_header('Location', location)
         if length is not None:
             self.send_header('Content-Length', str(length))
         self.end_headers()
@@ -149,6 +157,8 @@ class Handler(BaseHTTPRequestHandler):
             if not self.server.api_slots.acquire(blocking=False):
                 return self.answer(429, {'error': 'busy'})
             try:
+                if url.path == BASE + 'library' and not url.query and self.server.personal:
+                    return self.begin(303, 'text/plain', 0, location=self.server.personal.home)
                 if url.path == BASE + 'search':
                     return self.search(url.query)
                 match = re.fullmatch(BASE + r'audio/([a-zA-Z0-9_-]{32})', url.path)
@@ -157,7 +167,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.answer(404, {'error': 'unknown endpoint'})
             finally:
                 self.server.api_slots.release()
-        except (ConnectionError, TimeoutError, OSError, ValueError):
+        except (OSError, ValueError, http.client.HTTPException):
             self.answer(502, {'error': 'upstream unavailable'})
 
     def serve_file(self, raw):
@@ -172,7 +182,8 @@ class Handler(BaseHTTPRequestHandler):
         if not target.is_relative_to(self.server.root) or not target.is_file():
             return self.answer(404, {'error': 'not found'})
         if path in ('/index.html', '/desk/index.html'):
-            body = target.read_bytes().replace(b'<head>', b'<head>' + MARKER, 1)
+            markers = MARKER + (PERSONAL if self.server.personal else b'')
+            body = target.read_bytes().replace(b'<head>', b'<head>' + markers, 1)
             self.begin(200, 'text/html; charset=utf-8', len(body))
             self.wfile.write(body)
             return
@@ -186,12 +197,16 @@ class Handler(BaseHTTPRequestHandler):
         from catalog import search
         params = parse_qs(query, keep_blank_values=True)
         term = params.get('q', [''])[0].strip()
-        if (set(params) != {'q'} or not term or len(term) > 100
+        source = params.pop('source', None)
+        if (source not in (None, ['personal']) or set(params) != {'q'} or not term or len(term) > 100
                 or len(params['q']) != 1 or not term.isprintable()):
             return self.answer(400, {'error': 'bad query'})
+        if source and not self.server.personal:
+            return self.answer(404, {'error': 'no personal library'})
         if not self.server.searches.take():
             return self.answer(429, {'error': 'too many searches'})
-        tracks = search(term)
+        # Never retry a private query against the public catalogs.
+        tracks = self.server.personal.search(term) if source else search(term)
         for track in tracks:
             track['files'] = [self.server.tickets.issue(f) for f in track['files']]
         self.answer(200, {'tracks': tracks})
@@ -204,7 +219,9 @@ class Handler(BaseHTTPRequestHandler):
         if not self.server.downloads.take():
             return self.answer(429, {'error': 'too many downloads'})
         deadline = time.monotonic() + 150
-        with upstream(file['url'], deadline, audio=True) as source:
+        request = (self.server.personal.download(file['song_id']) if 'song_id' in file
+                   else upstream(file['url'], deadline, audio=True))
+        with request as source:
             length = int(source.headers.get('Content-Length', 0))
             if file['size'] and length and file['size'] != length:
                 return self.answer(502, {'error': 'source changed'})
@@ -244,7 +261,9 @@ def main():
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as scratch:
         os.environ['XDG_STATE_HOME'] = scratch
-        from catalog import search
+        # The optional library key is for this process only, never child tools.
+        config = {k: os.environ.pop(k, '') for k in ('LUMEN_NAVIDROME_URL', 'LUMEN_NAVIDROME_API_KEY')}
+        from catalog import MAX_AUDIO, search
         if args.export:
             tracks = search('music', featured=True)
             if not tracks:
@@ -253,7 +272,11 @@ def main():
             return
         if not (args.root / 'index.html').is_file() or not (args.root / 'assets').is_dir():
             parser.error('Build LUMEN first (npm run build or npm run build:pages)')
-        with LocalServer(args.root, args.port) as server:
+        try:
+            personal = Library.configured(config, MAX_AUDIO)
+        except ValueError:
+            parser.error('Check LUMEN_NAVIDROME_URL and LUMEN_NAVIDROME_API_KEY')
+        with LocalServer(args.root, args.port, personal) as server:
             print(f'LUMEN + musicdl · http://127.0.0.1:{server.server_port}/', flush=True)
             try:
                 server.serve_forever()

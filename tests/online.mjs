@@ -88,11 +88,15 @@ await page.route('**/*', async route => {
   }
   if (url.pathname === '/') {
     const response = await route.fetch()
-    const body = (await response.text()).replace('</head>', '<meta name="lumen-musicdl" content="/api/musicdl/"></head>')
+    const body = (await response.text()).replace('</head>', '<meta name="lumen-musicdl" content="/api/musicdl/"><meta name="lumen-personal" content="navidrome"></head>')
     return route.fulfill({ response, body })
   }
   if (url.pathname === '/api/musicdl/search') {
     const q = url.searchParams.get('q')
+    if (url.searchParams.get('source') === 'personal') {
+      const own = {...track(6,'Private Song'),source:'Navidrome',page:'/api/musicdl/library',license:'个人曲库'}
+      return route.fulfill({json:{tracks:[own]}})
+    }
     searches.push(q)
     await held.get(q)?.promise
     const results = structuredClone(q === 'Pulse' ? tracks : [track(5, 'stale')])
@@ -123,7 +127,8 @@ try {
   assert.deepEqual(searches, [], 'Built-in searches must stay local')
   await button('在线').click()
   assert.equal(await page.getByLabel('在线曲库来源').inputValue(), 'musicdl')
-  assert.equal(await page.getByLabel('仅无损').isChecked(), true)
+  assert.equal(await page.getByLabel('仅无损').isChecked(), false)
+  await page.getByLabel('仅无损').check()
   await Promise.all([
     page.waitForRequest(req => new URL(req.url()).searchParams.get('q') === 'stale'),
     search.fill('stale'),
@@ -146,6 +151,10 @@ try {
   held.get(audio(2)).resolve()
   await playing('Pulse Live', 32)
   await page.locator('.player .credit', { hasText: 'WAV' }).waitFor()
+  const [file] = await Promise.all([page.waitForEvent('download'),button('保存原文件').click()])
+  assert.equal(file.suggestedFilename(), 'LUMEN test - Pulse Live.wav')
+  const {readFile}=await import('node:fs/promises')
+  assert.ok(wav.equals(await readFile(await file.path())), 'Saving must reuse the original bytes without re-encoding')
   if (process.env.ONLINE_PREVIEW) {
     await page.screenshot({ path: process.env.ONLINE_PREVIEW, type: 'jpeg', quality: 92 })
   }
@@ -169,8 +178,30 @@ try {
   await page.locator('.local .solid').click()
   await page.locator('.rail', { hasText: 'Local beat' }).waitFor()
   assert.deepEqual(await page.evaluate(() => window.played), [32, 36, 34])
+  await button('打开现场曲库').click()
+  await button('在线').click()
+  const selector = page.getByLabel('在线曲库来源')
+  await selector.selectOption('personal')
+  await search.fill('Private')
+  await row('Private Song').waitFor()
+  await selector.selectOption('musicdl')
+  assert.equal(await search.inputValue(),'')
+  await selector.selectOption('device')
+  await page.locator('input[type=file][multiple]').setInputFiles([
+    { name:'Blue - Midnight.wav', mimeType:'audio/wav',buffer:pulse(38,705) },
+    { name:'Gold - Sunrise.wav', mimeType:'audio/wav',buffer:pulse(39,805) }
+  ])
+  await row('Sunrise').waitFor()
+  await search.fill('Blue')
+  await row('Midnight').click()
+  await playing('Midnight',38)
+  assert.equal(await row('Sunrise').count(),0)
+  await selector.selectOption('musicdl')
+  assert.equal(await search.inputValue(),'')
+  assert.deepEqual(searches, ['stale','Pulse','Pulse'],'No private library queries may be forwarded')
+  assert.deepEqual(downloads, [audio(1), audio(2), audio(3), audio(4), audio(6)])
   assert.deepEqual(errors, [])
-  console.log('PASS online search, stale responses, lossless playback, cancellation, ticket renewal, queue and local import')
+  console.log('PASS online search, stale responses, lossless playback, cancellation, ticket renewal, original bytes, local import and private libraries')
 } catch (error) {
   console.error({ searches, downloads, errors, ui: await page.locator('body').innerText() })
   throw error

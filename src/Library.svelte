@@ -3,11 +3,27 @@
   import { tracks, matchTrack, type Track } from './audio'
   import { desk,session,say } from './session.svelte'
   import Icon from './Icon.svelte'
+  import { hasGateway } from './audio/providers'
+  import type { Choice } from './audio/discovery'
   import Online from './Online.svelte'
   import OnlineRow from './OnlineRow.svelte'
   import { stamp, cover, names } from './format'
   import { viewer } from './config/source'
   let composing=$state(false)
+  let source=$state<Choice>(hasGateway()?'musicdl':'all')
+  let onlyLossless=$state(false)
+  function change(next:Choice,text:string){
+    term=text.slice(0,100)
+    source=next
+    records.scrollTop=0
+  }
+  function switchTab(tab:string){
+    if(tab==='在线'){online();return}
+    if(source==='personal'||source==='device')change(hasGateway()?'musicdl':'all','')
+    desk.tab=tab
+    artist=''
+    records.scrollTop=0
+  }
   let records:HTMLDivElement
   function online(){
     desk.tab='在线'
@@ -44,11 +60,11 @@
   <label class="search"><Icon name="search" size={17}/><input aria-label="搜索" type="search" maxlength="100" bind:value={term}
     oncompositionstart={()=>composing=true} oncompositionend={()=>composing=false}
     onkeydown={e=>{if(e.key==='Enter'&&!e.isComposing&&term.trim()&&desk.tab==='在线')e.currentTarget.blur()}}
-    oninput={()=>{artist='';if(desk.tab==='队列')desk.tab='歌曲'}} placeholder={desk.tab==='在线'?'在线搜索歌曲或艺人':'搜索艺人、歌曲或风格'}/></label>
-  <nav>{#each tabs as tab}<button class={{active:desk.tab===tab}} onclick={()=>{if(tab==='在线')online();else{desk.tab=tab;artist='';records.scrollTop=0}}}>{tab}{tab==='队列'&&desk.queue.length?' '+desk.queue.length:''}</button>{/each}</nav>
+    oninput={()=>{artist='';records.scrollTop=0;if(desk.tab==='队列')desk.tab='歌曲'}} placeholder={desk.tab==='在线'?'在线搜索歌曲或艺人':'搜索艺人、歌曲或风格'}/></label>
+  <nav>{#each tabs as tab}<button class={{active:desk.tab===tab}} onclick={()=>switchTab(tab)}>{tab}{tab==='队列'&&desk.queue.length?' '+desk.queue.length:''}</button>{/each}</nav>
   <div class="records" bind:this={records}>
     {#if desk.tab==='在线'}
-      <Online term={composing?'':term}/>
+      <Online {source} {change} bind:onlyLossless term={composing?'':term}/>
     {:else}
     {#if desk.tab==='歌曲'&&term.trim()}
       <button class="search-online" onclick={online}><Icon name="search" size={14}/><span>在线搜索「{term.trim()}」</span><Icon name="right" size={14}/></button>
@@ -98,7 +114,10 @@
     </div>
   {/if}
   <div class="player">
-    {#if onlineCredit}<a class="credit" href={onlineCredit.song.page} rel="noopener noreferrer" target="_blank">{onlineCredit.format} · {onlineCredit.song.source} · {onlineCredit.song.license} ↗</a>{/if}
+    {#if onlineCredit?.song.source==='本机音乐'}<span class="credit">{onlineCredit.format} · 本机音乐</span>
+    {:else if onlineCredit}<div class="origin"><a class="credit" href={onlineCredit.song.page} rel="noopener noreferrer" target="_blank">{onlineCredit.format} · {onlineCredit.song.source} · {onlineCredit.song.license} ↗</a>
+      <button class="save-file" onclick={()=>session.saveOriginal()} title="保存当前播放的原始文件"><Icon name="download" size={13}/>保存原文件</button>
+    </div>{/if}
     <div class="row">
       <img src={cover(desk.track)} alt=""/>
       <span><b>{desk.title}</b><small>{desk.track.artist}　·　{names[desk.section]}</small></span>
@@ -130,6 +149,8 @@
   .transfer b{font-weight:500}
   .transfer progress{position:absolute;bottom:0;left:0;width:100%;height:2px;accent-color:var(--cyan)}
   .transfer.error{background:#80593344;color:#ffe2bc}
-  .credit{font-size:11px;color:#9fbac9;text-decoration:none;margin-bottom:4px}
+  .origin{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+  .credit{font-size:11px;color:#9fbac9;text-decoration:none;min-width:0;flex:1}
+  :global(#app) .save-file{font-size:11px;color:var(--cyan);gap:4px;padding:4px 0}
   .credit:hover{text-decoration:underline}
 </style>

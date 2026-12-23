@@ -35,9 +35,9 @@
   {:else}
     <button class="icon" aria-label={'加入队列 '+song.title} onclick={enqueue}><Icon name="plus" size={16}/></button>
   {/if}
-  <a href={song.page} target="_blank" rel="noopener noreferrer" title="打开来源及许可">
+  {#if !file.local}<a href={song.page} target="_blank" rel="noopener noreferrer" title="打开来源及许可">
     {song.source} · {song.license} ↗
-  </a>
+  </a>{/if}
 </div>
 
 <style>

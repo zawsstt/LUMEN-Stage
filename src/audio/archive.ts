@@ -1,12 +1,17 @@
 import type { AudioFormat, OnlineFile, OnlineSong } from './onlineTypes.ts'
 
+import { matchRank, relatedTerms } from './terms.ts'
+
 // Public, read-only search. No audio request is made until the user chooses a track.
 const origin = 'https://archive.org'
-const licenses = new Map([
-  ['publicdomain/zero/1.0','CC0 1.0'],
-  ['licenses/by/4.0','CC BY 4.0'], ['licenses/by-sa/4.0','CC BY-SA 4.0'],
-  ['licenses/by/3.0','CC BY 3.0'], ['licenses/by-sa/3.0','CC BY-SA 3.0']
-])
+function license(value:unknown) {
+  if(typeof value!=='string')return
+  if(/^https?:\/\/creativecommons\.org\/publicdomain\/zero\/1\.0\/?$/.test(value))return 'CC0 1.0'
+  const match=/^https?:\/\/creativecommons\.org\/licenses\/(by(?:-nc)?(?:-sa)?)\/(1\.0|2\.0|2\.5|3\.0|4\.0)(?:\/([a-z]{2}))?\/?$/.exec(value)
+  if(!match)return
+  const [,type,version,region]=match
+  return 'CC '+type.toUpperCase()+' '+version+(region?' '+region.toUpperCase():'')+(type.includes('-nc')?' · 仅限非商业':'')
+}
 const formats: AudioFormat[] = ['flac','wav','mp3','m4a','opus','ogg']
 const identifier = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$/
 const extension = /\.(flac|wav|mp3|m4a|opus|ogg)$/i
@@ -16,10 +21,9 @@ const object = (x:unknown): x is Row => typeof x === 'object' && x !== null && !
 const string = (x:unknown) => typeof x === 'string' ? x : ''
 const text = (x:unknown) => (Array.isArray(x) ? x.map(string).filter(Boolean).join(', ') : string(x))
   .replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,' ').trim().slice(0,180)
-const license = (x:unknown) => licenses.get(string(x).match(/^https?:\/\/creativecommons\.org\/([a-z/-]+\d\.\d)\/?$/)?.[1] ?? '')
 const restricted = (x:Row) => ['private','is_private','is_dark','is_restricted','access-restricted-item','noindex','nodownload','requires_login']
   .some(k => x[k] != null && !/^(false|0|no|)$/i.test(String(x[k]))) ||
-  /all rights reserved|no redistribution|non[- ]commercial|no derivatives/i.test(text(x.rights))
+  /all rights reserved|no redistribution|no downloads?|no derivatives/i.test(text(x.rights))
 
 function safeSegment(s:string) {
   return s.length>0 && s!=='.' && s!=='..' && !/[\\/?#\u0000-\u001f\u007f]|%[\da-f]{2}/i.test(s)
@@ -105,8 +109,10 @@ function songs(id:string, expected:string, item:Row):OnlineSong[] {
     }
     const stem=original.replace(/\.[^./]+$/,'')
     const artist=text(source.artist)||text(source.creator)||text(m.creator)
-    const title=text(source.title)||text(stem.split('/').at(-1))||text(m.title)
-    if(!artist || !title)continue
+    // A short store excerpt and a full original are not interchangeable.
+    if(seconds<45&&(/apple music|itunes|preview|sample|试听|试播/i.test(name+' '+text(m.title))||Math.round(seconds)===30))continue
+    const title=text(source.title)||(originals.size===1?text(m.title):'')||text(stem.split('/').at(-1))||text(m.title)
+    if(!artist || !title || /\bpodcasts?\b|NASA\/JPL/i.test(artist+' '+title))continue
     let song=byTrack.get(stem)
     if(!song) {
       song={id:'ia:'+id+':'+stem,title,artist,license:expected,page,source:'Internet Archive',duration:seconds,files:[]}
@@ -118,7 +124,7 @@ function songs(id:string, expected:string, item:Row):OnlineSong[] {
   return [...byTrack.values()].filter(song=>{
     song.files.sort((a,b)=>Number(lossless(b))-Number(lossless(a)) ||
       (b.bits??0)-(a.bits??0) || (b.rate??0)-(a.rate??0) || formats.indexOf(a.format)-formats.indexOf(b.format))
-    return song.files.some(lossless)
+    return song.files.length>0
   })
 }
 
@@ -126,16 +132,28 @@ export async function searchArchive(query:string,signal:AbortSignal):Promise<Onl
   signal.throwIfAborted()
   const term=query.normalize('NFKC').replace(/[^\p{L}\p{M}\p{N}]+/gu,' ').trim().slice(0,80)
   if(!term)return []
-  const rights=[...licenses.keys()].map(key=>'"https://creativecommons.org/'+key+'/"').join(' OR ')
-  const fields=['title','creator','subject','description'].map(key=>key+':"'+term+'"').join(' OR ')
-  const q='mediatype:audio AND format:(Flac OR WAVE) AND licenseurl:('+rights+') AND ('+fields+')'
-  const params=new URLSearchParams({q,fl:'identifier,title,creator,licenseurl,format',rows:'10',output:'json'})
+  // Do not exclude albums that are distributed only as MP3 or Ogg. A loose
+  // index query is always followed by strict item and file license checks.
+  const variants=[term,...relatedTerms(term)].slice(0,3)
+  const fields=variants.flatMap(v=>['title','creator'].map(k=>k+':"'+v+'"'))
+  const words=term.split(' ')
+  if(words.length>1 && words.length<7){
+    const pair=(a:string,t:string)=>'(creator:"'+a+'" AND title:"'+t+'")'
+    const head=words.slice(0,-1).join(' '),tail=words.slice(1).join(' ')
+    fields.push(pair(head,words.at(-1)!),pair(words[0],tail),pair(tail,words[0]),pair(words.at(-1)!,head))
+  }
+  if(/^(electronic|edm|jazz|techno|pop|rock|soul|ambient|classical|hip hop|house|trance|lofi|rap|电子|钢琴|古典)$/i.test(term)){
+    fields.push('subject:"'+term+'"')
+  }
+  const q='mediatype:audio AND licenseurl:(*creativecommons.org*) AND ('+[...new Set(fields)].join(' OR ')+')'
+  const params=new URLSearchParams({q,fl:'identifier,title,creator,licenseurl,format,rights',rows:'40',output:'json'})
   const {response}=await read(origin+'/advancedsearch.php?'+params,signal)
   if(!object(response) || !Array.isArray(response.docs))throw new Error('开放曲库搜索结果异常')
-  const key=term.toLowerCase()
-  const rank=(t:string,a:string)=>t.toLowerCase()===key?0:t.toLowerCase().includes(key)?1:a.toLowerCase().includes(key)?2:3
+  const rank=(t:string,a:string)=>matchRank(term,t,a)
   const albums=new Map<string,string>()
-  const score=(d:Row)=>rank(text(d.title),text(d.creator))
+  const score=(d:Row)=>rank(text(d.title),text(d.creator))*4+
+    (text(d.creator)?0:2)+
+    Number(!/flac|wave/i.test(text(d.format)))
   for(const d of response.docs.filter(object).sort((a,b)=>score(a)-score(b))) {
     const id=string(d.identifier), label=license(d.licenseurl)
     if(identifier.test(id) && label && !restricted(d))albums.set(id,label)
@@ -157,6 +175,10 @@ export async function searchArchive(query:string,signal:AbortSignal):Promise<Onl
   if(jobs.length && !result.length)throw new Error('暂时无法加载开放曲库的曲目')
   // Exact track matches come first. Interleave albums at equal relevance so
   // one long compilation cannot monopolize the sixteen visible results.
-  const choices=result.flatMap(album=>album.map((song,index)=>({song,index,score:rank(song.title,song.artist)})))
+  // Compilation-level credits are not evidence that a particular artist
+  // performed every track. Keep short-title, album and genre searches usable.
+  const choices=result.flatMap(album=>album.map((song,index)=>({song,index,score:rank(song.title,song.artist)}))
+    .filter(({song,score})=>album.length<=3||score!==2||rank(song.title,'')<5||
+      album.some(other=>other.artist!==song.artist)))
   return choices.sort((a,b)=>a.score-b.score || a.index-b.index).slice(0,16).map(row=>row.song)
 }

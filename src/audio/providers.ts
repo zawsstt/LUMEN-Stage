@@ -1,5 +1,7 @@
 import routes from './musicdl-routes.json' with { type: 'json' }
 import type { AudioFormat, OnlineFile, OnlineSong } from './onlineTypes.ts'
+import { metadata, RateLimited } from './metadata.ts'
+import { dogmazicFile, dogmazicPage, searchDogmazic } from './dogmazic.ts'
 import { archiveFile, searchArchive } from './archive.ts'
 
 export const maxAudioBytes=160*1024*1024
@@ -33,7 +35,7 @@ export function fileAllowed(url:string,local=false) {
   if(u.hostname==='upload.wikimedia.org')return !u.search && !!extension(u.pathname)
     && !/%(?:2f|5c|25|0[0-9a-f]|1[0-9a-f]|7f)/i.test(u.pathname) && /^\/wikipedia\/commons\/[a-f0-9]\/[a-f0-9]{2}\/[^/]+$/i.test(u.pathname)
   if(u.hostname==='api.audius.co')return /^\/v1\/tracks\/[A-Za-z0-9]+\/download$/.test(u.pathname)&&u.search==='?app_name=musicdl'
-  return archiveFile(u)
+  return archiveFile(u)||dogmazicFile(u)
 }
 function pageAllowed(raw:string){
   const u=safeHttps(raw)
@@ -43,7 +45,7 @@ function pageAllowed(raw:string){
     case 'opengameart.org': return u.pathname.startsWith('/content/')
     case 'archive.org': return u.pathname.startsWith('/details/')
     case 'audius.co': return u.pathname.length>2
-    default:return false
+    default:return dogmazicPage(u)
   }
 }
 
@@ -51,9 +53,11 @@ export function selectFiles(songs:OnlineSong[],onlyLossless:boolean,local=false)
   const out:OnlineSong[]=[]
   const seen=new Set<string>()
   for(const song of songs){
-    if(!song||!clean(song.id)||!clean(song.title)||!clean(song.license)||!pageAllowed(song.page)
+    const personal=local&&song?.source==='Navidrome'&&song.page==='/api/musicdl/library'
+    if(!song||!clean(song.id)||!clean(song.title)||!clean(song.license)||(!personal&&!pageAllowed(song.page))
       ||!Number.isFinite(song.duration)||song.duration<0||song.duration>900||!Array.isArray(song.files))continue
-    const files=song.files.filter(f=>f&&formats.has(f.format)&&typeof f.url==='string'&&fileAllowed(f.url,local)
+    const files=song.files.filter(f=>f&&!f.local&&formats.has(f.format)&&typeof f.url==='string'&&fileAllowed(f.url,local)
+      &&(!personal||f.url.startsWith('/api/musicdl/audio/'))
       &&Number.isFinite(f.size)&&f.size>=0&&f.size<=maxAudioBytes&&(!onlyLossless||lossless(f)))
       .sort(losslessFirst)
     if(!files.length||seen.has(files[0].url))continue
@@ -63,29 +67,6 @@ export function selectFiles(songs:OnlineSong[],onlyLossless:boolean,local=false)
   }
   return out
 }
-class RateLimited extends Error {}
-async function metadata(url:URL|string,signal:AbortSignal) {
-  signal.throwIfAborted()
-  const resp=await fetch(url,{signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'})
-  const limit=2*1024*1024
-  if(!resp.ok||!resp.body||Number(resp.headers.get('Content-Length'))>limit){
-    await resp.body?.cancel()
-    if(resp.status===429)throw new RateLimited('请稍后再试')
-    throw new Error('曲库暂不可用')
-  }
-  const reader=resp.body.getReader()
-  const decoder=new TextDecoder()
-  let text='',bytes=0
-  for(;;){
-    const {done,value}=await reader.read()
-    if(done)break
-    bytes+=value.byteLength
-    if(bytes>limit){await reader.cancel();throw new Error('曲目信息过大')}
-    text+=decoder.decode(value,{stream:true})
-  }
-  return JSON.parse(text+decoder.decode())
-}
-
 type WikiPage={
   pageid:number, title:string,
   imageinfo?:{url:string,mime:string,descriptionurl:string,size:number,duration:number,
@@ -103,6 +84,8 @@ export function commonsSongs(pages:WikiPage[]):OnlineSong[] {
     const license=clean(m?.LicenseShortName?.value)
     if(!format||!/^(Public domain|CC0(?: 1\.0)?|CC BY(?:-SA)? [1-4]\.\d)$/i.test(license))return []
     const title=clean(m?.ObjectName?.value)||clean(p.title).replace(/^File:/,'').replace(/\.[^.]+$/,'')
+    if(/(?:NASA\/JPL|NASA\/Jet Propulsion|sounds.of.perseverance)/i.test(clean(m?.Artist?.value)+' '+title))return []
+    if(/(?:-article(?:\.|$)|spoken[ _-]+(?:wikipedia|article)|pronunciation|朗读|朗讀|维基百科有声|維基百科有聲|发音示范)/i.test(p.title+' '+title))return []
     const artist=clean(m?.Artist?.value||m?.Author?.value)
     if(!artist&&/^CC BY/i.test(license))return []
     return [{id:'commons:'+p.pageid,artist:artist||'Wikimedia Commons',title,license,
@@ -157,7 +140,9 @@ export function audiusSongs(rows:AudiusTrack[]):OnlineSong[]{
   })
 }
 async function audius(query:string,signal:AbortSignal) {
-  const r=await metadata(routes.audius.replace('LUMEN_QUERY',encodeURIComponent(query)),signal)
+  const api=new URL(routes.audius.replace('LUMEN_QUERY',encodeURIComponent(query)))
+  api.searchParams.set('limit','100')
+  const r=await metadata(api,signal)
   return audiusSongs(r.data||[])
 }
 
@@ -165,13 +150,25 @@ export function hasGateway(){
   return typeof document!=='undefined' &&
     document.querySelector('meta[name="lumen-musicdl"]')?.getAttribute('content')==='/api/musicdl/'
 }
-async function musicdl(q:string,signal:AbortSignal):Promise<OnlineSong[]>{
-  const r=await metadata('/api/musicdl/search?'+new URLSearchParams({q}),signal)
+export function hasPersonal(){
+  return hasGateway()&&document.querySelector('meta[name="lumen-personal"]')?.getAttribute('content')==='navidrome'
+}
+async function gatewaySearch(q:string,signal:AbortSignal,personal:boolean):Promise<OnlineSong[]>{
+  if(!hasGateway()||personal&&!hasPersonal())throw new Error('尚未启用本机曲库')
+  const args=new URLSearchParams({q})
+  if(personal)args.set('source','personal')
+  const r=await metadata('/api/musicdl/search?'+args,signal)
   if(!Array.isArray(r.tracks))throw new Error('musicdl 响应异常')
-  return r.tracks.map((song:OnlineSong)=>({...song,search:q}))
+  return r.tracks.filter((song:OnlineSong)=>song&&personal===(song.source==='Navidrome')&&
+    Array.isArray(song.files)&&song.files.every(f=>typeof f.url==='string'&&f.url.startsWith('/api/musicdl/audio/')))
+    .map((song:OnlineSong)=>({...song,search:q}))
 }
 
-export const providers = {musicdl,commons,audius,archive:searchArchive}
+export const providers = {
+  musicdl:(q:string,s:AbortSignal)=>gatewaySearch(q,s,false),
+  personal:(q:string,s:AbortSignal)=>gatewaySearch(q,s,true),
+  commons,audius,archive:searchArchive,dogmazic:searchDogmazic
+}
 export type Provider = keyof typeof providers
 export async function lookup(provider:Provider,query:string,signal:AbortSignal){
   signal.throwIfAborted()
@@ -181,7 +178,8 @@ export async function lookup(provider:Provider,query:string,signal:AbortSignal){
   signal.addEventListener('abort',stop,{once:true})
   try {
     const rows=await providers[provider](query.trim().slice(0,100),scope.signal)
-    return selectFiles(rows,false,provider==='musicdl')
+    scope.signal.throwIfAborted()
+    return selectFiles(rows,false,provider==='musicdl'||provider==='personal')
   }finally{
     clearTimeout(timer)
     signal.removeEventListener('abort',stop)

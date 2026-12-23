@@ -6,6 +6,8 @@
 | --- | --- | --- |
 | Svelte | 应用界面与状态管理 | MIT |
 | Three.js | 舞台与灯光渲染 | MIT |
+| [music-metadata](https://github.com/Borewit/music-metadata) | 读取用户选取文件中的艺人、标题、时长和音频格式 | MIT |
+| [chinese-conv](https://github.com/aqzhyi/chinese-conv) | 搜索词和曲目信息的简繁体转换 | MIT |
 | lil-gui | 开发环境和静态调校版的调试控件 | MIT |
 | Barlow Condensed | 界面字体，由 `@fontsource/barlow-condensed` 提供 | [SIL Open Font License 1.1](public/Barlow-OFL.md) |
 
@@ -13,13 +15,43 @@ Barlow Condensed © 2017 The Barlow Project Authors。随字体分发的版权�
 
 分发网页构建产物时，请保留 LUMEN 的 `LICENSE` 全文、Vite 生成的 `NOTICES.md` 和字体的 `Barlow-OFL.md`。下列声明覆盖应用及调试台所用的运行时组件。工具链和测试依赖的版本见 [package-lock.json](package-lock.json)，各自的授权条款以对应软件包内的许可为准。
 
-## 在线曲库与可选的 musicdl 服务
+## 在线曲库与可选的本机服务
 
 [musicdl 2.14.2](https://github.com/CharlesPikachu/musicdl) 的版权归 CharlesPikachu 所有，独立适用 [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/)。使用 [Python 本机服务](gateway/README.md)或重新导出曲库时，请自行安装该依赖，并遵循[上游使用声明](https://github.com/CharlesPikachu/musicdl/blob/master/docs/Disclaimer.md)，限非商业的个人学习与实验。LUMEN 的源码包和网页包均不含 musicdl 库。
 
-GitHub Pages 版使用通过 musicdl 导出的[搜索地址模板](src/audio/musicdl-routes.json)和[精选曲目元数据](src/audio/musicdl-picks.json)。浏览器可直接查询 Wikimedia Commons、Internet Archive 和 Audius。本机服务另可通过 musicdl 查询 Wikimedia Commons 和 OpenGameArt。搜索关键词会发送给所选来源，选曲后才请求音频。LUMEN 的发行包不分发这些来源的音频文件。
+GitHub Pages 版使用通过 musicdl 导出的[搜索地址模板](src/audio/musicdl-routes.json)和[精选曲目元数据](src/audio/musicdl-picks.json)。浏览器可直接查询 Wikimedia Commons、Internet Archive、Audius 和 [Dogmazic](https://play.dogmazic.net/)（[Ampache](https://ampache.org/)）。搜索词会发送给选定的来源。只有在点歌或轮到队列中的曲目时才会请求音频。发行包不含这些音源的音频文件。
 
-歌曲、录音和表演的权利归各自权利人所有。LUMEN 的项目许可不授予使用这些作品的权利。请查看曲目所链接的来源页面，核对下载许可、公有领域或 CC0 声明，以及 CC BY、CC BY-SA 等许可下的署名和相同方式共享要求。公开演出、改编或再分发前，请确认已取得所需授权。
+[MusicBrainz](https://musicbrainz.org/)、[LRCLIB v2](https://lrclib.net/) 和 [Apple iTunes Search](https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/) 用于查询录音信息。LUMEN 只展示这些目录的元数据和查询链接，不从目录获取试听、音频流或下载文件。请遵守各来源的数据使用条款，参阅 [MusicBrainz 数据许可](https://musicbrainz.org/doc/About/Data_License)。
+
+本机服务可通过 musicdl 查询 Wikimedia Commons 和 OpenGameArt，也可单独连接用户有权访问的 [Navidrome](https://www.navidrome.org/) 或其他 [OpenSubsonic](https://opensubsonic.github.io/) 兼容服务器。私人曲库的访问和下载权限由服务器及权利人决定。LUMEN 不随包分发这些服务器软件。
+
+歌曲、录音和表演的权利归各自权利人所有。LUMEN 的项目许可不授予使用这些作品的权利。请在来源页面核对下载许可、公有领域或 CC0 声明。CC BY、CC BY-SA、CC BY-NC、CC BY-NC-SA 均要求署名，含 NC 的许可仅授权非商业使用，含 SA 的许可要求分享改编作品时遵守相同方式共享条款。公开演出、改编或再分发前，请确认已取得所需授权。
+
+## chinese-conv - 4.1.1 (MIT)
+
+LUMEN 使用主入口的逐字转换功能。上游说明记载了新同文堂、WFU Blog 和 mollykannn/translate-big5-gbk 对原程序的贡献，详见[上游字典来源](https://github.com/aqzhyi/chinese-conv#字典來源)。
+
+The MIT License (MIT)
+
+Copyright (c) 2015-2025, ねむけ (Nemuke) <pleasurazy@gmail.com> (https://github.com/aqzhyi)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
 
 ## lil-gui - 0.21.0 (MIT)
 
@@ -78,3 +110,114 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+
+## @borewit/text-codec - 0.2.3 (MIT)
+
+The MIT License (MIT)
+
+Copyright © 2025 Borewit
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+## ieee754 - 1.2.1 (BSD-3-Clause)
+
+Copyright 2008 Fair Oaks Labs, Inc.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+## media-typer - 2.0.0 (MIT)
+
+(The MIT License)
+
+Copyright (c) 2014-2017 Douglas Christopher Wilson
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+'Software'), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+## music-metadata - 13.6.4 (MIT)
+
+The MIT License (MIT)
+
+Copyright © 2026 Borewit
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+## strtok3 - 10.10.1 (MIT)
+
+MIT License
+
+Copyright © 2026 Borewit
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+## token-types - 6.2.1 (MIT)
+
+The MIT License (MIT)
+
+Copyright © 2026 Borewit
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+## win-guid - 0.2.1 (MIT)
+
+The MIT License (MIT)
+
+Copyright © 2026 Borewit
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

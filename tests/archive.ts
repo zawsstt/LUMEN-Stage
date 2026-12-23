@@ -90,7 +90,7 @@ test('Archive search rejects inconsistent rights, hidden items and forged lossle
       {...track('empty'),size:0}, {...track('big'),size:160*1024*1024+1},
       {...track('unknown'),length:null}, {...track('long'),length:'901'},
       track('../out'),track('evil?hidden'),{...track('unused'),source:'derivative',original:'missing.flac'},
-      {...track('low'),name:'low.mp3',format:'VBR MP3'},
+      {...track('low'),name:'low.mp3',format:'VBR MP3',size:'0'},
       {...track('low'),source:'derivative',original:'low.mp3'}
     ]})
   })
@@ -129,4 +129,26 @@ test('Archive search propagates cancellation and handles blank terms locally',as
   assert.equal(calls,0)
   await assert.rejects(searchArchive('techno',controller.signal),{name:'AbortError'})
   assert.equal(calls,1)
+})
+
+test('Archive includes MP3-only releases and identifies noncommercial terms without enabling derivative-only licenses',async t=>{
+  const url='http://creativecommons.org/licenses/by-nc-sa/2.5/'
+  const single={...doc('original'),licenseurl:url,title:'Paper Plane'}
+  t.mock.method(globalThis,'fetch',async (raw:string)=>{
+    const src=new URL(raw)
+    if(src.pathname==='/advancedsearch.php'){
+      const q=src.searchParams.get('q')!
+      assert.ok(!q.includes('format:'))
+      assert.ok(q.includes('creator:"Example" AND title:"Plane"'))
+      return response({response:{docs:[single]}})
+    }
+    return response({metadata:{...single,mediatype:'audio'},files:[
+      {...track('01'),name:'01.mp3',format:'VBR MP3'},
+      {...track('01'),name:'01.flac',source:'derivative',original:'01.mp3'}
+    ]})
+  })
+  const songs=await searchArchive('Example Plane',new AbortController().signal)
+  assert.equal(songs.length,1)
+  assert.match(songs[0].license,/BY-NC-SA 2.5 · 仅限非商业/)
+  assert.deepEqual(songs[0].files.map(f=>f.format),['mp3'])
 })

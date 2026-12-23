@@ -8,7 +8,7 @@ import type { Photograph } from './photo'
 import type { OnlineSong } from './audio/onlineTypes'
 
 type Transfer = {song:OnlineSong; stage:string; format:string; progress:number; received:number}
-type Credit = {id:string; song:OnlineSong; format:string}
+type Credit = {id:string; song:OnlineSong; format:string; original:File}
 
 const params = new URLSearchParams(location.hash.slice(1))
 const initial = tracks.find(t=>t.id===params.get('track')) ?? tracks[0]
@@ -101,6 +101,19 @@ export class Session {
     const next=q?tracks.find(t=>t.id===q.id):tracks[(tracks.indexOf(this.track)+1)%tracks.length]
     void this.choose(next??tracks[0],true)
   }
+  saveOriginal(){
+    const credit=desk.credit
+    if(!credit||credit.id!==this.track.id)return
+    const url=URL.createObjectURL(credit.original)
+    try{
+      const link=document.createElement('a')
+      link.href=url
+      const title=(credit.song.artist+' - '+credit.song.title)
+        .replace(/[\\/:*?"<>|\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g,' ').trim()
+      link.download=Array.from(title).slice(0,70).join('')+'.'+credit.format.toLowerCase()
+      link.click()
+    }finally{window.setTimeout(()=>URL.revokeObjectURL(url),30000)}
+  }
   cancelOnline(){
     this.onlineJob?.abort()
     this.onlineJob=undefined
@@ -128,10 +141,10 @@ export class Session {
         signal.throwIfAborted()
         const status=desk.transfer!
         const format=file.format.toUpperCase()
-        Object.assign(status,{format,stage:'正在下载',progress:0,received:0})
-        let prepared
+        Object.assign(status,{format,stage:file.local?'读取文件':'正在下载',progress:0,received:0})
+        let prepared,input:File
         try{
-          const input=await downloadSong(song,file,signal,(size,total)=>{
+          input=await downloadSong(song,file,signal,(size,total)=>{
             status.received=size
             status.progress=total?Math.min(.99,size/total):0
           })
@@ -161,7 +174,7 @@ export class Session {
         for(const id of this.audio.locals.keys()) if(id!==next.id)this.audio.locals.delete(id)
         desk.upload=next
         desk.failed=''
-        desk.credit={id:next.id,song,format}
+        desk.credit={id:next.id,song,format,original:input}
         if(!desk.drawer)say('正在播放　'+next.title+' · '+format)
         return
       }

@@ -1,6 +1,7 @@
 export type AudioFormat = 'flac' | 'wav' | 'mp3' | 'm4a' | 'ogg' | 'opus'
 export interface OnlineFile {
   url: string
+  local?: File
   format: AudioFormat
   size: number
   /** Bit depth and sample rate, if verified by the provider. */
@@ -19,4 +20,16 @@ export interface OnlineSong {
   files: OnlineFile[]
   /** In-memory only, for refreshing expired loopback download tickets. */
   search?: string
+}
+
+// A catalog entry is intentionally not an OnlineSong. No media is implied.
+export interface CatalogHit {
+  id: string
+  title: string
+  artist: string
+  page: string
+  source: string
+  duration: number
+  album?: string
+  isrc?: string
 }

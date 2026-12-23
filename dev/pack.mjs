@@ -32,6 +32,7 @@ self.addEventListener('fetch',e=>{
  if(r.method!=='GET'||u.origin!==location.origin||u.pathname.startsWith('/api/musicdl/')||!r.url.startsWith(self.registration.scope)) return;
  // The player, MP4 range requests and license documents are separate resources.
  const home=u.pathname===scope.pathname || u.pathname===scope.pathname+'index.html';
+ if(home&&['localhost','127.0.0.1'].includes(u.hostname)) return;
  if((r.mode==='navigate' && !home) || r.headers.has('range') || u.pathname.startsWith(scope.pathname+'film/')) return;
  const key=r.mode==='navigate'?'./index.html':r;
  e.respondWith(caches.open(name).then(async c=>{

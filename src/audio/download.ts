@@ -32,10 +32,15 @@ class ExpiredTicket extends Error {}
 // A queued request can outlive the gateway's 15-minute ticket window. Only
 // renew a ticket for the same recording, attribution and file variant.
 export async function downloadSong(song:OnlineSong,file:OnlineFile,signal:AbortSignal,progress:(size:number,total:number)=>void){
+  signal.throwIfAborted()
+  if(file.local instanceof File && song.source==='本机音乐' && file.url.startsWith('device:')){
+    if(file.local.size>maxAudioBytes||!await verifyAudio(file.local,file.format))throw new Error('请检查文件格式和大小')
+    return file.local
+  }
   try{return await downloadFile(file,signal,progress)}
   catch(error){
     if(!(error instanceof ExpiredTicket)||!song.search)throw error
-    const rows=await lookup('musicdl',song.search,signal)
+    const rows=await lookup(song.source==='Navidrome'?'personal':'musicdl',song.search,signal)
     const exact=rows.find(s=>s.id===song.id&&s.page===song.page&&s.artist===song.artist&&
       s.title===song.title&&s.license===song.license&&s.duration===song.duration)
     const fresh=exact?.files.find(f=>f.url.startsWith('/')&&f.format===file.format&&

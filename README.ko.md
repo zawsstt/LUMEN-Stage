@@ -15,7 +15,7 @@
 <p align="center">브라우저에 곡을 끌어다 놓고 음향 타워에 올라 보세요. 첫 킥이 울리는 순간 무대 전체가 빛납니다.</p>
 
 <p align="center">
-  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.1.0" src="https://img.shields.io/badge/release-v1.1.0-167c77?style=flat-square"></a>
+  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.2.0" src="https://img.shields.io/badge/release-v1.2.0-167c77?style=flat-square"></a>
   <img alt="Three.js r187" src="https://img.shields.io/badge/Three.js-r187-202833?style=flat-square">
   <img alt="Svelte 5" src="https://img.shields.io/badge/Svelte-5-cd4723?style=flat-square">
   <img alt="WebGPU / WebGL 2" src="https://img.shields.io/badge/WebGPU-WebGL%202-315d96?style=flat-square">
@@ -34,8 +34,9 @@
 
 - **시점 바꾸기**　**1–7** 키로 맨 앞줄, 관객석, 음향 타워, VIP 데크, DJ 부스, 무대 뒤, 항공 시점을 오갈 수 있습니다. **W A S D** 키로 이동하고 스페이스바를 길게 누르면 손을 듭니다. 휴대폰에서는 왼쪽 조이스틱으로 이동하고 화면을 쓸어 주변을 둘러보세요.
 - **곡 신청하기**　**Tab** 키로 음악 라이브러리를 열고 가상 아티스트 4팀의 합성 음악 8곡 중 한 곡을 골라 보세요. 내장 신시사이저와 조명이 같은 악보를 따라 움직입니다.
-- **온라인에서 곡 찾기**　‘在线’(온라인)에서 곡명이나 아티스트 이름으로 검색하거나 musicdl 추천곡 중에서 골라 보세요. 기본 설정에서는 FLAC과 WAV 파일만 표시됩니다. 곡을 선택하면 브라우저가 백그라운드에서 다운로드와 분석을 마친 뒤 자동으로 재생합니다. GitHub Pages 버전은 Wikimedia Commons, Internet Archive, Audius를 직접 검색합니다. Python으로 검색하려면 [musicdl 로컬 서버](gateway/README.md)를 실행하세요.
-- **내 음악으로 공연하기**　‘自定义’(사용자 설정)를 눌러 최대 15분 길이의 오디오를 불러오세요. 12가지 연출을 비교하고 마음에 드는 구간을 고정할 수 있습니다. 브라우저가 오디오를 분석하고 기기에는 수치화한 특징값만 캐시합니다. 사진을 공유하기 전에 화면에 표시되는 곡명을 확인하세요.
+- **온라인에서 곡 찾기**　‘在线’(온라인)에서 곡명이나 아티스트 이름으로 Wikimedia Commons, Internet Archive, Audius, Dogmazic(Ampache)의 다운로드 가능한 곡을 검색하세요. 기본적으로 지원하는 모든 형식을 표시하고 FLAC과 WAV를 우선 선택합니다. ‘仅无损’을 켜면 무손실 음원만 표시됩니다. 곡을 선택하면 브라우저가 백그라운드에서 다운로드와 분석을 마친 뒤 자동으로 재생합니다. 재생이 시작되면 원본 파일도 저장할 수 있습니다.
+- **음반 정보 찾기**　MusicBrainz, LRCLIB v2, Apple iTunes Search의 카탈로그 항목에는 곡 정보와 관련 링크만 표시됩니다. [로컬 서버](gateway/README.md)를 실행하면 musicdl을 사용하거나 개인 Navidrome / OpenSubsonic 라이브러리를 따로 검색할 수 있습니다.
+- **내 음악으로 공연하기**　‘自定义’(사용자 설정)를 눌러 최대 15분 길이의 오디오를 불러오세요. 12가지 연출을 비교하고 마음에 드는 구간을 고정할 수 있습니다. 브라우저가 오디오를 분석하고 기기에는 수치화한 특징값만 캐시합니다. 사진을 공유하기 전에 화면에 표시되는 곡명을 확인하세요. 「本机音乐」에서 여러 파일을 한 번에 선택하고 업로드 없이 태그로 검색해 재생 대기열에 추가할 수 있습니다.
 
 ## 같은 박자에서 조명 조절하기
 
@@ -61,7 +62,7 @@
 
 ## 로컬에서 실행하기
 
-Node.js 24 이상과 WebGPU 또는 WebGL 2를 지원하는 브라우저가 필요합니다. v1.1.0의 [소스 코드](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.1.0/LUMEN-Stage-v1.1.0-source.zip)나 [빌드된 웹사이트 패키지](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.1.0/LUMEN-Stage-v1.1.0-web.zip)를 바로 내려받을 수도 있습니다.
+Node.js 24 이상과 WebGPU 또는 WebGL 2를 지원하는 브라우저가 필요합니다. v1.2.0의 [소스 코드](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.2.0/LUMEN-Stage-v1.2.0-source.zip)나 [빌드된 웹사이트 패키지](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.2.0/LUMEN-Stage-v1.2.0-web.zip)를 바로 내려받을 수도 있습니다.
 
 ```sh
 git clone https://github.com/zawsstt/LUMEN-Stage.git

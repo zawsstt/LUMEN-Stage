@@ -1,6 +1,6 @@
 {
   "name": "luma-field",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -23,20 +23,22 @@
     "test:soak": "node tests/soak.mjs"
   },
   "dependencies": {
-    "three": "0.187.0",
-    "svelte": "^5.0.0"
+    "chinese-conv": "4.1.1",
+    "music-metadata": "13.6.4",
+    "svelte": "^5.0.0",
+    "three": "0.187.0"
   },
   "devDependencies": {
-    "lil-gui": "0.21.0",
-    "@types/three": "0.187.0",
-    "@types/node": "^24.0.0",
+    "@fontsource/barlow-condensed": "^5.2.0",
     "@sveltejs/vite-plugin-svelte": "7.3.3",
-    "vite": "8.4.0",
-    "typescript": "~5.9.3",
-    "svelte-check": "^4.3.0",
+    "@types/node": "^24.0.0",
+    "@types/three": "0.187.0",
+    "lil-gui": "0.21.0",
     "playwright-core": "1.65.0",
     "sharp": "^0.34.5",
-    "@fontsource/barlow-condensed": "^5.2.0"
+    "svelte-check": "^4.3.0",
+    "typescript": "~5.9.3",
+    "vite": "8.4.0"
   },
   "license": "SEE LICENSE IN LICENSE",
   "engines": {

@@ -15,7 +15,7 @@
 <p align="center">Drag a track into your browser, take your place at the mixing tower, and watch the first kick light up the stage.</p>
 
 <p align="center">
-  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.1.0" src="https://img.shields.io/badge/release-v1.1.0-167c77?style=flat-square"></a>
+  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.2.0" src="https://img.shields.io/badge/release-v1.2.0-167c77?style=flat-square"></a>
   <img alt="Three.js r187" src="https://img.shields.io/badge/Three.js-r187-202833?style=flat-square">
   <img alt="Svelte 5" src="https://img.shields.io/badge/Svelte-5-cd4723?style=flat-square">
   <img alt="WebGPU / WebGL 2" src="https://img.shields.io/badge/WebGPU-WebGL%202-315d96?style=flat-square">
@@ -34,8 +34,9 @@
 
 - **Change your view.** Press **1–7** to jump to the front row, the crowd, the mixing tower, the VIP platform, the DJ booth, backstage, or a drone view. Move with **W A S D** and hold **Space** to raise your hands. On mobile, use the left joystick to move and swipe to look around.
 - **Pick a track.** Press **Tab** to browse eight synthesized tracks by four fictional artists. The built-in synthesizer and the lights follow the same score.
-- **Search online.** Open **在线** (Online) to search by title or artist, or browse the musicdl picks. By default, only FLAC and WAV files appear. Choose a track and your browser downloads and analyzes it in the background, then starts playback automatically. The GitHub Pages version queries Wikimedia Commons, Internet Archive, and Audius directly. To search with musicdl in Python, [run the optional local gateway](gateway/README.md).
-- **Bring your own music.** Select **自定义** (Custom) to import up to 15 minutes of audio. Compare 12 lighting arrangements and lock in your favorite sections. Your browser analyzes the audio locally and caches only the numerical features it extracts. Check the track title in the frame before sharing a photo.
+- **Search online.** Open **在线** (Online) to find downloadable tracks by title or artist on Wikimedia Commons, Internet Archive, Audius, and Dogmazic (Ampache). All supported formats appear by default, with FLAC and WAV preferred. Select **仅无损** for lossless files only. Choose a track to download and analyze it in the background. Once playback starts, you can save the original file.
+- **Look up recordings.** MusicBrainz, LRCLIB v2, and Apple iTunes Search supply catalog entries with metadata and links to learn more. The [optional local gateway](gateway/README.md) lets you use musicdl or search your private Navidrome / OpenSubsonic library separately.
+- **Bring your own music.** Select **自定义** (Custom) to import up to 15 minutes of audio. Compare 12 lighting arrangements and lock in your favorite sections. Your browser analyzes the audio locally and caches only the numerical features it extracts. Check the track title in the frame before sharing a photo. Choose **本机音乐** to select multiple files, search by their tags and queue tracks without uploading them.
 
 ## Compare lighting on the same beat
 
@@ -61,7 +62,7 @@ The stage spans 120 meters, with a 14-meter circular screen at its center. Both 
 
 ## Run locally
 
-Use Node.js 24 or later and a browser with WebGPU or WebGL 2 support. You can also download the [source code](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.1.0/LUMEN-Stage-v1.1.0-source.zip) or the [prebuilt site](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.1.0/LUMEN-Stage-v1.1.0-web.zip) for v1.1.0.
+Use Node.js 24 or later and a browser with WebGPU or WebGL 2 support. You can also download the [source code](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.2.0/LUMEN-Stage-v1.2.0-source.zip) or the [prebuilt site](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.2.0/LUMEN-Stage-v1.2.0-web.zip) for v1.2.0.
 
 ```sh
 git clone https://github.com/zawsstt/LUMEN-Stage.git

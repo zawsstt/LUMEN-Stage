@@ -15,7 +15,7 @@
 <p align="center">ブラウザに曲をドロップして、音響卓のあるタワーへ。最初のキックでステージ全体が光り出す瞬間を見届けよう。</p>
 
 <p align="center">
-  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.1.0" src="https://img.shields.io/badge/release-v1.1.0-167c77?style=flat-square"></a>
+  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.2.0" src="https://img.shields.io/badge/release-v1.2.0-167c77?style=flat-square"></a>
   <img alt="Three.js r187" src="https://img.shields.io/badge/Three.js-r187-202833?style=flat-square">
   <img alt="Svelte 5" src="https://img.shields.io/badge/Svelte-5-cd4723?style=flat-square">
   <img alt="WebGPU / WebGL 2" src="https://img.shields.io/badge/WebGPU-WebGL%202-315d96?style=flat-square">
@@ -34,8 +34,9 @@
 
 - **視点を変える**　**1–7** キーで最前列、観客の中、音響タワー、VIP デッキ、DJ ブース、舞台裏、上空に切り替えます。**W A S D** で移動し、スペースキーを長押しすると手を上げます。スマートフォンでは左のスティックで移動し、スワイプで周囲を見渡せます。
 - **曲を選ぶ**　**Tab** キーでライブラリを開き、架空のアーティスト 4 組による全 8 曲から選びます。内蔵シンセサイザーと照明は同じ楽譜に合わせて動きます。
-- **オンラインで曲を探す**　「在线」（オンライン）で曲名やアーティスト名を検索したり、musicdl のおすすめから選んだりできます。初期設定では FLAC と WAV のみを表示します。曲を選ぶと、ブラウザがバックグラウンドでダウンロードと解析を行い、自動で再生を始めます。GitHub Pages 版では Wikimedia Commons、Internet Archive、Audius を直接検索します。Python で検索する場合は [musicdl のローカルサーバー](gateway/README.md)を起動してください。
-- **自分の曲を使う**　「自定义」（カスタム）から最長 15 分の音声ファイルを読み込みます。12 通りの演出を見比べて、気に入った区間を固定できます。音声はブラウザ内で解析され、端末にキャッシュされるのは数値化した特徴量だけです。写真を共有する前に、画像に表示される曲名をご確認ください。
+- **オンラインで曲を探す**　「在线」で曲名やアーティスト名を入力すると、Wikimedia Commons、Internet Archive、Audius、Dogmazic（Ampache）でダウンロード可能な曲を検索できます。初期設定では対応する全形式を表示し、FLAC と WAV を優先します。「仅无损」でロスレス音源に絞り込めます。選曲後はバックグラウンドでダウンロードと解析が進み、自動再生が始まると元のファイルを保存できます。
+- **録音情報を調べる**　MusicBrainz、LRCLIB v2、Apple iTunes Search のカタログには、楽曲情報と関連リンクのみを表示します。[ローカルサーバー](gateway/README.md)を起動すると、musicdl の利用や個人の Navidrome / OpenSubsonic ライブラリの個別検索もできます。
+- **自分の曲を使う**　「自定义」（カスタム）から最長 15 分の音声ファイルを読み込みます。12 通りの演出を見比べて、気に入った区間を固定できます。音声はブラウザ内で解析され、端末にキャッシュされるのは数値化した特徴量だけです。写真を共有する前に、画像に表示される曲名をご確認ください。 「本机音乐」では複数のファイルを選び、アップロードせずにタグで検索して再生キューに追加できます。
 
 ## 同じ拍で照明を調整する
 
@@ -61,7 +62,7 @@
 
 ## ローカルで実行する
 
-Node.js 24 以降と、WebGPU または WebGL 2 に対応したブラウザを用意してください。v1.1.0 の[ソースコード](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.1.0/LUMEN-Stage-v1.1.0-source.zip)や[ビルド済みの Web サイト](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.1.0/LUMEN-Stage-v1.1.0-web.zip)もダウンロードできます。
+Node.js 24 以降と、WebGPU または WebGL 2 に対応したブラウザを用意してください。v1.2.0 の[ソースコード](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.2.0/LUMEN-Stage-v1.2.0-source.zip)や[ビルド済みの Web サイト](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.2.0/LUMEN-Stage-v1.2.0-web.zip)もダウンロードできます。
 
 ```sh
 git clone https://github.com/zawsstt/LUMEN-Stage.git
