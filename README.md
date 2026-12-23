@@ -34,4 +34,10 @@ The [56.25-second audience view](recordings/v1.3.1/LUMEN-LED-Stage-720p.mp4) inc
 
 [SHA-256 checksums](recordings/v1.3.1/LUMEN-LED-Web-SHA256.txt)
 
+## Stage choreography and fireworks
+
+Watch one continuous 41.25-second take of Tide from the audience in [1080p](recordings/v1.4.0/LUMEN-LED-Choreography.mp4) or [720p](recordings/v1.4.0/LUMEN-LED-Choreography-720p.mp4). Six chapters follow the lighting, LED relays and fireworks. Both clips contain bright flashes.
+
+[SHA-256 checksums](recordings/v1.4.0/LUMEN-LED-Choreography-SHA256.txt)
+
 [MIT + No Claude](LICENSE)
