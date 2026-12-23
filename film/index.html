@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#060b11">
-<meta name="description" content="A 60-second tour of LUMEN, a real-time electronic music festival in your browser.">
+<meta name="description" content="The LUMEN trailer and seven panoramic LED sequences, with music.">
 <meta property="og:title" content="LUMEN — Drop Your Signal">
 <meta property="og:image" content="https://zawsstt.github.io/LUMEN-Stage/film/launch.jpg">
 <title>LUMEN · Drop Your Signal</title>
@@ -29,20 +29,52 @@ nav{gap:12px;flex-wrap:wrap}nav a{padding:11px 20px;border-radius:999px;border:1
 footer{margin-top:16px;font-size:14px;color:#adc0cf;flex-wrap:wrap}footer a{text-decoration:underline;text-underline-offset:4px}footer div{display:flex;gap:20px}
 @media(max-width:620px){nav{gap:8px}nav a{font-size:14px;padding:10px 15px}.bar{gap:12px;padding:14px 0}footer{font-size:13px}}
 @media(orientation:landscape) and (max-height:550px){.screen{max-width:calc(100svh * 16/9);min-width:0}header{height:44px}}
+
+.films{display:flex;align-items:center;justify-content:center;gap:clamp(20px,3vw,38px)}
+.films a{font-size:14px;line-height:2.4;color:#8ca2af;white-space:nowrap;border-block-end:2px solid transparent}
+.films a[aria-current]{border-color:#b9f2ff;color:white}
+.films a:hover{color:#b9f2ff}
+.wall .screen{aspect-ratio:8/3;max-width:100%}
+#chapters:not([hidden]){display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin:12px 0 4px}
+#chapters button{border:0;border-top:2px solid #213443;background:transparent;color:#b9cbd7;text-align:left;font:500 14px/1.45 system-ui;padding:12px 6px 7px;cursor:pointer}
+#chapters button span{display:block;color:#829daf;font:11px/1.5 ui-monospace,monospace;letter-spacing:.035em;margin-bottom:4px}
+#chapters button[aria-current]{border-color:#71f5e4;color:white;background:linear-gradient(#0f3038,transparent)}
+#chapters button[aria-current] span{color:#8df9eb}
+#chapters button:hover{border-color:#85e7fc;color:white}
+#chapters button:focus-visible{outline:2px solid #8ce7ff;outline-offset:-2px}
+@media(max-width:780px){
+ header{height:auto;flex-wrap:wrap;gap:4px 12px;padding:12px 0}
+ .films{order:3;flex-basis:100%;gap:28px;justify-content:flex-start}
+ .films a{font-size:13px}
+ #chapters:not([hidden]){grid-template-columns:repeat(4,1fr);gap:5px}
+ #chapters button{font-size:12px;padding:7px 2px 5px}
+ #chapters button span{font-size:10px}
+}
+@media(max-width:350px){.films{gap:14px}.films a{font-size:12px}}
+@media(orientation:landscape) and (max-height:550px){
+ .wall .screen{max-width:calc((100svh - 80px) * 8/3);min-width:0}
+ header{flex-wrap:nowrap;height:54px;padding:6px 0}
+ .films{order:0;flex-basis:auto;gap:16px}
+}
 </style>
 </head>
 <body>
 <header>
 <a href="../"><img src="../lumen.svg" alt="LUMEN"></a>
+<div class="films">
+  <a href="./" id="trailer">Drop Your Signal</a>
+  <a href="?v=led" id="study">Seven LED scenes</a>
+</div>
 <select aria-label="Language" id="language">
 <option value="en">English</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="ja">日本語</option><option value="ko">한국어</option>
 </select>
 </header>
 <main>
 <div class="screen">
-<video controls playsinline preload="metadata" poster="launch.jpg" src="LUMEN-Mobile.mp4" aria-label="LUMEN · Drop Your Signal" aria-describedby="warning"></video>
+<video controls playsinline preload="none" src="LUMEN-Mobile.mp4" aria-label="LUMEN · Drop Your Signal" aria-describedby="warning"></video>
 <button type="button" id="start" aria-label="Play LUMEN"></button>
 </div>
+<div id="chapters" hidden></div>
 <div class="bar">
 <div><small>LUMEN &nbsp; / &nbsp; 01:00</small><h1>Drop Your Signal</h1></div>
 <nav><a class="primary" href="../" id="enter">Enter the show ↗</a><a href="../desk/#track=tide&amp;t=27&amp;seat=3" id="desk">Lighting desk ↗</a></nav>
@@ -59,6 +91,52 @@ const copy = {
   ja: ['会場へ','照明卓','強い光と点滅を含みます。音声と一緒にお楽しみください。','MP4 を保存'],
   ko: ['공연 입장','조명 콘솔','강한 빛과 섬광이 포함되어 있습니다. 소리를 켜고 감상해 보세요.','MP4 저장']
 }
+const scenes = {
+  en: ['Seven LED scenes','Dragon & Pearl','Light Lance','Tidal Moon','Stellar Orbits','Sky Lanterns','Paper Cranes','Resonance'],
+  'zh-CN': ['七景联屏','游龙逐珠','光梭贯穿','潮汐月轮','星轨引力','千峰云海','折纸飞鸟','弦光共振'],
+  'zh-TW': ['七景聯屏','游龍逐珠','光梭貫穿','潮汐月輪','星軌引力','千峰雲海','摺紙飛鳥','弦光共振'],
+  ja: ['LED 七景','龍と宝珠','光の矢','潮騒と月','星の軌道','空飛ぶ灯籠','折り鶴','弦の共鳴'],
+  ko: ['LED 일곱 장면','용과 여의주','빛의 화살','밀물과 달','별의 궤도','산 위의 풍등','종이학','현의 울림']
+}
+const params = new URLSearchParams(location.search)
+const wall = params.get('v') === 'led'
+const video = document.querySelector('video')
+const chapters = document.getElementById('chapters')
+const trailer = document.getElementById('trailer')
+const study = document.getElementById('study')
+const start = document.getElementById('start')
+const seek = t => {
+  const target = Math.max(0,Math.min(52.49,t))
+  if(video.readyState >= 1) video.currentTime = target
+  else video.addEventListener('loadedmetadata',() => { video.currentTime = target },{once:true})
+}
+function current(){
+  const n = Math.min(6,Math.floor(video.currentTime/7.5))
+  for(const [i,b] of Array.from(chapters.children).entries()){
+    if(n===i)b.setAttribute('aria-current','time')
+    else b.removeAttribute('aria-current')
+  }
+  const at = [33.75,22.5,7.5,15,82.5,90,75][n]
+  const hash = '#track=tide&t='+at+'&seat=3'
+  document.getElementById('enter').href = '../'+hash
+  document.getElementById('desk').href = '../desk/'+hash
+}
+if(wall){
+  document.body.classList.add('wall')
+  video.poster = 'dragon-led.jpg'
+  video.src = 'LUMEN-LED-Master.mp4'
+  const download = document.getElementById('download')
+  download.href = download.download = 'LUMEN-LED-Master.mp4'
+  document.querySelector('small').textContent = 'LUMEN  /  00:52.5  •  48 FPS'
+  chapters.hidden = false
+  video.addEventListener('timeupdate',current)
+  if(params.has('t') && Number.isFinite(Number(params.get('t')))) seek(Number(params.get('t')))
+  study.setAttribute('aria-current','page')
+} else {
+  trailer.setAttribute('aria-current','page')
+  video.poster = 'launch.jpg'
+}
+video.preload = 'metadata'
 const locale = document.querySelector('select')
 const lang = new URLSearchParams(location.search).get('lang') || navigator.language
 const pick = lang => Object.hasOwn(copy, lang) ? lang :
@@ -67,14 +145,36 @@ const pick = lang => Object.hasOwn(copy, lang) ? lang :
 function render(code) {
   locale.value = document.documentElement.lang = code
   const words = copy[code]
+  const [title,...names] = scenes[code]
+  study.textContent = title
+  trailer.href = '?lang='+code
+  study.href = '?v=led&lang='+code
+  if(wall){
+    document.title = 'LUMEN · '+title
+    document.querySelector('h1').textContent = title
+    video.setAttribute('aria-label',title)
+    start.setAttribute('aria-label',title+' ▶')
+    chapters.replaceChildren(...names.map((name,i)=>{
+      const b=document.createElement('button')
+      const stamp=document.createElement('span')
+      const seconds=i*7.5
+      stamp.textContent='00:'+seconds.toFixed(1).padStart(4,'0')
+      b.type='button'
+      b.append(stamp,name)
+      b.onclick=()=>{
+        seek(seconds)
+        video.play().catch(()=>{start.hidden=false})
+      }
+      return b
+    }))
+    current()
+  }
   ;['enter','desk','warning','download'].forEach((id,i) => {
     document.getElementById(id).textContent = words[i] + (i < 2 ? ' ↗' : '')
   })
 }
 locale.onchange = () => render(locale.value)
 render(pick(lang))
-const video = document.querySelector('video')
-const start = document.getElementById('start')
 video.addEventListener('play', () => { start.hidden = true })
 start.onclick = () => {
   video.play().then(() => video.focus()).catch(() => { start.hidden = true })
