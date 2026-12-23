@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#060b11">
-<meta name="description" content="The LUMEN trailer and seven panoramic LED sequences, with music.">
+<meta name="description" content="Watch the LUMEN trailer, panoramic LED scenes, stage choreography and twelve animated patterns with music.">
 <meta property="og:title" content="LUMEN — Drop Your Signal">
 <meta property="og:image" content="https://zawsstt.github.io/LUMEN-Stage/film/launch.jpg">
 <title>LUMEN · Drop Your Signal</title>
@@ -21,6 +21,8 @@ select{font:inherit;font-size:14px;border:1px solid #385364;border-radius:6px;pa
 video{display:block;width:100%;height:100%;object-fit:contain}
 #start{position:absolute;inset:0 0 20%;width:100%;height:80%;padding:0;border:0;background:transparent;cursor:pointer}
 #start:focus-visible{outline:3px solid #8ce7ff;outline-offset:-4px}
+#start::after{content:"▶";position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);display:grid;place-items:center;width:clamp(40px,6vw,62px);aspect-ratio:1;color:#e8fbff;background:#071424ad;border:1px solid #c2f1ff8a;border-radius:50%;font:20px/1 system-ui;text-indent:2px}
+#start:hover::after{background:#0d283d}
 .bar{padding:24px 0 21px;border-bottom:1px solid #24333e;flex-wrap:wrap}
 p,h1{margin:0}h1{font-size:clamp(24px,3vw,34px);font-weight:620;letter-spacing:-.04em}
 small{color:#92cbe4;font:12px/1.6 ui-monospace,monospace;letter-spacing:.12em}
@@ -56,6 +58,29 @@ footer{margin-top:16px;font-size:14px;color:#adc0cf;flex-wrap:wrap}footer a{text
  header{flex-wrap:nowrap;height:54px;padding:6px 0}
  .films{order:0;flex-basis:auto;gap:16px}
 }
+.films{gap:clamp(12px,1.65vw,24px)}
+.films a{line-height:1.4;padding:8px 0}
+footer div{flex-wrap:wrap;gap:8px 18px}
+#chapters[data-film="patterns"]:not([hidden]),#chapters[data-film="stage"]:not([hidden]){grid-template-columns:repeat(6,minmax(0,1fr))}
+#chapters button{overflow-wrap:anywhere}
+header img{width:clamp(104px,12vw,155px)}
+@media(max-width:920px){
+ header{height:auto;flex-wrap:wrap;gap:6px 12px;padding:12px 0}
+ .films{order:3;flex-basis:100%;flex-wrap:wrap;gap:2px 22px;justify-content:flex-start}
+ .films a{font-size:13px}
+ #chapters[data-film]:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:565px){
+ .films{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px}
+ .films a{white-space:normal;line-height:1.35}
+ #chapters[data-film="stage"]:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .screen{max-width:100%}
+}
+@media(orientation:landscape) and (max-height:550px){
+ header{height:auto;gap:0 12px;padding:7px 0}
+ .films{gap:2px 16px}
+ .films a{padding:5px 0}
+}
 </style>
 </head>
 <body>
@@ -64,6 +89,8 @@ footer{margin-top:16px;font-size:14px;color:#adc0cf;flex-wrap:wrap}footer a{text
 <div class="films">
   <a href="./" id="trailer">Drop Your Signal</a>
   <a href="?v=led" id="study">Seven LED scenes</a>
+  <a href="?v=stage" id="stage" hidden>Stage &amp; fireworks</a>
+  <a href="?v=patterns" id="patterns" hidden>12 LED patterns</a>
 </div>
 <select aria-label="Language" id="language">
 <option value="en">English</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="ja">日本語</option><option value="ko">한국어</option>
@@ -71,7 +98,7 @@ footer{margin-top:16px;font-size:14px;color:#adc0cf;flex-wrap:wrap}footer a{text
 </header>
 <main>
 <div class="screen">
-<video controls playsinline preload="none" src="LUMEN-Mobile.mp4" aria-label="LUMEN · Drop Your Signal" aria-describedby="warning"></video>
+<video controls playsinline preload="none" aria-label="LUMEN · Drop Your Signal" aria-describedby="warning"></video>
 <button type="button" id="start" aria-label="Play LUMEN"></button>
 </div>
 <div id="chapters" hidden></div>
@@ -82,6 +109,8 @@ footer{margin-top:16px;font-size:14px;color:#adc0cf;flex-wrap:wrap}footer a{text
 </main>
 <footer><p id="warning">Contains bright flashes. Watch with sound.</p>
 <div><a href="LUMEN-Mobile.mp4" download="LUMEN-Mobile.mp4" id="download">Download MP4</a>
+<a id="other" download hidden></a>
+<a id="guide" href="../guide/" hidden></a>
 <a href="https://github.com/zawsstt/LUMEN-Stage">GitHub ↗</a></div></footer>
 <script>
 const copy = {
@@ -98,70 +127,136 @@ const scenes = {
   ja: ['LED 七景','龍と宝珠','光の矢','潮騒と月','星の軌道','空飛ぶ灯籠','折り鶴','弦の共鳴'],
   ko: ['LED 일곱 장면','용과 여의주','빛의 화살','밀물과 달','별의 궤도','산 위의 풍등','종이학','현의 울림']
 }
+const recordings = {"order":["shutter","mercury","tunnel","spectrum","sails","ridges","skyline","poles","scales","lenses","speedway","crystals"],"labels":{"zh-CN":{"guide":"现场选景手册","patterns":"12 套高潮图案","stage":"分块联动与烟花","art":["赤金光阑","流银潮汐","极夜隧道","分光晶栅","折面风帆","音浪山脊","悬城投影","磁极列阵","铜铸鳞甲","琉璃回廊","竞速天际","星棱矩阵"],"cues":["折纸飞鸟","星际航标","金冠 · 三排接力","霓城夜航 · 棕榈","音浪山脊 · 两翼汇聚","琉璃花信 · 左右应答"]},"zh-TW":{"guide":"現場選景手冊","patterns":"12 組高潮圖案","stage":"分區連動與煙火","art":["赤金光闌","流銀潮汐","極夜隧道","分光晶柵","折面風帆","音浪山脊","懸城投影","磁極列陣","銅鑄鱗甲","琉璃迴廊","競速天際","星稜矩陣"],"cues":["摺紙飛鳥","星際航標","金冠 · 三排接力","霓城夜航 · 棕櫚","音浪山脊 · 兩翼匯聚","琉璃花信 · 左右呼應"]},"en":{"guide":"Scene Guide","patterns":"12 LED patterns","stage":"Stage & fireworks","art":["Red and Gold Iris","Silver Tide","Midnight Tunnel","Prism Grid","Faceted Sails","Soundwave Ridge","Floating City","Magnetic Array","Bronze Scales","Glass Arcade","Sky Race","Crystal Lattice"],"cues":["Paper Cranes","Star Beacon","Gold Crown · Three-row relay","Neon Voyage · Palm","Soundwave Ridge · Converge","Glass Lotus · Call & response"]},"ja":{"guide":"ステージ演出ガイド","patterns":"12 種の LED 演出","stage":"連動演出と花火","art":["赤金の絞り","銀の潮","極夜のトンネル","分光格子","折り重なる帆","音の稜線","空中都市の影","磁極の列","青銅の鱗","瑠璃の回廊","地平線のレース","星の結晶格子"],"cues":["折り鶴","星の灯台","金の冠 · 3 段リレー","ネオン街の疾走 · ヤシの木","音の稜線 · 両翼から中央へ","瑠璃の花 · 左右の掛け合い"]},"ko":{"guide":"무대 연출 가이드","patterns":"LED 패턴 12종","stage":"구역별 연출과 불꽃","art":["붉은 금빛 조리개","은빛 물결","극야의 터널","빛의 격자","접힌 돛","음파의 능선","공중 도시의 그림자","자석의 배열","청동 비늘","유리 회랑","지평선 질주","별빛 결정 격자"],"cues":["종이학","별의 등대","황금 왕관 · 3단 릴레이","네온 도시의 질주 · 야자수","음파의 능선 · 중앙으로 모임","유리꽃 · 좌우 응답"]}}}
 const params = new URLSearchParams(location.search)
-const wall = params.get('v') === 'led'
+const kind = params.get('v')
+const wall = kind === 'led'
+const stage = !!recordings && kind === 'stage'
+const patterns = !!recordings && kind === 'patterns'
+const extras = stage || patterns
 const video = document.querySelector('video')
 const chapters = document.getElementById('chapters')
 const trailer = document.getElementById('trailer')
 const study = document.getElementById('study')
 const start = document.getElementById('start')
+const download = document.getElementById('download')
+const alternate = document.getElementById('other')
+const sceneGuide = document.getElementById('guide')
+const companion = 'https://zawsstt.github.io/LUMEN-Stage/'
+const mode = stage ? 'stage' : patterns ? 'patterns' : wall ? 'study' : 'trailer'
+const mobile = params.get('quality') === '720' ||
+  params.get('quality') !== '1080' && matchMedia('(max-width: 900px)').matches
+const film = small => 'LUMEN-LED-Choreography'+(small ? '-720p' : '')+'.mp4'
+const file = stage ? film(mobile) : patterns ? 'LUMEN-LED-Patterns.mp4' :
+  wall ? 'LUMEN-LED-Master.mp4' : 'LUMEN-Mobile.mp4'
+const marks = stage ? [0,3.75,11.25,18.75,22.5,28.125] :
+  Array.from({length:patterns ? 12 : wall ? 7 : 0},(_,i)=>7.5*i)
+const duration = stage ? 41.25 : patterns ? 90 : wall ? 52.5 : 60
 const seek = t => {
-  const target = Math.max(0,Math.min(52.49,t))
+  const target = Math.max(0,Math.min(duration-.05,t))
   if(video.readyState >= 1) video.currentTime = target
   else video.addEventListener('loadedmetadata',() => { video.currentTime = target },{once:true})
 }
 function current(){
-  const n = Math.min(6,Math.floor(video.currentTime/7.5))
+  const n = Math.max(0,marks.findLastIndex(t=>video.currentTime >= t))
   for(const [i,b] of Array.from(chapters.children).entries()){
     if(n===i)b.setAttribute('aria-current','time')
     else b.removeAttribute('aria-current')
   }
-  const at = [33.75,22.5,7.5,15,82.5,90,75][n]
-  const hash = '#track=tide&t='+at+'&seat=3'
+  const at = stage ? 93.75+marks[n] : patterns ? 30+marks[n] : [33.75,22.5,7.5,15,82.5,90,75][n]
+  const hash = '#track=tide&t='+at+'&seat=3'+
+    (patterns ? '&scene='+recordings.order[n]+'&relay=wall&length=16' : '')
   document.getElementById('enter').href = '../'+hash
   document.getElementById('desk').href = '../desk/'+hash
 }
-if(wall){
-  document.body.classList.add('wall')
-  video.poster = 'dragon-led.jpg'
-  video.src = 'LUMEN-LED-Master.mp4'
-  const download = document.getElementById('download')
-  download.href = download.download = 'LUMEN-LED-Master.mp4'
-  document.querySelector('small').textContent = 'LUMEN  /  00:52.5  •  48 FPS'
+function stamp(t){
+  const ms = Math.round(t*1000)
+  return String(Math.floor(ms/60000)).padStart(2,'0')+':'+
+    String(Math.floor(ms/1000)%60).padStart(2,'0')+
+    ((ms%1000) ? '.'+String(ms%1000).padStart(3,'0').replace(/0+$/,'') : '')
+}
+document.getElementById(mode).setAttribute('aria-current','page')
+if (wall || patterns) document.body.classList.add('wall')
+video.poster = stage ? '../guide/assets/fire-crown.webp' : patterns ? '../guide/assets/shutter.webp' :
+  wall ? 'dragon-led.jpg' : 'launch.jpg'
+download.href = download.download = file
+if(stage){
+  alternate.hidden = false
+  alternate.href = alternate.download = film(!mobile)
+}
+if(extras){
+  // The additional films are hosted separately to keep the install ZIP small.
+  // Use the repository's media branch if Pages is rebuilt without these files.
+  video.addEventListener('error',()=>{
+    if(location.hostname !== 'zawsstt.github.io') return
+    const source='https://raw.githubusercontent.com/zawsstt/LUMEN-Stage/media/recordings/v1.4.0/'
+    const time=video.currentTime
+    video.src=download.href=source+file
+    if(stage)alternate.href=source+alternate.download
+    video.load()
+    if(time>0)seek(time)
+    start.hidden=false
+  },{once:true})
+}
+if(marks.length){
+  document.querySelector('small').textContent='LUMEN  /  '+stamp(duration)+'  •  '+
+    (stage ? (mobile ? '720p' : '1080p')+'  •  24 FPS' : '48 FPS')
   chapters.hidden = false
+  if(extras)chapters.dataset.film=mode
   video.addEventListener('timeupdate',current)
+  video.addEventListener('seeked',current)
   if(params.has('t') && Number.isFinite(Number(params.get('t')))) seek(Number(params.get('t')))
-  study.setAttribute('aria-current','page')
-} else {
-  trailer.setAttribute('aria-current','page')
-  video.poster = 'launch.jpg'
 }
 video.preload = 'metadata'
+video.src = file
+
 const locale = document.querySelector('select')
 const lang = new URLSearchParams(location.search).get('lang') || navigator.language
 const pick = lang => Object.hasOwn(copy, lang) ? lang :
   /^zh-(TW|HK|MO|Hant)/i.test(lang) ? 'zh-TW' : /^zh/i.test(lang) ? 'zh-CN' :
   /^(ko|ja)/i.test(lang) ? lang.slice(0,2).toLowerCase() : 'en'
+function remember(time){
+  if(!/^https?:$/.test(location.protocol))return
+  const url = new URL(location.href)
+  url.searchParams.set('lang',locale.value)
+  if(time!==undefined)url.searchParams.set('t',String(time))
+  history.replaceState(null,'',url)
+}
 function render(code) {
   locale.value = document.documentElement.lang = code
   const words = copy[code]
-  const [title,...names] = scenes[code]
-  study.textContent = title
+  const [studyName,...wallLabels] = scenes[code]
+  const films = recordings?.labels[code]
+  const title = stage ? films.stage : patterns ? films.patterns : studyName
+  const names = stage ? films.cues : patterns ? films.art : wallLabels
+  study.textContent = studyName
   trailer.href = '?lang='+code
   study.href = '?v=led&lang='+code
-  if(wall){
+  if(films){
+    for(const id of ['stage','patterns']){
+      const a=document.getElementById(id)
+      a.hidden=false
+      a.textContent=films[id]
+      a.href=companion+'film/?v='+id+'&lang='+code
+    }
+    sceneGuide.hidden=false
+    sceneGuide.textContent=films.guide+' ↗'
+    sceneGuide.href=companion+'guide/?lang='+code
+  }
+  if(marks.length){
     document.title = 'LUMEN · '+title
     document.querySelector('h1').textContent = title
     video.setAttribute('aria-label',title)
     start.setAttribute('aria-label',title+' ▶')
     chapters.replaceChildren(...names.map((name,i)=>{
       const b=document.createElement('button')
-      const stamp=document.createElement('span')
-      const seconds=i*7.5
-      stamp.textContent='00:'+seconds.toFixed(1).padStart(4,'0')
+      const time=document.createElement('span')
+      const seconds=marks[i]
+      time.textContent=stamp(seconds)
       b.type='button'
-      b.append(stamp,name)
+      b.append(time,name)
       b.onclick=()=>{
+        remember(seconds)
         seek(seconds)
         video.play().catch(()=>{start.hidden=false})
       }
@@ -169,11 +264,16 @@ function render(code) {
     }))
     current()
   }
+
   ;['enter','desk','warning','download'].forEach((id,i) => {
     document.getElementById(id).textContent = words[i] + (i < 2 ? ' ↗' : '')
   })
+  if(stage){
+    download.textContent += mobile ? ' · 720p' : ' · 1080p'
+    alternate.textContent = words[3]+(mobile ? ' · 1080p' : ' · 720p')
+  }
 }
-locale.onchange = () => render(locale.value)
+locale.onchange = () => {render(locale.value);remember()}
 render(pick(lang))
 video.addEventListener('play', () => { start.hidden = true })
 start.onclick = () => {
