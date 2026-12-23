@@ -48,7 +48,7 @@ async function cache(key:string, data?: Analysis): Promise<Analysis | undefined>
 async function fingerprint(bytes:ArrayBuffer) {
   if (!globalThis.crypto?.subtle) return ''
   const hash = new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))
-  return 'features-v8-' + [...hash].map(v=>v.toString(16).padStart(2,'0')).join('')
+  return 'features-v9-' + [...hash].map(v=>v.toString(16).padStart(2,'0')).join('')
 }
 
 function durationProbe(file:File) {
@@ -110,7 +110,7 @@ function workerAnalysis(buffer:AudioBuffer, signal:AbortSignal, progress?: (v:nu
   })
 }
 
-export async function readLocal(ctx:AudioContext,file:File,signal:AbortSignal,progress?: (v:number)=>void, credit?:{title:string, artist:string}):Promise<LocalSet> {
+export async function readLocal(ctx:AudioContext,file:File,signal:AbortSignal,progress?: (v:number)=>void, credit?:{title:string, artist:string, expectedDuration?:number}):Promise<LocalSet> {
   signal.throwIfAborted()
   if (!/\.(mp3|m4a|aac|flac|wav|ogg|opus)$/i.test(file.name))
     throw new Error('请选择 MP3、M4A、AAC、FLAC、WAV、OGG 或 Opus 音频。受保护的文件无法解码。')
@@ -128,6 +128,8 @@ export async function readLocal(ctx:AudioContext,file:File,signal:AbortSignal,pr
   try { buffer = await ctx.decodeAudioData(bytes) }
   catch { throw new Error('浏览器无法解码此文件，请改用未受保护的 MP3 或 WAV') }
   if (buffer.duration > 900) throw new Error(limit)
+  if (credit?.expectedDuration && Math.abs(buffer.duration-credit.expectedDuration)>2)
+    throw new Error('音频与曲目时长不符，已跳过试听或不完整版本')
   progress?.(.2)
   let features = await loaded
   signal.throwIfAborted()

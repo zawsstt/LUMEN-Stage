@@ -15,7 +15,7 @@
 <p align="center">Drag a track into your browser, take your place at the mixing tower, and watch the first kick light up the stage.</p>
 
 <p align="center">
-  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.2.0" src="https://img.shields.io/badge/release-v1.2.0-167c77?style=flat-square"></a>
+  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.3.0" src="https://img.shields.io/badge/release-v1.3.0-167c77?style=flat-square"></a>
   <img alt="Three.js r187" src="https://img.shields.io/badge/Three.js-r187-202833?style=flat-square">
   <img alt="Svelte 5" src="https://img.shields.io/badge/Svelte-5-cd4723?style=flat-square">
   <img alt="WebGPU / WebGL 2" src="https://img.shields.io/badge/WebGPU-WebGL%202-315d96?style=flat-square">
@@ -23,6 +23,24 @@
 </p>
 
 > The show and the film contain bright lights and rapid flashes. You can turn on Reduce flashes (减少闪烁) before entering. Once inside, you can also enable Reduce motion (减少动态).
+
+## Seven original animations across 166 LED channels
+
+A shaft of light sweeps across the wings, lighting each tower it passes. A dragon slows at the circular screen as it follows a pearl across the stage. Select a frame to watch a phrase of “Tide” from **camera 3, the mixing tower**.
+
+[![A dragon chases a pearl across the circular screen](docs/visuals/dragon.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=33.75&seat=3)
+
+<p align="center"><b><a href="https://zawsstt.github.io/LUMEN-Stage/film/?v=led&amp;lang=en">▶ Watch all seven scenes · 00:52.5</a></b>　 · 　<a href="https://zawsstt.github.io/LUMEN-Stage/#track=tide&amp;t=33.75&amp;seat=3">Dragon and Pearl · Live ↗</a></p>
+
+| [00:22.50 · Light Lance](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3) | [01:15.00 · Resonant Strings](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=75&seat=3) |
+| :---: | :---: |
+| [![Towers light up along the path of the lance](docs/visuals/lance.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3) | [![Notes of light reach the center on each attack](docs/visuals/strings.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=75&seat=3) |
+
+**Automatic cues** · [Tidal Moon](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=7.5&seat=3) · [Stellar Orbits](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=15&seat=3)　 **Manual previews** · [Peaks in Mist](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=8&seat=3&scene=peaks) · [Paper Cranes](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=8&seat=3&scene=cranes)
+
+**Follow the music.** LUMEN uses the sections, dynamics, and drum hits of an imported track to cue each scene and follow subtle shifts in timing. After entering, open **联屏画面** in Settings to hold one scene or switch back to classic patterns.
+
+**Adjust for your setup.** Narrow screens use a lower-resolution panorama. LUMEN estimates when the next frame will reach the display. Adjust the lights by up to **±250 ms** in 5 ms steps in Settings. Move right if the lights are late and left if they are early. This leaves audio playback unchanged.
 
 ## Step onto the dance floor
 
@@ -60,9 +78,21 @@ The stage spans 120 meters, with a 14-meter circular screen at its center. Both 
 
 [Find wing panel 095](docs/engineering.md) · [Rebuild the stage in Blender](art/README.md) · [Explore the audio analysis code](src/audio/) · [Read the frame-by-frame sequencer](src/stage/sequence.ts)
 
-## Run locally
+## Download and run locally
 
-Use Node.js 24 or later and a browser with WebGPU or WebGL 2 support. You can also download the [source code](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.2.0/LUMEN-Stage-v1.2.0-source.zip) or the [prebuilt site](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.2.0/LUMEN-Stage-v1.2.0-web.zip) for v1.2.0.
+| v1.3.0 · Download | Contents and requirements |
+| --- | --- |
+| [Guest edition](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.0/LUMEN-Stage-v1.3.0-guest.zip) | Search three music services locally with Node.js 24+ and Python 3.10+. |
+| [Prebuilt site](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.0/LUMEN-Stage-v1.3.0-web.zip) | Extract and serve over HTTPS. Includes the show, lighting desk, and film. |
+| [Source code](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.0/LUMEN-Stage-v1.3.0-source.zip) | Develop and test with Node.js 24+. |
+
+Once the stage has finished caching, you can play the built-in music and import local songs offline. Reconnect after clearing site data. Online search and downloads still require a connection.
+
+**Guest playback.** Extract the archive and run `macOS.command` or `Windows.cmd`, or run `python3 start.py` from the extracted folder. The first run needs internet access to install dependencies. Keep the terminal open. Enter the show, press **Tab**, then choose **在线 → 免登录点播 · 三平台**.
+
+Only the local service can search NetEase Cloud Music, QQ Music, and Kugou. It lists full tracks the provider allows guests to download, skipping previews, paid versions, and tracks that require sign-in. Some popular songs may be unavailable. GitHub Pages still supports the browser catalog and local imports.
+
+**Run from source.** Use a browser with WebGPU or WebGL 2 support.
 
 ```sh
 git clone https://github.com/zawsstt/LUMEN-Stage.git

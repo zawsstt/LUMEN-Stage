@@ -15,7 +15,7 @@
 <p align="center">ブラウザに曲をドロップして、音響卓のあるタワーへ。最初のキックでステージ全体が光り出す瞬間を見届けよう。</p>
 
 <p align="center">
-  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.2.0" src="https://img.shields.io/badge/release-v1.2.0-167c77?style=flat-square"></a>
+  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.3.0" src="https://img.shields.io/badge/release-v1.3.0-167c77?style=flat-square"></a>
   <img alt="Three.js r187" src="https://img.shields.io/badge/Three.js-r187-202833?style=flat-square">
   <img alt="Svelte 5" src="https://img.shields.io/badge/Svelte-5-cd4723?style=flat-square">
   <img alt="WebGPU / WebGL 2" src="https://img.shields.io/badge/WebGPU-WebGL%202-315d96?style=flat-square">
@@ -23,6 +23,24 @@
 </p>
 
 > 公演と映像には強い光や速い点滅が含まれます。入場前に「减少闪烁」（点滅を抑える）を、入場後は「减少动态」（動きを抑える）もオンにできます。
+
+## 166 系統の LED を横断する 7 つのオリジナルアニメーション
+
+光が両翼を駆け抜けると、その軌跡を追って照明塔が順に輝きます。龍は中央の円形スクリーンで速度を落とし、光る玉を追って反対側へ。下の画像を選ぶと、**3 番カメラ（音響タワー）** から「潮汐引力」の各フレーズを楽しめます。
+
+[![円形スクリーンで宝珠を追う龍](docs/visuals/dragon.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=33.75&seat=3)
+
+<p align="center"><b><a href="https://zawsstt.github.io/LUMEN-Stage/film/?v=led&amp;lang=ja">▶ LED 七景を再生 · 00:52.5</a></b>　 · 　<a href="https://zawsstt.github.io/LUMEN-Stage/#track=tide&amp;t=33.75&amp;seat=3">ライブで龍と宝珠を見る ↗</a></p>
+
+| [00:22.50 · 閃光の軌跡](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3) | [01:15.00 · 弦と光の共鳴](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=75&seat=3) |
+| :---: | :---: |
+| [![光の軌跡に沿って順に点灯する照明塔](docs/visuals/lance.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3) | [![音の立ち上がりに合わせて中心に届く光の粒](docs/visuals/strings.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=75&seat=3) |
+
+**自動演出** · [潮騒と月](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=7.5&seat=3) · [星の軌道](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=15&seat=3)　 **手動プレビュー** · [雲海の峰々](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=8&seat=3&scene=peaks) · [折り鶴](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=8&seat=3&scene=cranes)
+
+**音楽に合わせて場面を切り替える。** 読み込んだ曲の構成や強弱、ドラムの打点に合わせて演出を自動で組み立て、演奏の細かなテンポの揺れにも追従します。入場後、設定の「联屏画面」から一つの場面に固定したり、従来のパターンに戻したりできます。
+
+**照明とビートを合わせる。** 幅の狭い画面ではパノラマの描画解像度を下げます。表示の遅延は自動で補正され、設定から照明を **±250 ms** の範囲で 5 ms ずつ微調整できます。照明が遅ければ右へ、早ければ左へ動かします。音声の再生位置は変わりません。
 
 ## ダンスフロアへ
 
@@ -60,9 +78,21 @@
 
 [両翼のスクリーンから 095 番を探す](docs/engineering.md) · [Blender で舞台を再構築する](art/README.md) · [音声解析のコードを見る](src/audio/) · [フレームごとの演出制御を読む](src/stage/sequence.ts)
 
-## ローカルで実行する
+## ダウンロードとローカル実行
 
-Node.js 24 以降と、WebGPU または WebGL 2 に対応したブラウザを用意してください。v1.2.0 の[ソースコード](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.2.0/LUMEN-Stage-v1.2.0-source.zip)や[ビルド済みの Web サイト](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.2.0/LUMEN-Stage-v1.2.0-web.zip)もダウンロードできます。
+| v1.3.0 · ダウンロード | 内容と動作環境 |
+| --- | --- |
+| [ゲスト版](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.0/LUMEN-Stage-v1.3.0-guest.zip) | 手元のパソコンから 3 サービスを検索。Node.js 24 以上と Python 3.10 以上が必要です。 |
+| [ビルド済みサイト](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.0/LUMEN-Stage-v1.3.0-web.zip) | 展開して HTTPS 対応の静的サイトに配置します。ステージ、照明卓、映像を収録しています。 |
+| [ソースコード](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.0/LUMEN-Stage-v1.3.0-source.zip) | 開発とテスト用。Node.js 24 以上が必要です。 |
+
+初回はオンラインでステージのキャッシュが完了するまでお待ちください。内蔵曲の再生とローカル曲の読み込みはオフラインでも可能です。サイトデータの消去後、再度オンラインで開いてください。曲の検索やダウンロードにはネット接続が必要です。
+
+**ログイン不要のゲスト再生。** 展開したフォルダーで `macOS.command` または `Windows.cmd` を実行します。ターミナルから `python3 start.py` でも起動できます。初回は依存パッケージをインストールするため、インターネット接続が必要です。ターミナルを開いたまま入場し、**Tab** を押して「在线 → 免登录点播 · 三平台」を選びます。
+
+NetEase Cloud Music、QQ Music、Kugou の検索はローカルサービス限定です。各サービスがログインなしでダウンロードを認めているフル音源だけを表示します。試聴用、有料、ログインが必要な音源は除外され、人気曲でも見つからない場合があります。GitHub Pages ではブラウザの音楽ライブラリとローカルファイルの読み込みを利用できます。
+
+**ソースコードから起動する。** WebGPU または WebGL 2 に対応するブラウザを用意してください。
 
 ```sh
 git clone https://github.com/zawsstt/LUMEN-Stage.git

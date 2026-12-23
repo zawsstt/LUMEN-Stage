@@ -1,12 +1,52 @@
-# musicdl 与 Navidrome 本机曲库
+# LUMEN 本机曲库
 
-这是一个可选的本机服务。启动后，在「现场曲库 → 在线」中选择 **musicdl · 本机**，搜索框会通过 Python 调用 [musicdl](https://github.com/CharlesPikachu/musicdl) 的 Wikimedia Commons 和 OpenGameArt 客户端。自定义导入仍然只在浏览器中处理。
+| 运行方式 | 可以搜索什么 | 需要安装什么 |
+| --- | --- | --- |
+| [免登录点播包](https://github.com/zawsstt/LUMEN-Stage/releases/latest) | 网易云音乐、QQ 音乐、酷狗音乐的免登录完整下载版本 | Python 3.10+、Node.js 24+（含 npm） |
+| 源码版 musicdl | Wikimedia Commons 和 OpenGameArt | Python、musicdl，以及预构建网页或前端构建工具 |
+| 源码版个人曲库 | 自己有下载权限的 Navidrome 或 OpenSubsonic 音乐库 | 在 musicdl 版中配置个人服务器 |
 
-GitHub Pages 只能托管静态文件。未运行此服务时，线上版仍可使用浏览器支持的公开音源、预先生成的 musicdl 精选曲目和自定义导入。
+所有版本均保留「自定义」导入，文件只在浏览器内读取。[GitHub Pages](https://zawsstt.github.io/LUMEN-Stage/#library=online) 只提供静态网页，可直连公开音源和目录服务。三平台搜索需要在本机服务打开的页面上操作。
+
+## 免登录点播
+
+1. 从 [Releases](https://github.com/zawsstt/LUMEN-Stage/releases/latest) 下载文件名以 `-guest.zip` 结尾的压缩包，完整解压到有写入权限的文件夹。安装 [Python 3.10+](https://www.python.org/downloads/) 和 [Node.js 24+](https://nodejs.org/)。无需安装 musicdl。
+2. macOS 双击 `macOS.command`，Windows 双击 `Windows.cmd`。也可在解压目录运行 `python3 start.py`，Windows 可用 `py -3 start.py`。首次运行会联网从 npm 与 GitHub 安装锁文件指定的依赖，禁用安装脚本。再次启动时会复用已安装的版本。
+3. 保持终端开启，点击「进入现场」，在「在线 → 免登录点播 · 三平台」输入歌名或艺人。也可只选一个平台。点击歌曲后，浏览器下载、分析并自动播放。结束时，在终端按 **Ctrl+C**。
+
+默认地址是 [本机在线曲库](http://127.0.0.1:8787/#library=online)。端口被占用时可运行 `python3 start.py --port 0`，以终端显示的地址为准。加 `--no-open` 可关闭自动打开浏览器的行为。若系统提示找不到 Python 或 Node.js，安装后重新打开终端，再运行启动命令。
+
+### 音源与隐私
+
+- 只尝试平台允许免登录下载的完整录音，长度为 45 秒至 15 分钟，文件上限为 160 MiB。可用格式取决于平台和地区。无损优先，勾选「仅无损」会隐藏其余版本。预览片段、需付费或登录的版本不会作为整曲播放。
+- 三平台结果与歌名目录分开。目录中有曲名不代表平台提供免费文件。点「查找同版并播放」会按艺人、曲名和时长核对录音。若没有合适结果，请改用自己有权使用的本地文件。
+- 选择「全部」时搜索词会发往三个平台。单选时只查询对应平台。平台可见请求和 IP 地址。遇到平台要求验证时，本机服务暂停向该平台发起新查询 10 分钟。成功或无结果的查询最多缓存 2 分钟。停止服务会释放内存中的搜索结果与临时下载票据。
+- 不需要提供音乐平台登录信息。每次查询运行在独立进程和临时目录中。网页只获得曲目信息、作品页面及短期本机票据。请勿公开这些票据、把服务暴露到公网或在不可信设备上运行。请遵守各平台条款和录音授权，详见[第三方声明](../THIRD_PARTY_NOTICES.md)。
+
+### 在源码目录启用三平台
+
+使用下列命令构建完整站点并启动免登录服务。
+
+```sh
+npm ci
+npm run build:pages
+python3 gateway/launcher/start.py
+```
+
+若已有 `dist-pages/`，可直接执行最后一行。也可以使用以下两个命令自行安装锁定依赖并启动服务。
+
+```sh
+npm ci --prefix gateway/guest --ignore-scripts --no-fund --no-audit
+python3 gateway/server.py --root dist-pages --guest-only
+```
+
+`--guest-only` 不加载 musicdl 或个人服务器配置。若已按下一节安装 musicdl，也可将此选项改为 `--guest`，在同一页面保留 musicdl 与已配置的个人曲库。
+
+在完整源码目录执行 `python3 gateway/test_guest.py` 可离线检查接口、票据、进程隔离与打包规则，不需要安装 Python 第三方库或音乐 SDK。构建完整网页后，`python3 dev/guest-zip.py` 会根据项目版本在 `packages/` 下生成免登录点播包。压缩包只含网页、启动文件、声明和必要的服务代码，不含依赖目录、个人音乐和账户配置。
+
+## musicdl 本机服务
 
 [查看现场搜索和播放演示图](../docs/guide.zh-CN.md#从在线曲库点歌)
-
-## 启动
 
 建议使用 Python 3.12、Node.js 24 或更高版本的 Node.js。在仓库根目录运行以下命令。
 
@@ -57,12 +97,12 @@ finally {
 
 个人搜索词只发送给配置的服务器，失败时不会转交公开音源。播放器密钥保留在本机服务进程内，网页只收到曲目信息和临时下载票据。OpenSubsonic 的密钥随接口查询参数传输，请将服务器和反向代理设为不记录这些参数。不要在网页代码、仓库或问题报告中粘贴密钥。无需继续使用时，可在 Navidrome 的播放器设置中撤销密钥，然后移除这两个环境变量并重启本机服务。
 
-## 使用范围
+## musicdl 与个人曲库的使用范围
 
 - [musicdl 2.14.2](https://github.com/CharlesPikachu/musicdl) 是通过 pip 独立安装的可选依赖。其版权归原作者 CharlesPikachu 所有，适用 [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/)。请遵循[上游声明](https://github.com/CharlesPikachu/musicdl/blob/master/docs/Disclaimer.md)，限非商业的个人学习与实验，不随项目打包分发该库。
 - musicdl 仅查询公开提供原始下载且标注公有领域、CC0、CC BY 或 CC BY-SA 的作品。许可来自各作品页面，使用前请核对署名、相同方式共享等具体要求。项目许可不授予录音或歌曲的权利。
 - 搜索时会向对应来源发送关键词。只有选中歌曲时才会请求音频。本机服务不接受浏览器提交的登录凭据、音频上传或任意 URL。本机上的其他应用也可能访问回环服务，请只在可信设备上运行。不要向外网暴露此服务。
-- 服务仅监听回环地址，默认端口 8787，可通过 `--port` 变更。只接受同源请求。音频地址由本机短期随机票据引用，最多保留 512 条、15 分钟。票据过期时，播放器会在本机重新查询，只有曲目、作者、许可和文件规格都匹配时才会重试下载。服务不保留搜索日志、搜索历史或下载文件。来源未提供文件长度时，会在回复前临时缓冲文件并检查体积，传输结束后清除。
+- 服务仅监听回环地址，默认端口 8787，可通过 `--port` 变更。只接受同源请求。音频地址由本机短期随机票据引用，最多保留 512 条、15 分钟。票据过期时，播放器会在本机重新查询，只有曲目、作者、许可和文件规格都匹配时才会重试下载。服务不写入搜索日志或长期存储下载文件。来源未提供文件长度时，会在回复前临时缓冲文件并检查体积，传输结束后清除。
 - 已知时长超过 15 分钟、超过 160 MiB 或不支持的音频会被过滤。未知时长由浏览器在解码时检查。若某个来源临时不可用，可更换音源或自行导入。
 
 ## 更新精选与验证

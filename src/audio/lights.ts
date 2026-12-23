@@ -183,6 +183,10 @@ export function composeLights(f:Analysis,sections:Section[],take:number){
       else if(rising&&b===count-1)gesture=second?'waves':'orbit'
       else if(quiet&&b===0)gesture=second?'pools':'solo'
       else if(type==='outro'&&b===count-1)gesture='solo'
+      // Repeat the first bar's blocking for its answer while following
+      // every measured attack. A new voice, build or drop can take the lead.
+      if(b%2===1 && !peak && !rising && type!=='outro' && bars[b-1].voice===lead)
+        gesture=bars[b-1].gesture
       bars.push({gesture,voice:lead})
       lastMove=gesture
     }

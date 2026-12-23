@@ -1,4 +1,5 @@
 import { fileAllowed, hasGateway, lookup, maxAudioBytes } from './providers.ts'
+import { hasGuest, lookupGuest } from './guest.ts'
 import type { OnlineFile, OnlineSong } from './onlineTypes.ts'
 
 // Check the response itself: an HTTP 200 can contain a login page, a preview
@@ -40,7 +41,7 @@ export async function downloadSong(song:OnlineSong,file:OnlineFile,signal:AbortS
   try{return await downloadFile(file,signal,progress)}
   catch(error){
     if(!(error instanceof ExpiredTicket)||!song.search)throw error
-    const rows=await lookup(song.source==='Navidrome'?'personal':'musicdl',song.search,signal)
+    const rows=song.guest?(await lookupGuest(song.guest,song.search,signal)).songs:await lookup(song.source==='Navidrome'?'personal':'musicdl',song.search,signal)
     const exact=rows.find(s=>s.id===song.id&&s.page===song.page&&s.artist===song.artist&&
       s.title===song.title&&s.license===song.license&&s.duration===song.duration)
     const fresh=exact?.files.find(f=>f.url.startsWith('/')&&f.format===file.format&&
@@ -52,7 +53,7 @@ export async function downloadSong(song:OnlineSong,file:OnlineFile,signal:AbortS
 
 export async function downloadFile(file:OnlineFile,signal:AbortSignal,progress:(size:number,total:number)=>void){
   signal.throwIfAborted()
-  if(!fileAllowed(file.url,hasGateway()))throw new Error('此来源不支持直接下载')
+  if(!fileAllowed(file.url,hasGateway()||hasGuest()))throw new Error('此来源不支持直接下载')
   const local=file.url.startsWith('/')
   const large='文件超过 160 MiB，请选择较短的曲目'
   if(file.size>maxAudioBytes)throw new Error(large)

@@ -20,6 +20,9 @@ export interface OnlineSong {
   files: OnlineFile[]
   /** In-memory only, for refreshing expired loopback download tickets. */
   search?: string
+  /** Only recording-matched candidates with loopback tickets may be retried. */
+  guest?: 'netease' | 'qq' | 'kugou'
+  alternates?: OnlineSong[]
 }
 
 // A catalog entry is intentionally not an OnlineSong. No media is implied.

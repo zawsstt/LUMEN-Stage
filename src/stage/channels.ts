@@ -21,7 +21,10 @@ export const panels=Array.from({length:CHANNELS},(_,id)=>{
 export const towers=Array.from({length:48},(_,i)=>({
   side:i<12 || (i>=24 && i<36)?-1:1,
   pair:i<24?(i<12?11-i:i-12):12+(i-24)%12,
-  crown:i<24
+  crown:i<24,
+  // Sky truss over the crown, then the twelve unfolded ribbon cells.
+  canvasX:i<24?25.5*Math.sin((i-11.5)*Math.PI/34):
+    (i<36?-1:1)*(15+45*((i-24)%12+.5)/12)
 }))
 export const spotAddress=(side:number,row:number,lane:number)=>24+(side>0?36:0)+12*row+lane
 export const floorHeads=[spotAddress(-1,2,8),spotAddress(-1,2,3),spotAddress(1,2,3),spotAddress(1,2,8)]

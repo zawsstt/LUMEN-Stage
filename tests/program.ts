@@ -1,0 +1,205 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { tracks } from '../src/audio/catalog.ts'
+import { config,type State } from '../src/config/runtime.ts'
+import { Director,silent } from '../src/engine/director.ts'
+import { Sequence } from '../src/stage/sequence.ts'
+import { Program, Scene, sceneId, sceneName, projectileX, deskRoute, previewShutter, focusEffects } from '../src/stage/program.ts'
+import { notes } from '../src/stage/art/strings.ts'
+import { towers } from '../src/stage/channels.ts'
+
+const tide=tracks.find(x=>x.id==='tide')!
+const count=(a:Float32Array)=>a.filter(v=>v>.01).length
+function cue(t:number,patch:Partial<State>={},show=new Sequence(),track=tide,fade=1){
+  const d=new Director()
+  const state=d.cue(config.defaults,track,t,t,silent,true,fade)
+  Object.assign(state,patch)
+  d.protect(state)
+  show.update({...state,...d.frame})
+  return show
+}
+
+test('all seven panoramic pieces can be cued, shared, frozen and recalled from the audio clock',()=>{
+  for(let cinema=1;cinema<=7;cinema++){
+    assert.equal(sceneId(sceneName(cinema)!),cinema)
+    const s=cue(11.25,{cinema})
+    assert.equal(s.program.id,cinema)
+    assert.equal(s.program.phase,.5)
+    assert.equal(s.program.mix,1)
+    assert.ok(!count(s.spots)&&!count(s.lasers)&&!count(s.blinders))
+    if(cinema!==Scene.lance)assert.equal(count(s.beams),4)
+    const frozen=cue(12.23,{cinema,reduceMotion:true})
+    assert.equal(frozen.program.phase,.5)
+    assert.equal(frozen.program.weight,0)
+    assert.equal(frozen.program.attacks,undefined)
+    const gentle=cue(11.25,{cinema,reduceFlash:true})
+    assert.equal(gentle.program.weight,0)
+    assert.equal(gentle.plate,0)
+    const saved=structuredClone({program:{...s.program},beams:s.beams})
+    cue(30,{cinema:Scene.classic},s)
+    cue(11.25,{cinema},s)
+    assert.deepEqual({program:{...s.program},beams:s.beams},saved)
+  }
+  for(const input of [null,'constructor','__proto__','toString','44','lance&extra=1'])
+    assert.equal(sceneId(input),0)
+})
+
+test('physical routing, transport blackout and explicit controls own their fixtures',()=>{
+  const cinema=Scene.dragon
+  for(const patch of [{cinema:Scene.classic},{screenRoute:6},{strikeStyle:1},{led:0},{pattern:0},
+      {leftMedia:2},{rightMedia:3},{coreMedia:4},{petalMedia:1},{routing:'000001000'}]){
+    assert.equal(cue(37.5,{cinema,...patch}).program.mix,0)
+  }
+  const blackout=cue(37.5,{cinema},new Sequence(),tide,0)
+  assert.equal(blackout.program.id,Scene.idle)
+  assert.equal(count(blackout.beams),0)
+  const s=cue(37.5,{cinema,beamRoute:6})
+  assert.equal(s.program.id,cinema)
+  assert.equal(count(s.beams)+count(s.spots)+count(s.lasers),0)
+  const anchor=cue(30.035)
+  assert.equal(anchor.program.id,0)
+  assert.deepEqual([anchor.beams,anchor.spots,anchor.lasers].map(count),[16,10,0])
+})
+
+test('the tip crosses the centre on beat eight, and its lights track actual tower positions',()=>{
+  for(const [t,id] of [[11.25,Scene.moon],[18.75,Scene.orbit],[26.25,Scene.lance],[37.5,Scene.dragon],[78.75,Scene.strings]]){
+    const s=cue(t)
+    assert.equal(s.program.id,id)
+    assert.equal(s.program.phase,.5)
+    assert.equal(s.program.mix,1)
+  }
+  assert.equal(projectileX(.5),0)
+  let last=-Infinity
+  for(let i=2;i<15;i++){
+    const s=cue(22.5+i*60/128)
+    const x=projectileX(s.program.phase)
+    assert.ok(x>=last)
+    last=x
+    assert.ok(count(s.beams)>0)
+    for(const [j,lamp] of s.beams.entries())if(lamp>.01)
+      assert.ok(Math.abs(towers[j].canvasX-x)<9,'lamp does not follow the tip')
+  }
+})
+
+test('strings show both upcoming and past notes, aligned with the unquantized event',()=>{
+  const times=[.1,.2,2,.6,2.003,.4,2.5,.83,8,.9]
+  const result:number[][]=[]
+  notes(times,2.003,.5,(x,v)=>result.push([+x.toFixed(2),v]))
+  assert.deepEqual(result,[[57.09,.2],[.09,.6],[0,.4],[-14.91,.83]])
+})
+
+test('the local picture is selected once per phrase, independent of changing sound levels',()=>{
+  const bars=Array.from({length:16},(_,i)=>({gesture:'split' as const,voice:(i===2?'snare':'note') as 'snare'|'note'}))
+  const section={t:0,e:.56,look:'L02',visual:{look:'L02',bars,motif:'L02',voice:'kick' as const}}
+  for(const type of ['drop','verse'] as const){
+    const song={...tide,id:'local-a',sections:[{...section,type}],duration:45}
+    const d=new Director(),s=new Sequence(),ids=new Set<number>()
+    for(let i=0;i<32;i++){
+      const t=((type==='drop'?14:18)+i/8)*60/song.bpm
+      const state=d.cue(config.defaults,song,t,t,{...silent,low:i%2,mic:i%2},true)
+      d.protect(state)
+      s.update({...state,...d.frame})
+      ids.add(s.program.id)
+    }
+    assert.equal(ids.size,1)
+    assert.ok(!ids.has(Scene.idle))
+  }
+})
+
+test('all built-in scores vary their pictures and leave space for house lighting',()=>{
+  const ids=new Set<number>()
+  for(const track of tracks){
+    const show=new Sequence()
+    let lit=0,steps=0,last=0
+    for(let beat=0;beat<track.duration*track.bpm/60;beat+=.5){
+      cue(beat*60/track.bpm,{},show,track)
+      const p=show.program
+      if(p.id){
+        assert.ok(!last||last===p.id||p.mix<.3)
+        assert.ok(p.phase>=0&&p.phase<=1)
+        ids.add(p.id)
+        if(p.mix>.5)lit++
+      }
+      if(p.mix===1)assert.equal(count(show.spots)+count(show.lasers),0)
+      last=p.id
+      steps++
+    }
+    assert.ok(lit/steps>.25&&lit/steps<.72)
+  }
+  assert.equal(ids.size,7)
+})
+
+test('exact eight and twenty-four beat builds never toggle their image between frames',()=>{
+  const bpm=130,offset=.23,spb=60/bpm,start=offset+32*spb
+  const d=new Director(), p=new Program()
+  for(const length of [8,24])for(const reduceFlash of [false,true]){
+    const track={...tide,id:'local-a',bpm,offset,duration:75,drops:[],sections:[
+      {type:'verse' as const,look:'L02',t:0,e:.6},
+      {type:'build' as const,look:'L02',t:start,e:.8},
+      {type:'drop' as const,look:'L02',t:offset+(32+length)*spb,e:1}
+    ]}
+    const ids=new Set<number>()
+    for(let i=0;i<=6*spb*60;i++){
+      const t=start+spb+i/60
+      const state=d.cue({...config.defaults,reduceFlash},track,t,t,silent,true)
+      d.protect(state)
+      p.sample({...state,...d.frame})
+      ids.add(p.id)
+      assert.ok(p.mix>.1,'interrupted picture at '+t)
+    }
+    assert.equal(ids.size,1)
+  }
+})
+
+test('a desk Look or explicit routing takes precedence, and the cinema selector remains available',()=>{
+  const s={...config.defaults}
+  deskRoute(s,false,{})
+  assert.equal(cue(11.25,s).program.id,Scene.moon)
+  deskRoute(s,true,{})
+  assert.equal(cue(11.25,s).program.mix,0)
+  s.cinema=Scene.lance
+  const pattern={mode:'manual' as const,value:2}
+  deskRoute(s,false,{pattern:{mode:'offset',value:0}})
+  assert.equal(s.cinema,Scene.lance)
+  deskRoute(s,false,{pattern})
+  assert.equal(cue(11.25,s).program.mix,0)
+  s.cinema=Scene.cranes
+  deskRoute(s,true,{pattern,cinema:{mode:'manual',value:Scene.cranes}})
+  assert.equal(cue(11.25,s).program.id,Scene.cranes)
+  s.screenRoute=6
+  assert.equal(cue(11.25,s).program.mix,0)
+})
+
+test('shutter and jet auditions remain visible over a full panorama and honor output protection',()=>{
+  const d=new Director(), show=new Sequence()
+  for(const reduceFlash of [false,true]){
+    const s=d.cue({...config.defaults,reduceFlash},tide,11.25,11.25,silent,true)
+    s.cinema=Scene.lance
+    previewShutter(s,d.frame,0)
+    d.protect(s)
+    show.update({...s,...d.frame})
+    if(reduceFlash){
+      assert.equal(show.program.id,Scene.lance)
+      assert.equal(show.plate,0)
+      assert.equal(s.strobePeak,0)
+    }else{
+      assert.equal(show.program.mix,0)
+      assert.ok(show.plate)
+    }
+    const jets={...s}
+    focusEffects(jets,1,{flame:true,co2:true})
+    assert.equal(jets.flame,s.flame)
+    assert.equal(jets.co2,s.co2)
+    if(reduceFlash)assert.ok(jets.flame<=.38)
+    focusEffects(s,1)
+    assert.equal(s.flame,0)
+    assert.equal(s.co2,0)
+  }
+  const next=d.cue(config.defaults,tide,11.25,11.25,silent,true)
+  next.strobeMode=1
+  previewShutter(next,d.frame,0)
+  d.protect(next)
+  show.update({...next,...d.frame})
+  assert.equal(show.plate,0)
+  assert.equal(show.program.id,Scene.moon)
+})

@@ -4,7 +4,7 @@ import { type IndexSource, catalogSources, lookupIndex } from './indices.ts'
 import { matchRank, keyText, normalizeQuery, searchTerm } from './terms.ts'
 
 export type Source=Provider | IndexSource
-export type Choice=Source|'all'|'files'|'index'|'device'
+export type Choice=Source|'all'|'files'|'index'|'device'|'guest'
 export const names: Record<Source,string>={
   archive:'Internet Archive',commons:'Wikimedia Commons',audius:'Audius',dogmazic:'Dogmazic',
   musicdl:'musicdl',personal:'Navidrome',apple:'Apple Music',lrclib:'LRCLIB',musicbrainz:'MusicBrainz'
@@ -13,7 +13,7 @@ export const isIndex=(p:Source):p is IndexSource=>(catalogSources as string[]).i
 
 export function targets(choice:Choice,local=hasGateway()): Source[]{
   // Never include a personal library in a federated request in either direction.
-  if(choice==='device')return []
+  if(choice==='device'||choice==='guest')return []
   if(choice==='index')return catalogSources
   if(choice!=='all'&&choice!=='files')return [choice]
   const live:Provider[]=local?['musicdl','archive','audius','dogmazic']:['commons','archive','audius','dogmazic']

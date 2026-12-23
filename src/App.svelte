@@ -150,6 +150,13 @@
           {@render toggle('减少闪烁',desk.reduceFlash,()=>session.comfort('reduceFlash'))}
           {@render toggle('减少动态',desk.reduceMotion,()=>session.comfort('reduceMotion'))}
           {#if desk.entered}
+            <label class="setting">联屏画面<select value={desk.scene} onchange={e=>desk.scene=session.sceneOverride=+e.currentTarget.value}>
+              {#each viewer.scenes as scene,id}<option value={id}>{scene}</option>{/each}
+            </select></label>
+            <label class="setting offset">灯光 {desk.lightOffset>0?'+':''}{desk.lightOffset} ms
+              <input aria-label="灯光提前量" type="range" {...viewer.lightOffset} value={desk.lightOffset} oninput={e=>session.offset(+e.currentTarget.value)}/>
+            </label>
+            <p class="helptext">已跟随音频时钟。灯慢向右，灯快向左。<button class="link" onclick={()=>session.offset(0)}>归零</button></p>
             <label class="setting">画质档位<select value={desk.quality} onchange={e=>session.quality(e.currentTarget.value as Quality)}>
               {#each viewer.quality as q}<option value={q}>{q}</option>{/each}
             </select></label>

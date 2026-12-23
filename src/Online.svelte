@@ -6,14 +6,16 @@
   import { keyText, relatedTerms, searchTerm } from './audio/terms'
   import catalog from './audio/musicdl-picks.json'
   import { stamp } from './format'
-  import { desk } from './session.svelte'
+  import Guest from './Guest.svelte'
+  import { hasGuest, resolveRecording } from './audio/guest'
+  import { desk, session } from './session.svelte'
   import DeviceLibrary from './DeviceLibrary.svelte'
   import OnlineRow from './OnlineRow.svelte'
   import Icon from './Icon.svelte'
 
   let {term,source,change,onlyLossless=$bindable()}:
     {term:string;source:Choice;change:(source:Choice,term:string)=>void;onlyLossless:boolean}=$props()
-  const gateway=hasGateway(),library=hasPersonal()
+  const gateway=hasGateway(),library=hasPersonal(),guest=hasGuest()
   const picks=selectFiles(catalog.tracks as OnlineSong[],true)
   let pending=$state(0),retry=$state(0)
   let failed=$state<Source[]>([])
@@ -46,6 +48,10 @@
   }
   function chooseSource(value:Choice){
     change(value,personal||value==='personal'||value==='device'?'':term)
+  }
+  function playRecording(hit:CatalogHit){
+    const selected=$state.snapshot(hit),lossless=onlyLossless
+    void session.loadOnline({...selected,license:'',files:[]},signal=>resolveRecording(selected,lossless,signal))
   }
   function importFile(){
     desk.drawer=false
@@ -80,6 +86,7 @@
 </script>
 <div class="online-options">
   <select aria-label="在线曲库来源" value={source} onchange={e=>chooseSource(e.currentTarget.value as Choice)}>
+    {#if guest}<option value="guest">免登录点播 · 三平台</option>{/if}
     {#if library}<option value="personal">Navidrome · 个人曲库</option>{/if}
     {#if gateway}<option value="musicdl">musicdl · 本机</option>{/if}
     <option value="all">综合搜索</option>
@@ -98,9 +105,11 @@
       <option value="lrclib">LRCLIB</option>
     </optgroup>
   </select>
-  {#if !indexOnly}<label><input type="checkbox" bind:checked={onlyLossless}/>仅无损</label>{/if}
+  {#if !indexOnly||source==='guest'}<label><input type="checkbox" bind:checked={onlyLossless}/>仅无损</label>{/if}
 </div>
-{#if source==='device'}
+{#if source==='guest'}
+  <Guest {query} bind:onlyLossless choose={text=>change('guest',text)}/>
+{:else if source==='device'}
   <DeviceLibrary {query} {onlyLossless}/>
 {:else if !query}
   {#if personal}
@@ -111,6 +120,7 @@
       {#if !indexOnly}<span>{picks.length} 首 · FLAC / WAV</span>{/if}
       <p>{indexOnly?'索引用于查歌名、艺人和专辑，点击可查看来源。':'点歌后自动下载、分析并切歌。同一录音优先无损。'}搜索词会发送给所选来源。</p>
     </div>
+    {#if !guest}<div class="explain">网易云音乐、QQ 音乐和酷狗音乐可通过<a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest" target="_blank" rel="noreferrer noopener">本机点播版 ↗</a>查询免登录音源。</div>{/if}
     {#if !indexOnly}{#each picks as song (song.id)}<OnlineRow {song}/>{/each}{/if}
   {/if}
 {:else}
@@ -146,6 +156,7 @@
           <div class="actions">
             {#if hit.album}<small>{hit.album}</small>{/if}
             <a href={hit.page} target="_blank" rel="noreferrer noopener">{hit.source==='LRCLIB'?'商店搜索':'查看来源'} ↗</a>
+            {#if guest && hit.duration>=45}<button onclick={()=>playRecording(hit)}>查找同版并播放</button>{/if}
             <button onclick={()=>change('files',hit.title)}>搜同名音源</button>
             <button onclick={()=>change('device',hit.title)}>搜本机音乐</button>
             {#if library}<button onclick={()=>change('personal',hit.title)}>搜个人曲库</button>{/if}
@@ -179,6 +190,7 @@
   .catalog-note span,.results span{font-size:11px;margin-left:auto;color:#9fb2c4}
   .catalog-note p,.explain{line-height:1.7;font-size:11px;color:#a8bacb}
   .explain{padding:8px}
+  .explain a{color:var(--cyan)}
   :global(#app) .explain button{font-size:11px;padding:0}
   :global(#app) .message{padding:13px 9px;color:#b2c1d0;line-height:1.75;font-size:13px}
   :global(#app) .results button,:global(#app) .suggest button{color:#b5c6d7;background:#8eb6cb0e;border-radius:6px;font-size:12px;padding:6px 9px}

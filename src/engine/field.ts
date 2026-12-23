@@ -1,3 +1,6 @@
+import { PresentationClock, followLevels } from './sync'
+import { cueSounds, type Audition } from './cueSound'
+import { focusEffects } from '../stage/program'
 import * as T from 'three/webgpu'
 import { createStage, type StageFrame } from '../stage'
 import { loadHardware } from '../stage/hardware'
@@ -22,11 +25,12 @@ export class Field {
   private stageFrame={} as StageFrame
   private fx!:ReturnType<typeof effects>
   private output!:ReturnType<typeof lens>
+  readonly presentation=new PresentationClock()
   private last=0
   clock=0
   private resolution=new Resolution()
   private delta=0
-  private previous={burst:100,fire:100,steam:100,drop:100}
+  private captureUntil=-1
   private snapshots:((img:HTMLCanvasElement)=>void)[]=[]
   readonly levels={...silent}
   private ratio=1
@@ -51,13 +55,14 @@ export class Field {
     this.audience=crowd(this.scene,this.stage.pool)
     this.rebuild()
     window.addEventListener('resize',this.resize)
-    document.addEventListener('visibilitychange',()=>{this.last=0;this.resolution.reset()})
+    document.addEventListener('visibilitychange',()=>{this.last=0;this.presentation.reset();this.resolution.reset()})
   }
   rebuild(){
     const s=this.session.state
     this.ratio=s.resolution;this.quality=s.quality
     this.resolution.reset(true)
     this.last=0
+    this.presentation.reset()
     this.fx?.dispose()
     this.fx=effects(this.scene,this.renderer,this.noise,s.particleCap,s.volumetric)
     this.output?.dispose()
@@ -98,7 +103,11 @@ export class Field {
     if(this.resolution.sample(elapsed,active,this.quality==='Low'?34:16.67))this.resize()
     const fade=session.tick()
     this.advance()
-    const s=this.director.cue(session.state,session.track,session.time,this.clock,this.levels,desk.entered,fade)
+    const playing=desk.entered&&session.audio.playing
+    const visual=this.presentation.sample(session.time,session.track.duration,elapsed,performance.now()-now,
+      session.state.lightOffset,playing)
+    const s=this.director.cue(session.state,session.track,visual,playing?visual:this.clock,this.levels,desk.entered,fade)
+    if(session.sceneOverride&&!s.cinema)s.cinema=session.sceneOverride
     this.submit(s)
     if(this.snapshots.length){
       const copy=document.createElement('canvas')
@@ -116,28 +125,43 @@ export class Field {
     const {audio,time}=this.session
     this.clock=audio.playing?time:this.clock+this.delta
     const samples=audio.levels()
-    const gain=1-Math.exp(-this.delta*8)
-    for(const k of Object.keys(samples) as (keyof typeof samples)[])this.levels[k]+=(samples[k]-this.levels[k])*gain
+    followLevels(this.levels,samples,this.delta)
   }
-  submit(s:State){
+  submit(s:State,audition?:Audition){
     const f=this.frame, { audio }=this.session
     this.director.protect(s)
     this.controls.update(s,f,this.delta)
     this.stage.update(Object.assign(this.stageFrame,s,f),this.camera)
-    s.led*=this.stage.show.spill
+    const focus=this.stage.show.program.mix
+    if(focus){
+      s.primary=this.stageFrame.primary
+      s.secondary=this.stageFrame.secondary
+      s.accent=this.stageFrame.accent
+    }
+    s.led*=this.stage.show.spill*(1-focus*.34)
+    focusEffects(s,focus,audition)
     this.site.update(s,f,this.camera)
     this.audience(s,f,this.camera,this.controls.jumped)
-    this.fx.update(s,f,this.camera)
+    this.fx.update(s,f,this.camera,focus)
     const p=this.camera.position
     audio.updateSettings(s);audio.setListener(p.x,p.y,p.z,this.camera.rotation.y)
     if(desk.entered&&audio.playing){
-      const dist=p.length(), prev=this.previous
-      if(f.burst>=0 && f.burst<1 && (prev.burst<0||prev.burst>f.burst))audio.effect('firework',Math.hypot(dist,46))
-      if(f.drop<.5&&prev.drop>f.drop)audio.effect('cheer',4)
-      if(f.fire<.5&&prev.fire>f.fire)audio.effect('flame',dist)
-      if(f.steam<.5&&prev.steam>f.steam)audio.effect('co2',dist)
-      if(f.burst>=.78&&prev.burst<.78&&!f.single)void this.session.photo(true)
-      prev.burst=f.burst;prev.drop=f.drop;prev.fire=f.fire;prev.steam=f.steam
+      const {track,time}=this.session, dist=p.length()
+      const previous=this.presentation.previousCursor
+      const cues=cueSounds(track,previous,time,audition?.triggers)
+      if(previous<0||time<previous)this.captureUntil=-1
+      if(cues.firework&&s.fireworks>0){
+        audio.effect('firework',Math.hypot(dist,46))
+        this.captureUntil=time+2
+      }
+      if(cues.cheer)audio.effect('cheer',4)
+      if(cues.flame&&s.flame>0)audio.effect('flame',dist)
+      if(cues.co2&&s.co2>0)audio.effect('co2',dist)
+      // Photograph the displayed shell once, even if calibration changes.
+      if(time<=this.captureUntil&&f.burst>=.78&&f.burst<2&&!f.single){
+        this.captureUntil=-1
+        void this.session.photo(true)
+      }
     }
     this.output.render(s,f)
   }

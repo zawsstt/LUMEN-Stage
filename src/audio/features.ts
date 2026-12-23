@@ -1,5 +1,6 @@
 import type { Analysis, Candidate } from './arrange.ts'
 import type { Accents } from './types.ts'
+import { stabilizeGrid } from './phase.ts'
 
 const rate = 22050, size = 2048, hop = 512, fps = rate / hop
 const clamp = (n:number) => Math.max(0,Math.min(1,n))
@@ -313,8 +314,9 @@ export function extract(samples:Float32Array, sourceRate:number, progress:(p:num
   // Keep spectral leakage from a voice or a high sustained note below the
   // bass detector's floor, even if that file contains no true low frequencies.
   normalized(rms);normalized(bass,.985,peak*.14);normalized(flux);normalized(color)
-  const {bpm,offset}=beatGrid(flux,bass,pcm)
+  const grid=beatGrid(flux,bass,pcm)
   const accents=transients(pcm,spec,peak)
+  const {bpm,offset}=stabilizeGrid(grid,accents.kick,duration)
   const beat=60/bpm
   progress(.91)
   const energy=integrate(rms), low=integrate(bass), density=integrate(flux), centroid=integrate(color)

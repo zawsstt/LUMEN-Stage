@@ -1,4 +1,5 @@
 import { looks } from '../config/schema.ts'
+import { deskRoute } from '../stage/program.ts'
 import type { Host, Cue } from './host.ts'
 import { button, dock, element, row, shortcuts, options } from './dom.ts'
 import { Studio } from './studio.ts'
@@ -30,7 +31,13 @@ export function install(host: Host) {
   let messageTimer = 0
   const status = element('output','desk-status')
   status.setAttribute('aria-live','polite')
-  const studio = new Studio(host, text => {
+  const studio:Studio = new Studio({
+    ...host,
+    override: apply => host.override(s=>{
+      apply(s)
+      deskRoute(s,!!studio.forced,studio.changes)
+    })
+  }, text => {
     status.textContent = text
     clearTimeout(messageTimer)
     messageTimer = window.setTimeout(() => { status.textContent = '' }, 3400)
@@ -43,9 +50,10 @@ export function install(host: Host) {
   const close = button('×', () => toggle(),'收起调校面板')
   header.append(title,badge,close)
   const monitor = element('div','desk-meters')
-  const metrics = ['FPS','帧时','粒子','音画差','小节','段落'].map(label => {
+  const metrics = ['FPS','帧时','粒子','画面领先','小节','段落'].map(label => {
     const meter = element('div')
     const value = element('b')
+    if(label==='画面领先')meter.title='提交画面时与音频游标的估计差值，负值表示滞后'
     meter.append(element('span','',label),value)
     monitor.append(meter)
     return value
@@ -54,7 +62,7 @@ export function install(host: Host) {
     if (sheet.hidden) return
     const r = host.read()
     const values = [Math.round(r.fps),r.ms.toFixed(1)+'ms',r.particles.toLocaleString(),
-      r.drift.toFixed(1)+'ms',r.bar,r.section]
+      (r.drift>0?'+':'')+r.drift.toFixed(Math.abs(r.drift)<10?1:0)+'ms',r.bar,r.section]
     metrics.forEach((v,i) => v.textContent = String(values[i]))
     const overrides=Object.keys(studio.changes).length
     badge.textContent = r.look + (studio.dirty.size ? ' · 草稿' : '') + (overrides?' · 覆盖 '+overrides:'')

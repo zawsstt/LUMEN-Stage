@@ -49,8 +49,8 @@ export class Venue {
     this.ctx = ctx
     this.input = ctx.createGain()
     this.meter = ctx.createAnalyser()
-    this.meter.fftSize = 2048
-    this.meter.smoothingTimeConstant = .54
+    this.meter.fftSize = 1024
+    this.meter.smoothingTimeConstant = .1
     this.meter.minDecibels = -86
     this.meter.maxDecibels = -17
     this.input.connect(this.meter)

@@ -13,6 +13,7 @@ export async function withStage(width,height,callback,{gl=false,track='tide',tie
   const errors=[]
   try{
     const page=await browser.newPage({viewport:{width,height}})
+    page.setDefaultTimeout(Number(process.env.BROWSER_TIMEOUT_MS)||90000)
     page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,500))})
     page.on('pageerror',e=>errors.push(e.message))
     if(gl)await page.addInitScript(()=>Object.defineProperty(navigator,'gpu',{value:undefined,configurable:true}))

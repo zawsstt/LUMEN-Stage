@@ -15,7 +15,7 @@
 <p align="center">將一首歌拖進瀏覽器，站上調音塔，看第一聲大鼓如何點亮整座舞台。</p>
 
 <p align="center">
-  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.2.0" src="https://img.shields.io/badge/release-v1.2.0-167c77?style=flat-square"></a>
+  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.3.0" src="https://img.shields.io/badge/release-v1.3.0-167c77?style=flat-square"></a>
   <img alt="Three.js r187" src="https://img.shields.io/badge/Three.js-r187-202833?style=flat-square">
   <img alt="Svelte 5" src="https://img.shields.io/badge/Svelte-5-cd4723?style=flat-square">
   <img alt="WebGPU / WebGL 2" src="https://img.shields.io/badge/WebGPU-WebGL%202-315d96?style=flat-square">
@@ -23,6 +23,24 @@
 </p>
 
 > 演出和宣傳片含強光與快速閃爍的畫面。入場前可開啟「減少閃爍」，進入現場後還可開啟「減少動態」。
+
+## 七套原創動畫，橫跨 166 路 LED
+
+光梭掠過兩翼，沿途的燈架依序亮起。游龍掠過圓形螢幕時放慢了速度，追著明珠游向另一側。點選下圖，從 **調音塔（3 號機位）** 觀看〈潮汐引力〉的三段樂句。
+
+[![游龍在中央圓形螢幕追逐明珠](docs/visuals/dragon.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=33.75&seat=3)
+
+<p align="center"><b><a href="https://zawsstt.github.io/LUMEN-Stage/film/?v=led&amp;lang=zh-TW">▶ 播放七景聯屏 · 00:52.5</a></b>　 · 　<a href="https://zawsstt.github.io/LUMEN-Stage/#track=tide&amp;t=33.75&amp;seat=3">現場游龍逐珠 ↗</a></p>
+
+| [00:22.50 · 光梭貫穿](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3) | [01:15.00 · 弦光共振](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=75&seat=3) |
+| :---: | :---: |
+| [![光梭橫越舞台，沿途燈架依序亮起](docs/visuals/lance.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3) | [![弦上的光點隨音符抵達圓心](docs/visuals/strings.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=75&seat=3) |
+
+**自動選景** · [潮汐月輪](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=7.5&seat=3) · [星軌引力](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=15&seat=3)　 **手動預覽** · [千峰雲海](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=8&seat=3&scene=peaks) · [摺紙飛鳥](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=8&seat=3&scene=cranes)
+
+**跟著音樂換景。** 匯入歌曲後，LUMEN 依段落、強弱與鼓點自動編排，跟隨演奏中細微的節拍變化。入場後，在設定的「联屏画面」中可固定一套動畫，也能切回經典圖案。
+
+**配合螢幕與音響。** 手機窄螢幕會降低全景畫布的解析度。系統會估算下一幀的顯示時間，也能在設定中以 5 ms 為單位微調燈光，範圍為 **±250 ms**。燈慢往右，燈快往左，音訊播放位置維持不變。
 
 ## 走進舞池
 
@@ -60,9 +78,21 @@
 
 [找出編號 095 的左翼螢幕](docs/engineering.md) · [在 Blender 中重建舞台](art/README.md) · [查看音訊分析程式碼](src/audio/) · [閱讀逐格燈光編排程式](src/stage/sequence.ts)
 
-## 在本機執行
+## 下載與本機執行
 
-請使用 Node.js 24 或更新版本，以及支援 WebGPU 或 WebGL 2 的瀏覽器。也可以直接下載 v1.2.0 的[原始碼](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.2.0/LUMEN-Stage-v1.2.0-source.zip)或[已建置的網站套件](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.2.0/LUMEN-Stage-v1.2.0-web.zip)。
+| v1.3.0 · 下載 | 用途與環境 |
+| --- | --- |
+| [免登入點播版](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.0/LUMEN-Stage-v1.3.0-guest.zip) | 在本機使用三個平台點播，需要 Node.js 24+ 和 Python 3.10+。 |
+| [已建置的網站套件](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.0/LUMEN-Stage-v1.3.0-web.zip) | 解壓縮後部署至 HTTPS 靜態網站，包含演出、燈光控制台和宣傳片。 |
+| [原始碼](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.0/LUMEN-Stage-v1.3.0-source.zip) | 開發與除錯，需要 Node.js 24+。 |
+
+首次連線開啟後，等待主舞台快取完成，即可離線播放內建樂曲與匯入本機歌曲。清除網站資料後需重新連線。線上搜尋與點播需要網路。
+
+**免登入點播**　解壓縮後執行 `macOS.command` 或 `Windows.cmd`，也可在解壓縮的資料夾中執行 `python3 start.py`。首次啟動需連網安裝相依套件，請保持終端機開啟。入場後按 **Tab**，選取「在线 → 免登录点播 · 三平台」。
+
+只有本機服務能查詢網易雲音樂、QQ 音樂和酷狗音樂。僅列出平台允許免登入下載的完整曲目，排除試聽、付費與需要登入的版本。熱門歌曲也可能沒有可用版本。GitHub Pages 保留瀏覽器曲庫和本機匯入功能。
+
+**從原始碼執行**　請使用支援 WebGPU 或 WebGL 2 的瀏覽器。
 
 ```sh
 git clone https://github.com/zawsstt/LUMEN-Stage.git

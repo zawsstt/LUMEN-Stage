@@ -154,7 +154,7 @@ export function effects(scene:T.Scene, renderer:T.WebGPURenderer, noise:T.Textur
   const hot=new T.Color(0xff5122)
   return {
     dispose(){ for(const sprite of sprites){scene.remove(sprite);sprite.material.dispose()}compute.dispose() },
-    update(s:State,f:Frame,camera:T.Camera){
+    update(s:State,f:Frame,camera:T.Camera,focus=0){
       t.value=f.time;burst.value=f.burst;power.value=s.fireworks;gravity.value=s.gravity
       spread.value=f.single?0:1;wind.value=s.wind;mist.value=s.fog
       tint.value.set(s.secondary).multiplyScalar(s.led).lerp(hot,Math.min(1,Math.exp(-Math.abs(f.burst)*.66)*s.fireworks*1.84))
@@ -175,8 +175,8 @@ export function effects(scene:T.Scene, renderer:T.WebGPURenderer, noise:T.Textur
       draw(haze,s.fog===0?0:volume?96:75)
       draw(jets,flame.value?530:0)
       draw(co2,f.steam<2.35?320*s.co2:0)
-      draw(paperShot,f.paper<8?Math.min(1650,cap*.016):0)
-      draw(sparks,f.paper>1.9&&f.paper<5&&s.fireworks?cap*.022:0)
+      draw(paperShot,f.paper<8?Math.min(900,cap*.009)*(1-focus):0)
+      draw(sparks,f.paper>1.9&&f.paper<5&&s.fireworks?cap*.014*(1-focus):0)
       draw(rain,s.rain*2100)
       return cap-remaining
     },

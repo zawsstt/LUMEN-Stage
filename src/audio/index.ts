@@ -244,7 +244,7 @@ export class AudioEngine {
 
   cancelAnalysis() { this.analysis?.abort() }
 
-  async prepareOnline(file:File, signal:AbortSignal, credit:{title:string, artist:string}, progress:(p:number)=>void) {
+  async prepareOnline(file:File, signal:AbortSignal, credit:{title:string, artist:string, expectedDuration?:number}, progress:(p:number)=>void) {
     const [, {readLocal}] = await Promise.all([this.unlock(),import('./local.ts')])
     return readLocal(this.ctx!,file,signal,progress,credit)
   }

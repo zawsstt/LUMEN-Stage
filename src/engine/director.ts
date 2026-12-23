@@ -1,7 +1,9 @@
-import type { BarCue, Track } from '../audio/types.ts'
+import type { Accents, BarCue, Track } from '../audio/types.ts'
 import type { State } from '../config/runtime.ts'
 import { config, daylight } from '../config/runtime.ts'
+import { musicalBeat } from '../audio/phase.ts'
 import { Pulse } from './pulse.ts'
+import { flameReplyBeats, shellReplyBeats } from './cueSound.ts'
 
 export const clamp = (x:number, a=0, b=1) => Math.max(a,Math.min(b,x))
 export type Levels = {low:number;mid:number;high:number;mic:number}
@@ -17,7 +19,8 @@ export class Director {
   private state = {...config.defaults}
   private pulse = new Pulse()
   frame = {
-    time:0, beat:0, bar:1, section:'intro', look:'L00', energy:0, kick:0, build:0,
+    time:0, cursor:0, attacks:undefined as Accents|undefined, beat:0, bar:1, section:'intro', look:'L00', energy:0, kick:0, build:0,
+    songKey:0, sectionIndex:0, dropIndex:0, pinned:false, sectionEnergy:0,
     barCues:null as BarCue[]|null,
     sectionBeat:0, progress:0, remaining:0, snare:0, hat:0, note:0, pitch:0,
     noteIndex:0, hitIndex:0, snareIndex:0, mic:0, spb:0,
@@ -29,9 +32,16 @@ export class Director {
   // The same clock and score determine all action ages. Seeking into a shot
   // reconstructs the ascent, spark trails and smoke without re-simulating a loop.
   cue(base:State, track:Track, t:number, time:number, levels:Levels, inShow:boolean, fade=1) {
-    const f=this.frame, spb=60/track.bpm, beat=Math.max(0,(t-track.offset)/spb)
+    const f=this.frame, spb=60/track.bpm, position=Math.max(0,(t-track.offset)/spb)
+    const beat=musicalBeat(position,track.rhythm)
     const i=Math.max(0,track.sections.findLastIndex(v=>v.t<=t))
     const section=track.sections[i], next=track.sections[i+1]
+    f.sectionIndex=i
+    f.sectionEnergy=section.e
+    f.pinned=!!section.pinned
+    f.dropIndex=Math.max(0,track.drops.findLastIndex(v=>v.t<=t+1e-6))
+    f.songKey=track.id==='tide'?0:Math.abs((track.arrangement?.index??0)+
+      track.id.charCodeAt(track.id.length-1)+Math.round(track.bpm))%12
     const progress=clamp((t-section.t)/Math.max(.01,(next?.t ?? track.duration)-section.t))
     let drop=100, burst=100, chorus=100
     f.single=false
@@ -41,23 +51,44 @@ export class Director {
       if(age>=0 && age<drop) drop=age
       if(mark.fireworks && age>=-1.85 && age<burst) {
         // A second, isolated shell punctuates the end of the first four bars.
-        const follow=age-16*spb
+        const follow=age-shellReplyBeats*spb
         f.single=follow>=-1.85
         burst=f.single?follow:age
       }
     }
     f.burst=burst
     f.drop=drop
-    f.fire=drop<spb*16?drop%(4*spb):100
+    // One flame answer per drop. Later bars belong to the LED image.
+    const reply=flameReplyBeats*spb
+    f.fire=drop<reply*2?drop%reply:100
     f.steam=drop
     f.paper=Math.min(chorus,drop)
     f.beat=beat; f.bar=Math.floor(beat/4)+1
     f.time=time
+    f.cursor=t
     f.build=section.type==='build'?progress:0
     f.progress=progress
     f.spb=spb
-    f.remaining=Math.max(0,((next?.t??track.duration)-t)/spb)
-    f.sectionBeat=section.t===0?beat:Math.max(0,(t-section.t)/spb)
+    // Evaluate both ends in the same musical coordinates as the cursor.
+    // Blending back to a straight grid near a cut can shift a moving subject
+    // by an entire frame, even when the attack itself was sample-accurate.
+    const end=next?.t??track.duration
+    if(track.rhythm){
+      const first=musicalBeat((section.t-track.offset)/spb,track.rhythm)
+      const last=musicalBeat((end-track.offset)/spb,track.rhythm)
+      // A measured hit can miss the smoothed beat by a few milliseconds.
+      // Resolve a near-integer cut to that beat over the adjacent half
+      // beat, keeping the operator's exact timestamp and a constant length.
+      const span=last-first, elapsed=Math.max(0,beat-first)
+      const begin=span>=1&&Math.abs(first-Math.round(first))<.04?Math.round(first)-first:0
+      const finish=span>=1&&Math.abs(last-Math.round(last))<.04?Math.round(last)-last:0
+      const length=span+finish-begin
+      f.sectionBeat=clamp(elapsed-begin*clamp(elapsed*2)+finish*clamp(1-(last-beat)*2),0,length)
+      f.remaining=length-f.sectionBeat
+    }else{
+      f.sectionBeat=section.t===0?position:Math.max(0,(t-section.t)/spb)
+      f.remaining=Math.max(0,(end-t)/spb)
+    }
     f.section=section.type
     f.look=inShow?section.look:'L00'
     f.artist=track.id.startsWith('local-')?'LUMEN':track.artist

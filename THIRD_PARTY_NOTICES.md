@@ -15,15 +15,33 @@ Barlow Condensed © 2017 The Barlow Project Authors。随字体分发的版权�
 
 分发网页构建产物时，请保留 LUMEN 的 `LICENSE` 全文、Vite 生成的 `NOTICES.md` 和字体的 `Barlow-OFL.md`。下列声明覆盖应用及调试台所用的运行时组件。工具链和测试依赖的版本见 [package-lock.json](package-lock.json)，各自的授权条款以对应软件包内的许可为准。
 
+## 联屏美术素材
+
+[联屏素材目录](src/stage/art/plates/)中的 9 张 WebP 由 OpenAI ImageGen 生成，经本地处理后适配 LUMEN 舞台 LED。龙首、龙爪、鳞片和龙珠使用 `head.webp`、`claw.webp`、`scales.webp`、`pearl.webp`，全景背景使用 `mist.webp`、`titan.webp`、`land.webp`、`void.webp`、`lacquer.webp`。这些素材随网页构建产物提供，演出时由[联屏渲染器](src/stage/art/plates.ts)在本地加载，无需调用图像生成服务。
+
 ## 在线曲库与可选的本机服务
 
-[musicdl 2.14.2](https://github.com/CharlesPikachu/musicdl) 的版权归 CharlesPikachu 所有，独立适用 [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/)。使用 [Python 本机服务](gateway/README.md)或重新导出曲库时，请自行安装该依赖，并遵循[上游使用声明](https://github.com/CharlesPikachu/musicdl/blob/master/docs/Disclaimer.md)，限非商业的个人学习与实验。LUMEN 的源码包和网页包均不含 musicdl 库。
+[musicdl 2.14.2](https://github.com/CharlesPikachu/musicdl) 的版权归 CharlesPikachu 所有，独立适用 [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/)。启用 [musicdl 本机服务](gateway/README.md#musicdl-本机服务)或重新导出曲库时，请自行安装该依赖，并遵循[上游使用声明](https://github.com/CharlesPikachu/musicdl/blob/master/docs/Disclaimer.md)，限非商业的个人学习与实验。LUMEN 的源码包和网页包均不含 musicdl 库。
 
 GitHub Pages 版使用通过 musicdl 导出的[搜索地址模板](src/audio/musicdl-routes.json)和[精选曲目元数据](src/audio/musicdl-picks.json)。浏览器可直接查询 Wikimedia Commons、Internet Archive、Audius 和 [Dogmazic](https://play.dogmazic.net/)（[Ampache](https://ampache.org/)）。搜索词会发送给选定的来源。只有在点歌或轮到队列中的曲目时才会请求音频。发行包不含这些音源的音频文件。
 
 [MusicBrainz](https://musicbrainz.org/)、[LRCLIB v2](https://lrclib.net/) 和 [Apple iTunes Search](https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/) 用于查询录音信息。LUMEN 只展示这些目录的元数据和查询链接，不从目录获取试听、音频流或下载文件。请遵守各来源的数据使用条款，参阅 [MusicBrainz 数据许可](https://musicbrainz.org/doc/About/Data_License)。
 
 本机服务可通过 musicdl 查询 Wikimedia Commons 和 OpenGameArt，也可单独连接用户有权访问的 [Navidrome](https://www.navidrome.org/) 或其他 [OpenSubsonic](https://opensubsonic.github.io/) 兼容服务器。私人曲库的访问和下载权限由服务器及权利人决定。LUMEN 不随包分发这些服务器软件。
+
+### 免登录点播的可选 SDK
+
+[本机点播包](gateway/README.md#免登录点播)首次启动时，依照[依赖锁文件](gateway/guest/package-lock.json)单独安装下列 SDK。网页构建产物和点播压缩包不含这些 SDK 的实现代码。仅启用游客点播无需安装 musicdl。
+
+| 平台 | SDK 与锁定版本 | 许可 |
+| --- | --- | --- |
+| 网易云音乐 | [NeteaseCloudMusicApi 4.34.1](https://www.npmjs.com/package/NeteaseCloudMusicApi/v/4.34.1) | [MIT](https://unpkg.com/NeteaseCloudMusicApi@4.34.1/LICENSE) |
+| QQ 音乐 | [qqmusic-api-enhanced 1.0.11](https://www.npmjs.com/package/qqmusic-api-enhanced/v/1.0.11) | [MIT](https://unpkg.com/qqmusic-api-enhanced@1.0.11/LICENSE) 与 [Apache-2.0](https://unpkg.com/qqmusic-api-enhanced@1.0.11/LICENSES/Apache-2.0.txt)，适用范围见[上游第三方声明](https://unpkg.com/qqmusic-api-enhanced@1.0.11/THIRD_PARTY_NOTICES.md) |
+| 酷狗音乐 | [KuGouMusicApi 1.5.1 · 3a2c2b1](https://github.com/MakcRe/KuGouMusicApi/tree/3a2c2b1dbe97731c37fcd30fd0e4a8196bc1f13f) | [MIT](https://github.com/MakcRe/KuGouMusicApi/blob/3a2c2b1dbe97731c37fcd30fd0e4a8196bc1f13f/LICENSE) |
+
+这些 SDK 由各自的开源项目维护。若另行分发依赖，请保留对应软件包的版权、许可和第三方声明。使用三平台服务时还须遵守各平台条款。「免登录下载」仅表示平台提供的访问方式。
+
+### 录音与作品授权
 
 歌曲、录音和表演的权利归各自权利人所有。LUMEN 的项目许可不授予使用这些作品的权利。请在来源页面核对下载许可、公有领域或 CC0 声明。CC BY、CC BY-SA、CC BY-NC、CC BY-NC-SA 均要求署名，含 NC 的许可仅授权非商业使用，含 SA 的许可要求分享改编作品时遵守相同方式共享条款。公开演出、改编或再分发前，请确认已取得所需授权。
 

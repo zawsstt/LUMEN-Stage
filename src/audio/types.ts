@@ -26,6 +26,7 @@ export interface Track {
   sections: Section[]
   drops: Drop[]
   accents?: Accents
+  rhythm?: number[]
   arrangement?: { index:number; count:number; name:string }
 }
 

@@ -41,11 +41,12 @@ function decay(age:number,width:number) {
   return x*x*(3-2*x)
 }
 export class Pulse {
+  attacks?:Accents
   kick=0;snare=0;hat=0;note=0;pitch=0
   noteIndex=0;snareIndex=0;hitIndex=0
   kickAge=100;snareAge=100;hatAge=100;noteAge=100;nextKick=100;nextSnare=100
   read(track:Track,t:number){
-    const hits=part(track)
+    const hits=this.attacks=part(track)
     if(!hits) {
       this.kick=this.snare=this.hat=this.note=this.pitch=0
       this.noteIndex=this.snareIndex=this.hitIndex=0

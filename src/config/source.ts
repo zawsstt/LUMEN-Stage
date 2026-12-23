@@ -8,6 +8,7 @@ export const source = structuredClone({ defaults: state, looks: lookDefaults, ti
 // Small, public controls for concertgoers, extracted at build time.
 function limits({min,max,step}: typeof schema.volume) {return {min,max,step}}
 export const viewer = {
+  lightOffset: limits(schema.lightOffset), scenes:schema.cinema.labels,
   volume: limits(schema.volume), quality: schema.quality.choices, looks,
   patterns:schema.pattern.labels,
   photo: (['exposure','focus','grain'] as const).map(key => ({

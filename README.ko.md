@@ -15,7 +15,7 @@
 <p align="center">브라우저에 곡을 끌어다 놓고 음향 타워에 올라 보세요. 첫 킥이 울리는 순간 무대 전체가 빛납니다.</p>
 
 <p align="center">
-  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.2.0" src="https://img.shields.io/badge/release-v1.2.0-167c77?style=flat-square"></a>
+  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.3.0" src="https://img.shields.io/badge/release-v1.3.0-167c77?style=flat-square"></a>
   <img alt="Three.js r187" src="https://img.shields.io/badge/Three.js-r187-202833?style=flat-square">
   <img alt="Svelte 5" src="https://img.shields.io/badge/Svelte-5-cd4723?style=flat-square">
   <img alt="WebGPU / WebGL 2" src="https://img.shields.io/badge/WebGPU-WebGL%202-315d96?style=flat-square">
@@ -23,6 +23,24 @@
 </p>
 
 > 공연과 홍보 영상에는 강한 빛과 빠른 점멸이 포함되어 있습니다. 입장 전에 ‘减少闪烁’(깜빡임 줄이기)을 켤 수 있고, 입장 후에는 ‘减少动态’(동작 줄이기)도 켤 수 있습니다.
+
+## 166개 LED 채널을 가로지르는 오리지널 애니메이션 7편
+
+한 줄기 빛이 무대 양쪽을 가로지르면 그 길을 따라 조명탑이 차례로 켜집니다. 용은 중앙 원형 스크린에서 속도를 늦추고 여의주를 쫓아 반대쪽으로 향합니다. 아래 이미지를 눌러 음향 타워의 **3번 카메라**로 〈潮汐引力〉의 세 구절을 감상해 보세요.
+
+[![원형 스크린에서 여의주를 쫓는 용](docs/visuals/dragon.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=33.75&seat=3)
+
+<p align="center"><b><a href="https://zawsstt.github.io/LUMEN-Stage/film/?v=led&amp;lang=ko">▶ LED 일곱 장면 재생 · 00:52.5</a></b>　 · 　<a href="https://zawsstt.github.io/LUMEN-Stage/#track=tide&amp;t=33.75&amp;seat=3">무대에서 용과 여의주 보기 ↗</a></p>
+
+| [00:22.50 · 빛의 궤적](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3) | [01:15.00 · 현과 빛의 공명](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=75&seat=3) |
+| :---: | :---: |
+| [![빛이 지나간 자리를 따라 켜지는 조명탑](docs/visuals/lance.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3) | [![음이 시작될 때마다 중앙에 닿는 빛의 구슬](docs/visuals/strings.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=75&seat=3) |
+
+**자동 연출** · [밀물과 달](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=7.5&seat=3) · [별의 궤도](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=15&seat=3)　 **수동 미리 보기** · [운해 위의 산봉우리](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=8&seat=3&scene=peaks) · [종이학](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=8&seat=3&scene=cranes)
+
+**음악에 맞춘 장면 전환.** 불러온 곡의 구성, 강약, 드럼 타격에 맞춰 장면을 자동으로 배치하고 연주 중 미세한 박자 변화도 따라갑니다. 입장 후 설정에서 ‘联屏画面’을 열면 한 장면을 고정하거나 기존 패턴으로 돌아갈 수 있습니다.
+
+**화면과 음향에 맞춰 조절하기.** 좁은 화면에서는 파노라마 해상도를 낮춥니다. 화면 지연은 자동으로 보정되며, 설정에서 조명 타이밍을 **±250 ms** 범위 안에서 5 ms 단위로 조절할 수 있습니다. 조명이 늦으면 오른쪽으로, 빠르면 왼쪽으로 옮기세요. 오디오 재생 위치는 그대로 유지됩니다.
 
 ## 댄스 플로어로 들어가기
 
@@ -60,9 +78,21 @@
 
 [날개 스크린 095번 찾기](docs/engineering.md) · [Blender에서 무대 재구성하기](art/README.md) · [오디오 분석 코드 보기](src/audio/) · [프레임별 연출 코드 읽기](src/stage/sequence.ts)
 
-## 로컬에서 실행하기
+## 다운로드 및 로컬 실행
 
-Node.js 24 이상과 WebGPU 또는 WebGL 2를 지원하는 브라우저가 필요합니다. v1.2.0의 [소스 코드](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.2.0/LUMEN-Stage-v1.2.0-source.zip)나 [빌드된 웹사이트 패키지](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.2.0/LUMEN-Stage-v1.2.0-web.zip)를 바로 내려받을 수도 있습니다.
+| v1.3.0 · 다운로드 | 용도 및 요구 사항 |
+| --- | --- |
+| [게스트 버전](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.0/LUMEN-Stage-v1.3.0-guest.zip) | 세 음악 서비스의 로컬 검색에 Node.js 24 이상과 Python 3.10 이상이 필요합니다. |
+| [빌드된 웹사이트](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.0/LUMEN-Stage-v1.3.0-web.zip) | 압축을 풀고 HTTPS 정적 사이트에 배포하세요. 공연, 조명 콘솔, 홍보 영상이 포함됩니다. |
+| [소스 코드](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.0/LUMEN-Stage-v1.3.0-source.zip) | 개발과 테스트에 Node.js 24 이상이 필요합니다. |
+
+처음에는 온라인으로 무대 캐시가 완료될 때까지 기다려 주세요. 이후에는 오프라인에서도 내장곡을 재생하고 기기의 음악을 불러올 수 있습니다. 사이트 데이터를 지우면 다시 접속해야 합니다. 온라인 검색과 다운로드에는 네트워크 연결이 필요합니다.
+
+**로그인 없이 재생하기.** 압축을 푼 폴더에서 `macOS.command` 또는 `Windows.cmd`를 실행하세요. 터미널에서 `python3 start.py`로 시작해도 됩니다. 처음 실행할 때는 인터넷에 연결해 필요한 패키지를 설치합니다. 터미널을 열어 둔 채 입장한 다음 **Tab** 키를 누르고 ‘在线 → 免登录点播 · 三平台’를 선택하세요.
+
+NetEase Cloud Music, QQ Music, Kugou 검색은 로컬 서비스에서만 지원합니다. 각 플랫폼이 로그인 없이 다운로드를 허용한 전체 곡만 표시합니다. 미리 듣기, 유료 음원, 로그인이 필요한 곡은 제외되어 인기곡도 검색되지 않을 수 있습니다. GitHub Pages에서는 브라우저 음악 라이브러리와 로컬 파일 가져오기를 사용할 수 있습니다.
+
+**소스 코드로 실행하기.** WebGPU 또는 WebGL 2를 지원하는 브라우저를 사용하세요.
 
 ```sh
 git clone https://github.com/zawsstt/LUMEN-Stage.git

@@ -16,10 +16,13 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from personal import Library
+import guest_music
 
 BASE = '/api/musicdl/'
+GUEST = b'<meta name="lumen-guest" content="v1">'
 PERSONAL = b'<meta name="lumen-personal" content="navidrome">'
 MARKER = b'<meta name="lumen-musicdl" content="/api/musicdl/">'
+FILMS = ('/film/LUMEN-Mobile.mp4', '/film/LUMEN-LED-Master.mp4')
 MIME = {'flac': 'audio/flac', 'wav': 'audio/wav', 'mp3': 'audio/mpeg',
         'm4a': 'audio/mp4', 'ogg': 'audio/ogg', 'opus': 'audio/ogg'}
 
@@ -69,7 +72,9 @@ class Budget:
 class LocalServer(ThreadingHTTPServer):
     daemon_threads = True
 
-    def __init__(self, root, port, personal=None):
+    def __init__(self, root, port, personal=None, guest=None, public=True):
+        self.guest, self.public = guest, public
+        self.guest_searches = Budget(54)
         self.personal = personal
         self.root = root.resolve()
         self.tickets = Tickets()
@@ -113,13 +118,26 @@ def audio_signature(kind, block):
                               len(block) > 1 and block[0] == 255 and block[1] & 224 == 224)
 
 
-class Handler(BaseHTTPRequestHandler):
-    started = False
+def film_range(value, size):
+    """Convert an inclusive HTTP byte range to a bounded, half-open file slice."""
+    match = re.fullmatch(r'bytes=([0-9]{0,20})-([0-9]{0,20})', value.strip(), re.IGNORECASE)
+    if not match:
+        return None
+    first, last = match.groups()
+    if first:
+        start = int(first)
+        stop = min(size, int(last) + 1) if last else size
+    else:
+        start = max(0, size - int(last or 0))
+        stop = size
+    return (start, stop) if start < stop else None
 
+
+class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
-    def begin(self, code, mime, length=None, location=None):
+    def begin(self, code, mime, length=None, location=None, *, content_range=None):
         self.started = True
         self.send_response(code)
         self.send_header('Content-Type', mime)
@@ -128,6 +146,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Referrer-Policy', 'no-referrer')
         self.send_header('Cross-Origin-Resource-Policy', 'same-origin')
         self.send_header('X-Frame-Options', 'DENY')
+        if mime == 'video/mp4':
+            self.send_header('Accept-Ranges', 'bytes')
+        if content_range is not None:
+            self.send_header('Content-Range', content_range)
         if location is not None:
             self.send_header('Location', location)
         if length is not None:
@@ -135,14 +157,12 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def answer(self, code, obj):
-        if self.started:
-            self.close_connection = True
-            return
         body = json.dumps(obj, ensure_ascii=False).encode()
         self.begin(code, 'application/json; charset=utf-8', len(body))
         self.wfile.write(body)
 
     def do_GET(self):
+        self.started = False
         host = self.headers.get('Host', '')
         expected = {f'{h}:{self.server.server_port}' for h in ('127.0.0.1', 'localhost')}
         if (host not in expected or self.headers.get('Origin', 'http://' + host) != 'http://' + host
@@ -159,7 +179,9 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 if url.path == BASE + 'library' and not url.query and self.server.personal:
                     return self.begin(303, 'text/plain', 0, location=self.server.personal.home)
-                if url.path == BASE + 'search':
+                if url.path == BASE + 'guest' and self.server.guest:
+                    return self.guest_search(url.query)
+                if url.path == BASE + 'search' and self.server.public:
                     return self.search(url.query)
                 match = re.fullmatch(BASE + r'audio/([a-zA-Z0-9_-]{32})', url.path)
                 if match and not url.query:
@@ -168,6 +190,11 @@ class Handler(BaseHTTPRequestHandler):
             finally:
                 self.server.api_slots.release()
         except (OSError, ValueError, http.client.HTTPException):
+            # Seeking can close a previous stream mid-write. Never append a
+            # second HTTP response to bytes already sent on that connection.
+            if self.started:
+                self.close_connection = True
+                return
             self.answer(502, {'error': 'upstream unavailable'})
 
     def serve_file(self, raw):
@@ -175,23 +202,71 @@ class Handler(BaseHTTPRequestHandler):
         if path.endswith('/'):
             path += 'index.html'
         # Expose only the built application, never the repository, dotfiles or directory listings.
-        if not re.fullmatch(r'/(?:desk/)?(?:index\.html|sw\.js|[\w.-]+\.(?:svg|avif|glb|md|txt)|'
-                            r'assets/[\w.-]+\.(?:js|css|woff2))|/film/(?:index\.html|launch\.jpg|LUMEN-Mobile\.mp4)', path):
+        if path not in FILMS and not re.fullmatch(
+                r'/(?:desk/)?(?:index\.html|sw\.js|(?:lumen|lotus)\.svg|rig\.glb|'
+                r'(?:standby|cover-[0-7])\.avif|Barlow-OFL\.md|NOTICES\.md|LICENSE\.txt|'
+                r'assets/[a-zA-Z0-9][\w.-]*-[\w-]{8}\.(?:js|css|woff2|webp))|'
+                r'/film/(?:index\.html|launch\.jpg|dragon-led\.jpg)', path):
             return self.answer(404, {'error': 'not found'})
         target = (self.server.root / path[1:]).resolve()
         if not target.is_relative_to(self.server.root) or not target.is_file():
             return self.answer(404, {'error': 'not found'})
         if path in ('/index.html', '/desk/index.html'):
-            markers = MARKER + (PERSONAL if self.server.personal else b'')
+            markers = (MARKER if self.server.public else b'') + (PERSONAL if self.server.personal else b'')
+            if self.server.guest:
+                markers += GUEST
             body = target.read_bytes().replace(b'<head>', b'<head>' + markers, 1)
             self.begin(200, 'text/html; charset=utf-8', len(body))
             self.wfile.write(body)
             return
-        mime = mimetypes.guess_type(target.name)[0] or 'application/octet-stream'
+        mime = {'.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2',
+                '.webp': 'image/webp', '.avif': 'image/avif', '.svg': 'image/svg+xml'}.get(target.suffix)
+        mime = mime or mimetypes.guess_type(target.name)[0] or 'application/octet-stream'
         with target.open('rb') as stream:
+            if path in FILMS:
+                return self.serve_film(stream)
             self.begin(200, mime, target.stat().st_size)
             while block := stream.read(65536):
                 self.wfile.write(block)
+
+    def serve_film(self, stream):
+        # Safari first probes bytes 0-1, then seeks with open-ended requests.
+        size = os.fstat(stream.fileno()).st_size
+        ranges = self.headers.get_all('Range', [])
+        remaining = size
+        if ranges:
+            span = film_range(ranges[0], size) if len(ranges) == 1 else None
+            if not span:
+                return self.begin(416, 'video/mp4', 0, content_range=f'bytes */{size}')
+            start, stop = span
+            stream.seek(start)
+            remaining = stop - start
+            self.begin(206, 'video/mp4', remaining, content_range=f'bytes {start}-{stop - 1}/{size}')
+        else:
+            self.begin(200, 'video/mp4', size)
+        while remaining:
+            block = stream.read(min(65536, remaining))
+            if not block:
+                self.close_connection = True
+                return
+            self.wfile.write(block)
+            remaining -= len(block)
+
+    def guest_search(self, query):
+        params = parse_qs(query, keep_blank_values=True)
+        if set(params) != {'q', 'provider'} or any(len(v) != 1 for v in params.values()):
+            return self.answer(400, {'error': 'bad query'})
+        q, source = params['q'][0].strip(), params['provider'][0]
+        if source not in guest_music.HOSTS or not 1 <= len(q) <= 100 or not q.isprintable():
+            return self.answer(400, {'error': 'bad query'})
+        if not self.server.guest_searches.take():
+            return self.answer(429, {'error': 'too many searches'})
+        result = self.server.guest.search(source, q)
+        # The in-memory cache contains private CDN URLs. Rebuild a public
+        # object with fresh local tickets on every request, including cache hits.
+        tracks = [{**s, 'files': [self.server.tickets.issue(f) for f in s['files']]}
+                  for s in result['tracks']]
+        self.answer(200, dict(tracks=tracks, reason=result['reason'], count=result['count']))
 
     def search(self, query):
         from catalog import search
@@ -212,15 +287,20 @@ class Handler(BaseHTTPRequestHandler):
         self.answer(200, {'tracks': tracks})
 
     def audio(self, token):
-        from catalog import MAX_AUDIO, upstream
+        MAX_AUDIO = guest_music.LIMIT
         file = self.server.tickets.resolve(token)
         if not file:
             return self.answer(410, {'error': 'search again'})
         if not self.server.downloads.take():
             return self.answer(429, {'error': 'too many downloads'})
         deadline = time.monotonic() + 150
-        request = (self.server.personal.download(file['song_id']) if 'song_id' in file
-                   else upstream(file['url'], deadline, audio=True))
+        if 'provider' in file:
+            request = guest_music.download(file)
+        elif 'song_id' in file:
+            request = self.server.personal.download(file['song_id'])
+        else:
+            from catalog import upstream
+            request = upstream(file['url'], deadline, audio=True)
         with request as source:
             length = int(source.headers.get('Content-Length', 0))
             if file['size'] and length and file['size'] != length:
@@ -253,17 +333,29 @@ class Handler(BaseHTTPRequestHandler):
                     shutil.copyfileobj(scratch, self.wfile)
 
 
-def main():
+def main(argv=None, *, open_browser=False):
     parser = argparse.ArgumentParser()
     parser.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[1] / 'dist')
     parser.add_argument('--port', type=int, default=8787)
     parser.add_argument('--export', type=Path, help='write featured Commons metadata instead of serving')
-    args = parser.parse_args()
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--guest', action='store_true', help='enable anonymous guest music alongside musicdl')
+    mode.add_argument('--guest-only', action='store_true', help='guest music without Python dependencies')
+    args = parser.parse_args(argv)
+    if args.export and args.guest_only:
+        parser.error('Export needs musicdl')
     with tempfile.TemporaryDirectory() as scratch:
         os.environ['XDG_STATE_HOME'] = scratch
         # The optional library key is for this process only, never child tools.
         config = {k: os.environ.pop(k, '') for k in ('LUMEN_NAVIDROME_URL', 'LUMEN_NAVIDROME_API_KEY')}
-        from catalog import MAX_AUDIO, search
+        guest = None
+        if args.guest or args.guest_only:
+            try:
+                guest = guest_music.Guest()
+            except ValueError:
+                parser.error('Install Node.js 24 and run npm ci --prefix gateway/guest --ignore-scripts')
+        if not args.guest_only:
+            from catalog import search
         if args.export:
             tracks = search('music', featured=True)
             if not tracks:
@@ -273,11 +365,17 @@ def main():
         if not (args.root / 'index.html').is_file() or not (args.root / 'assets').is_dir():
             parser.error('Build LUMEN first (npm run build or npm run build:pages)')
         try:
-            personal = Library.configured(config, MAX_AUDIO)
+            personal = None if args.guest_only else Library.configured(config, guest_music.LIMIT)
         except ValueError:
             parser.error('Check LUMEN_NAVIDROME_URL and LUMEN_NAVIDROME_API_KEY')
-        with LocalServer(args.root, args.port, personal) as server:
-            print(f'LUMEN + musicdl · http://127.0.0.1:{server.server_port}/', flush=True)
+        with LocalServer(args.root, args.port, personal, guest, not args.guest_only) as server:
+            address = f'http://127.0.0.1:{server.server_port}/'
+            if args.guest or args.guest_only:
+                address += '#library=online'
+            print('LUMEN - ' + address, flush=True)
+            if open_browser:
+                import webbrowser
+                threading.Thread(target=webbrowser.open, args=(address,), daemon=True).start()
             try:
                 server.serve_forever()
             except KeyboardInterrupt:

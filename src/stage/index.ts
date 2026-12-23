@@ -1,3 +1,4 @@
+import { reflect } from './art/palette.ts'
 import { Group, type Scene, type Camera } from 'three/webgpu'
 import { buildCrown,mapScreens } from './crown'
 import { Sequence } from './sequence'
@@ -36,6 +37,7 @@ export function createStage(scene: Scene,kit:Kit) {
     show,pool,
     update(f: StageFrame,camera:Camera) {
       show.update(f)
+      reflect(f,show.program.id,show.program.mix)
       lighting.update(f)
       lights(f,camera)
       dj(f)

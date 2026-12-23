@@ -15,7 +15,7 @@
 <p align="center">把一首歌拖进浏览器，站到调音塔，看第一声底鼓如何点亮整座舞台。</p>
 
 <p align="center">
-  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.2.0" src="https://img.shields.io/badge/release-v1.2.0-167c77?style=flat-square"></a>
+  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.3.0" src="https://img.shields.io/badge/release-v1.3.0-167c77?style=flat-square"></a>
   <img alt="Three.js r187" src="https://img.shields.io/badge/Three.js-r187-202833?style=flat-square">
   <img alt="Svelte 5" src="https://img.shields.io/badge/Svelte-5-cd4723?style=flat-square">
   <img alt="WebGPU / WebGL 2" src="https://img.shields.io/badge/WebGPU-WebGL%202-315d96?style=flat-square">
@@ -23,6 +23,24 @@
 </p>
 
 > 演出和宣传片含强光与快速闪烁。可在入场前开启「减少闪烁」，进入现场后还可开启「减少动态」。
+
+## 七套原创动画，横跨 166 路 LED
+
+光梭掠过两翼，沿途的灯架依次亮起。游龙在圆屏前放慢，追着明珠游向另一侧。点击下图，从 **调音塔（3 号机位）** 观看《潮汐引力》的三个乐句。
+
+[![游龙在中央圆屏追逐明珠](docs/visuals/dragon.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=33.75&seat=3)
+
+<p align="center"><b><a href="https://zawsstt.github.io/LUMEN-Stage/film/?v=led&amp;lang=zh-CN">▶ 播放七景联屏 · 00:52.5</a></b>　 · 　<a href="https://zawsstt.github.io/LUMEN-Stage/#track=tide&amp;t=33.75&amp;seat=3">现场游龙逐珠 ↗</a></p>
+
+| [00:22.50 · 光梭贯穿](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3) | [01:15.00 · 弦光共振](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=75&seat=3) |
+| :---: | :---: |
+| [![光梭横穿舞台，沿途灯架依次亮起](docs/visuals/lance.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3) | [![弦上的光点随音符抵达圆心](docs/visuals/strings.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=75&seat=3) |
+
+**自动选景** · [潮汐月轮](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=7.5&seat=3) · [星轨引力](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=15&seat=3)　 **手动预览** · [千峰云海](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=8&seat=3&scene=peaks) · [折纸飞鸟](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=8&seat=3&scene=cranes)
+
+**跟着音乐换景。** 导入歌曲后，LUMEN 按段落、能量和鼓点自动编排，跟随演奏中细微的节拍变化。入场后打开「设置 → 联屏画面」，可以固定一套动画，也能切回经典图案。
+
+**适配屏幕和音响。** 手机窄屏会降低全景画布的分辨率。系统会预估下一帧的显示时间，还可在设置里用 **±250 ms** 微调灯光，步长 5 ms。灯慢往右，灯快往左，音频播放位置保持不变。
 
 ## 走进舞池
 
@@ -36,7 +54,7 @@
 - **点一首歌**　按 **Tab** 打开曲库，挑选 4 位虚构艺人的 8 首合成曲目。内置合成器和灯光共用同一份乐谱。
 - **在线点歌**　在「在线」里输入歌名或艺人，搜索 Wikimedia Commons、Internet Archive、Audius 和 Dogmazic（Ampache）开放下载的曲目。默认显示所有支持的格式，优先选用 FLAC 和 WAV。勾选「仅无损」即可筛选。选曲后浏览器会在后台下载和分析，自动开播后还可保存原始文件。
 - **查找录音**　MusicBrainz、LRCLIB v2 和 Apple iTunes Search 补充曲名、艺人和专辑信息。目录条目只提供资料和查询链接。启动[本机服务](gateway/README.md)还可使用 musicdl，或单独搜索自己的 Navidrome / OpenSubsonic 私人曲库。
-- **用自己的音乐**　点击「自定义」，导入最长 15 分钟的音频。比较 12 种编排变体，锁定喜欢的段落。音频在浏览器内分析，设备只缓存数值特征。分享照片前请检查画面中的曲名。 选「本机音乐」可批量添加文件，按标签检索和排队，文件不会上传。
+- **用自己的音乐**　点击「自定义」，导入最长 15 分钟的音频。比较 12 种编排变体，锁定喜欢的段落。音频在浏览器内分析，设备只缓存数值特征。分享照片前请检查画面中的曲名。选「本机音乐」可批量添加文件，按标签检索和排队，文件不会上传。
 
 ## 在同一拍上调灯
 
@@ -60,9 +78,21 @@
 
 [查找第 095 块翼屏](docs/engineering.md) · [在 Blender 中重建舞台](art/README.md) · [查看音频分析代码](src/audio/) · [阅读逐帧编排器](src/stage/sequence.ts)
 
-## 在本机运行
+## 下载与本机运行
 
-使用 Node.js 24 或更新版本，以及支持 WebGPU 或 WebGL 2 的浏览器。也可直接下载 v1.2.0 的[源码包](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.2.0/LUMEN-Stage-v1.2.0-source.zip)或[预构建网页包](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.2.0/LUMEN-Stage-v1.2.0-web.zip)。
+| v1.3.0 · 下载 | 用途与环境 |
+| --- | --- |
+| [免登录点播版](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.0/LUMEN-Stage-v1.3.0-guest.zip) | 本机三平台点播，需要 Node.js 24+ 和 Python 3.10+。 |
+| [预构建网页包](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.0/LUMEN-Stage-v1.3.0-web.zip) | 解压后部署到 HTTPS 静态网站，含演出、调试台和宣传片。 |
+| [源码包](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.0/LUMEN-Stage-v1.3.0-source.zip) | 开发与调试，需要 Node.js 24+。 |
+
+首次联网打开后，等待主舞台缓存完成，即可离线播放内置音乐和导入本地歌曲。清除站点数据后需重新联网。在线搜索与点播始终需要网络。
+
+**免登录点播**　解压后运行 `macOS.command` 或 `Windows.cmd`，也可在解压目录执行 `python3 start.py`。首次启动需联网安装依赖，请保持终端开启。入场后按 **Tab**，选择「在线 → 免登录点播 · 三平台」。
+
+只有本机服务能查询网易云音乐、QQ 音乐和酷狗音乐。仅列出平台允许免登录下载的完整曲目，跳过试听、付费和需要登录的版本。热门歌曲也可能没有可用版本。GitHub Pages 保留浏览器曲库和本地导入。
+
+**从源码运行**　请使用支持 WebGPU 或 WebGL 2 的浏览器。
 
 ```sh
 git clone https://github.com/zawsstt/LUMEN-Stage.git

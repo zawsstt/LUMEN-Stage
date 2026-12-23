@@ -39,19 +39,23 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           npm run check
           npm test
+          python3 gateway/test_guest.py
           npm run build:pages
           test -s dist-pages/index.html
           test -s dist-pages/desk/index.html
           test -s dist-pages/film/index.html
           echo "804792247e9d69dc1c8d26721d85bddb8d1e1f5819b6cbe351853781f94e2140  dist-pages/film/LUMEN-Mobile.mp4" | sha256sum --check
+          echo "97753043b472744db12e1d5ff881058eec90937ef72bc5f5263890bd8876d6f0  dist-pages/film/LUMEN-LED-Master.mp4" | sha256sum --check
 
       - name: Prepare the source and ready-to-host archives
         run: |
           set -euo pipefail
           mkdir packages
+          python3 dev/guest-zip.py
+          test -s "packages/LUMEN-Stage-$TAG-guest.zip"
           git archive --format=zip --prefix="LUMEN-Stage-$TAG/" -o "packages/LUMEN-Stage-$TAG-source.zip" "$GITHUB_SHA"
           (cd dist-pages && zip -qr "../packages/LUMEN-Stage-$TAG-web.zip" .)
-          cp dist-pages/film/LUMEN-Mobile.mp4 packages/
+          cp dist-pages/film/{LUMEN-Mobile,LUMEN-LED-Master}.mp4 packages/
           cd packages
           for f in *.zip; do unzip -tq "$f"; done
           sha256sum *.zip *.mp4 > SHA256SUMS.txt
@@ -64,7 +68,7 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)" = "$GITHUB_SHA"
           else
-            gh release create "$TAG" packages/* --target "$GITHUB_SHA" --title "LUMEN Stage $TAG · Music Discovery" --notes-file .github/release-notes.md
+            gh release create "$TAG" packages/* --target "$GITHUB_SHA" --title "LUMEN Stage $TAG · Panoramic LED & Live Cues" --notes-file .github/release-notes.md
           fi
 
       - name: Publish the verified static files to gh-pages

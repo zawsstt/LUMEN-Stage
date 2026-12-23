@@ -130,19 +130,36 @@ export function fixtures(root: Group, rig: Rig, noise: DataTexture,show:Sequence
     const fanOut=show.move===Move.fan
     const relay=show.move===Move.relay
     const floor=show.move===Move.floor
+    const directed=!f.beamRoute&&!f.strikeStyle
+    const focus=directed?show.program.mix:0
+    // Map opposed banks to one pair of axes. Each bank interpolates between
+    // architectural positions over a phrase while individual shutters play
+    // subdivisions. During the panoramic number both axes hold a proscenium.
+    const sweep=theta*.5
+    const breadth=(.5-.5*Math.cos(sweep*2))*f.motion
+    const pan=(.18+.78*breadth)*(1-focus)+.56*focus
 
     for (let i = 0; i < beams.length; i++) {
       const p = beams[i]
       const bank = i < 24, side = Math.sign(p.x), lane = Math.abs(p.x) / 60
       const wave = Math.sin(theta*1.75 + lane * 5) * f.motion
       const swing=(mono?12:27)*wave
-      const dx = fanOut ? p.x*(1.45+.66*Math.sin(theta)*f.motion)+side*swing :
+      let dx = fanOut ? p.x*(1.45+.66*Math.sin(theta)*f.motion)+side*swing :
         relay ? -p.x*1.47+side*swing : side*swing+(i%2?1:-1)*(bank?12:24)
-      const dy = (bank ? 86 : 62+19*wave)+f.build*27
-      const dz = mono ? 12 : 16+14*(1+Math.cos(theta+i%2))
+      let dy = (bank ? 86 : 62+19*wave)+f.build*27
+      let dz = mono ? 12 : 16+14*(1+Math.cos(theta+i%2))
+      if(directed){
+        const angle=sweep+(bank?0:.5)
+        const fan=bank?6+lane*92:17+lane*23
+        const follow=Math.sin(angle+lane*.52)*f.motion
+        const crossing=(bank?5:13)*follow*(1-focus)
+        dx=side*(fan*pan+crossing+(bank?-4:3))
+        dy=(bank?85:70)+10*follow+f.build*17
+        dz=bank?31:22+12*(1-pan)
+      }
       const gain = show.beams[i]*(1+pulse)
       const white = mono ? .74 : .25+f.build*.5
-      tone.copy(relay&&side!==show.hand?reply:i%3?c2:c1).lerp(c3, white)
+      tone.copy(directed?(bank?c2:c1):relay&&side!==show.hand?reply:i%3?c2:c1).lerp(c3, white)
       const source=devices.point(p,dx,dy,dz)
       cone.add(source,dx,dy,dz,.14*width,(calm?6.3:mono?2.1:fanOut?4.9:3.5)*width,tone,gain*haze*.78)
       lens(source,2.19,c3,gain*1.6)
@@ -157,8 +174,8 @@ export function fixtures(root: Group, rig: Rig, noise: DataTexture,show:Sequence
       const spot=floorHeads.indexOf(i)
       if(spot>=0){
         const outer=spot===0||spot===3
-        const x=side*((outer?29:6)+(outer?12:9)*Math.sin(theta*2.1+(outer?0:1.4))*f.motion)
-        const z=(outer?46:60)+Math.cos(theta*2.2+(outer?.62:0))*16*f.motion
+        const x=side*((outer?29:6)+(outer?10:6)*Math.sin((directed?sweep*1.5:theta*2.1)+(outer?0:1.4))*f.motion)
+        const z=(outer?46:60)+Math.cos((directed?sweep:theta*2.2)+(outer?.62:0))*16*f.motion
         const source=devices.point(p,x-p.x,-p.y,z-p.z,true,.81)
         const dx=x-source.x,dy=-source.y,dz=z-source.z
         const radius=width*(outer?4.1:3.32)
@@ -171,8 +188,11 @@ export function fixtures(root: Group, rig: Rig, noise: DataTexture,show:Sequence
         lens(source,2.7+6.9*facing,tone,gain*(1.29+facing*5.6),facing*.86)
         continue
       }
-      const dx = side * ((ring ? 36 : 14) + 23 * Math.cos(theta + phase) * f.motion)
-      const dy = 16 + 19 * Math.sin(theta + phase) * f.motion + f.build * 21
+      const lane=ring?Math.abs(p.x)/9:Math.abs(p.x)/60
+      const dx = directed?side*((ring?16:7)+lane*pan*33):
+        side * ((ring ? 36 : 14) + 23 * Math.cos(theta + phase) * f.motion)
+      const dy = directed?32+lane*14+f.build*18+8*Math.sin(sweep)*f.motion:
+        16 + 19 * Math.sin(theta + phase) * f.motion + f.build * 21
       const source=devices.point(p,dx,dy,68,!ring,.76)
       lens(source,ring?1.86:1.49,color,gain*1.8)
       if (floor|| (ring && p.y < 10)) continue

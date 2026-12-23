@@ -6,6 +6,7 @@ import {
   atan, attribute, cos, float, fract, fwidth, length, mix, normalViewGeometry,
   normalWorld, output as surfaceOutput, positionLocal, positionViewDirection, sin, smoothstep, texture, uniform, varying, vec2, vec3, vec4,
 } from 'three/tsl'
+import { panorama as createPanorama } from './art/panorama'
 import type { StageFrame } from './index'
 import { Flash, type Sequence } from './sequence'
 import { CHANNELS, RIM, PETAL, PANORAMA, IRIS, FACETS, CHEVRON, METER, SLITS, TUNNEL } from './channels'
@@ -56,6 +57,8 @@ const gilt=[0,0,.52,0,.23,.45,.31,.55,.89,.61,.81,.93,1]
 
 export function optics(show:Sequence) {
   const noise = turbulence()
+  const reel=createPanorama()
+  const story=uniform(0), exposure=uniform(0)
   const c1 = uniform(new Color()), c2 = uniform(new Color()), c3 = uniform(new Color())
   const brightness = uniform(0), daylight = uniform(0), wheel = uniform(0), trim = uniform(0)
   const phase = uniform(0), impact = uniform(0), charge = uniform(0), detail = uniform(0)
@@ -255,8 +258,12 @@ export function optics(show:Sequence) {
   const front=mix(white,shade,tint)
   const accentLight=front.mul(flags.r.mul(hot)).add(shade.mul(trace).mul(.77))
   const burst=mix(white.mul(flags.r).mul(ink),accentLight,mixLight).mul(impact)
-  led.colorNode = outlineOnly.select(outline,program.mul(brightness)).mul(gate).add(burst)
-    .mul(mask).mul(border).add(glass)
+  // The composition uses continuous stage coordinates. Physical pixel masks,
+  // facets, trims, blackout and master levels still act after the video mix.
+  const movie=texture(reel.image,attribute('stageUv','vec2')).rgb.pow(2.12).mul(exposure)
+  const original=outlineOnly.select(outline,program.mul(brightness))
+  const wall=mix(original,movie,story).mul(gate).add(burst.mul(story.mul(.965).oneMinus()))
+  led.colorNode = wall.mul(mask).mul(border).add(glass)
   // The scene target is opaque. Its unused alpha channel carries the local
   // bloom transmittance at cutouts. Surrounding haze still sees full radiance.
   const resist=mix(flags.r.mul(18).clamp().mul(ink.oneMinus()),
@@ -270,6 +277,9 @@ export function optics(show:Sequence) {
     materials, noise,
     update(f: StageFrame) {
       const k = Math.round(f.pattern)
+      reel.update(f,show.program)
+      story.value=show.program.mix
+      exposure.value=f.led*(f.steady?1.11:1.96+.19*show.program.weight)
       c1.value.set(f.primary)
       c2.value.set(f.secondary)
       c3.value.set(f.accent)
@@ -290,15 +300,15 @@ export function optics(show:Sequence) {
       const pulse = f.steady ? 0 : f.kick * .26 + f.low * .16
       const power = f.led * (1.12 + f.mid * .38 + pulse)
       daylight.value = f.day
-      charge.value = (f.led*.38+f.beam*.2)*show.spill+f.flash*.79
-      impact.value = f.strobePeak*f.led
+      charge.value = ((f.led*.38+f.beam*.2)*show.spill+f.flash*.79)*(1-story.value*.42)
+      impact.value = f.strobePeak*f.led*(f.strikeStyle?1:.72)*(1-.85*story.value)
       tapeFlash.value=impact.value*f.trimLevel
       brightness.value = k < 2 ? 0 : power * (k === 3 ? 1.48 : 1.26)
       contrast.value = k === 3 ? 1 : 0
       centerGain.value = [0, 1, 3, 4, 7].includes(k) ? 0 : 1
       detail.value = [7, 10, 11, 12].includes(k) ? .34 + f.high * .36 : .035
       wheel.value = k === 0 ? f.led * 68 : power * 4.9
-      trim.value = k === 0 ? .008 : power * (k === 1 ? 18 : 5.8)
+      trim.value = k === 0 ? .008 : power * (k === 1 ? 18 : 5.8) * (1-.61*story.value)
     },
   }
 }

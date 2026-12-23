@@ -1,5 +1,7 @@
 // This adapter and its single post-cue hook exist only in the optional chunk.
 import { install } from './debug/index'
+import type { Cue } from './debug/host'
+import { previewShutter } from './stage/program'
 import { config } from './config/runtime'
 import { desk, say, type Session } from './session.svelte'
 import type { Field } from './engine/field'
@@ -10,8 +12,10 @@ export function connect(field:Field, session:Session) {
   const {audio}=session
   let frozen=false, resume=false, blocked=false, locked=false, deferred=false
   let forced:string|null=null, drift=0, exposure=1, previous=0, track=session.track
-  const events = new Map<string,number>()
-  const age=(k:string)=>field.frame.time-(events.get(k)??-100)
+  const events=new Map<Cue,number>(), pending=new Set<Cue>()
+  const audition={flame:false,co2:false,triggers:pending}
+  const age=(k:Cue)=>field.clock-(events.get(k)??-100)
+  const clearCues=()=>{events.clear();pending.clear()}
   const transport={
     loadOnline:session.loadOnline,toggle:session.toggle,seek:session.seek,next:session.next,choose:session.choose,
     launch:session.launch,enter:session.enter,rearrange:session.rearrange,
@@ -43,8 +47,11 @@ export function connect(field:Field, session:Session) {
     override(fn) {
       field.submit = s=>{
         const f=field.frame
-        if(previous>f.time||session.track!==track)events.clear()
-        previous=f.time;track=session.track
+        if(previous>field.clock||session.track!==track)clearCues()
+        previous=field.clock;track=session.track
+        // Take the first rendered frame as the attack, even on a low FPS
+        // device. The manual timeline stays independent of picture trim.
+        for(const cue of pending)events.set(cue,field.clock)
         const drop=age('drop'), salvo=Math.min(drop,age('salvo')), single=age('single')
         const simulate=drop<480/track.bpm
         if(simulate){
@@ -60,34 +67,32 @@ export function connect(field:Field, session:Session) {
         }
         if(Math.min(salvo,single)<8){f.burst=Math.min(salvo,single);f.single=single<salvo}
         f.paper=Math.min(f.paper,salvo)
-        f.fire=Math.min(f.fire,age('flame'),drop)
-        f.steam=Math.min(f.steam,age('co2'),drop)
+        const fire=Math.min(age('flame'),drop), steam=Math.min(age('co2'),drop)
+        f.fire=Math.min(f.fire,fire)
+        f.steam=Math.min(f.steam,steam)
+        audition.flame=fire<1.31
+        audition.co2=steam<2.35
         fn(s)
         // Exercise the selected LED shutter without scheduling fireworks,
         // launching an audio effect, or skipping the final output protection.
-        const test=age('shutter')
-        if(test>=0&&test<f.spb*.5+.23){
-          if(!s.strobeMode)s.strobeMode=2
-          f.kickAge=f.snareAge=f.noteAge=test
-          f.nextKick=f.nextSnare=100
-        }
-        submit(s)
+        previewShutter(s,f,age('shutter'))
+        submit(s,audition)
+        pending.clear()
         exposure=s.exposure
-        // Submission-time estimate. Physical scan-out depends on the display.
-        drift=audio.playing?Math.abs(audio.time()-session.time)*1000:0
+        // Signed picture lead at submission. Physical scan-out follows later.
+        drift=audio.playing?(f.cursor-audio.time())*1000:0
       }
     },
     trigger:cue=>{
-      if(cue==='shutter'){
-        if(frozen && age(cue)===0)events.delete(cue)
-        else events.set(cue,field.frame.time)
-        return
-      }
-      events.set(cue,field.frame.time-(frozen?.54:0))
-      if(cue==='single')events.delete('salvo')
-      if(cue==='salvo'||cue==='drop')events.delete('single')
+      if(frozen){
+        if(cue==='shutter'&&age(cue)===0)events.delete(cue)
+        else events.set(cue,field.clock-(cue==='shutter'?0:.54))
+      }else pending.add(cue)
+      const cancel=(key:Cue)=>{events.delete(key);pending.delete(key)}
+      if(cue==='single')cancel('salvo')
+      if(cue==='salvo'||cue==='drop')cancel('single')
     },
-    clearCues:()=>events.clear(),
+    clearCues,
     look:id=>{forced=id},
     freeze(on){
       if(on===frozen)return
@@ -96,6 +101,10 @@ export function connect(field:Field, session:Session) {
         session.cancelOnline()
         resume=audio.playing
         if(resume)audio.pause()
+        // While paused the house clock free-runs. Rebase its manual events
+        // before stepping the frozen transport in small increments.
+        for(const [cue,at] of events)events.set(cue,session.time-(field.clock-at))
+        previous=field.clock=session.time
         field.advance=()=>{}
         Object.assign(session,Object.fromEntries(Object.keys(transport).map(k=>[k,disabled])))
       }else{

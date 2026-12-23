@@ -3,6 +3,7 @@
   import { tracks, matchTrack, type Track } from './audio'
   import { desk,session,say } from './session.svelte'
   import Icon from './Icon.svelte'
+  import { hasGuest } from './audio/guest'
   import { hasGateway } from './audio/providers'
   import type { Choice } from './audio/discovery'
   import Online from './Online.svelte'
@@ -10,7 +11,7 @@
   import { stamp, cover, names } from './format'
   import { viewer } from './config/source'
   let composing=$state(false)
-  let source=$state<Choice>(hasGateway()?'musicdl':'all')
+  let source=$state<Choice>(hasGuest()?'guest':hasGateway()?'musicdl':'all')
   let onlyLossless=$state(false)
   function change(next:Choice,text:string){
     term=text.slice(0,100)
@@ -19,7 +20,7 @@
   }
   function switchTab(tab:string){
     if(tab==='在线'){online();return}
-    if(source==='personal'||source==='device')change(hasGateway()?'musicdl':'all','')
+    if(source==='personal'||source==='device')change(hasGuest()?'guest':hasGateway()?'musicdl':'all','')
     desk.tab=tab
     artist=''
     records.scrollTop=0

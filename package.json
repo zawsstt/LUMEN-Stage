@@ -1,6 +1,6 @@
 {
   "name": "luma-field",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -18,6 +18,8 @@
     "test:mix": "node tests/mix-check.mjs",
     "test:cues": "node tests/run-sheet.mjs",
     "test:stage": "node tests/stage-render.mjs",
+    "test:panorama": "node tests/panorama.mjs",
+    "test:film": "node tests/film.mjs",
     "test:clock": "node tests/shutter-clock.mjs",
     "test:plates": "node tests/look-plates.mjs",
     "test:soak": "node tests/soak.mjs"
@@ -35,7 +37,7 @@
     "@types/three": "0.187.0",
     "lil-gui": "0.21.0",
     "playwright-core": "1.65.0",
-    "sharp": "^0.34.5",
+    "sharp": "0.35.6",
     "svelte-check": "^4.3.0",
     "typescript": "~5.9.3",
     "vite": "8.4.0"

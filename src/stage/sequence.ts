@@ -1,3 +1,4 @@
+import { Program, Scene, projectileX } from './program.ts'
 import type { StageFrame } from './index.ts'
 import { CHANNELS, RIM, PETAL, OFF, PANORAMA, IRIS, FACETS, CHEVRON, METER,
   SLITS, TUNNEL, ECLIPSE, floorHeads, towers, panels, wingAddress } from './channels.ts'
@@ -73,6 +74,7 @@ export function shutter(age:number,width:number) {
 }
 
 export class Sequence {
+  readonly program=new Program()
   // Row 0 = radiance, trim, content selector, reply mix.
   // Row 1 = hit, local phase, meter amplitude, gate after a hit.
   // Row 2 = outgoing program, outgoing weight, travelling glint, panorama echo.
@@ -108,6 +110,7 @@ export class Sequence {
   private handover=0
 
   update(f:StageFrame){
+    this.program.sample(f)
     const beat=f.sectionBeat+1e-7, bar=floor(beat/4)
     const part=score(f,bar)
     const build=f.section==='build',drop=f.section==='drop'
@@ -165,6 +168,7 @@ export class Sequence {
     }
     this.display(f)
     this.lighting(f)
+    this.balance(f)
     // Scene spill is derived from the lit area. Empty shutters do not charge
     // the crowd, the fog or the metal of neighbouring inactive panels.
     let bulbs=0
@@ -392,6 +396,15 @@ export class Sequence {
         this.select===2?offset%2===0:this.select===3 && detail?
         (wing?lane===round(sweep)&&row===rowActive:petal?lane===key:point):offset===0)
       const echo=this.select===4&&offset===2
+      // A continuous picture must remain legible as the underlying chase
+      // changes. Preserve the region masters, LED dimmer and physical trim.
+      const filmMix=this.program.mix
+      if(filmMix){
+        const radiance=(wing?.89:petal?.94:rim?.52:1.04)*level*this.bus*(rim?f.trimLevel:1)
+        gain+=(radiance-gain)*filmMix
+        trim+=(.19*level*this.bus*f.trimLevel-trim)*filmMix
+        if(!feed)feed=PANORAMA
+      }
       const signal=hard?(selected?this.strike:pass?this.echo:0):(pick?this.strike:echo?this.echo:0)
       const visible=hard?1:ramp((gain-.04)/.36)
       const flash=enabled?signal*visible:0
@@ -420,6 +433,42 @@ export class Sequence {
     if(prior)return
     this.left=left/59; this.right=right/59; this.center=center/48
     this.trim=edge/CHANNELS
+  }
+
+  private balance(f:StageFrame){
+    // One visual lead per phrase. Paired towers frame the principal picture
+    // while moving heads reset in the dark. Respect the operator's own patch.
+    if(f.beamRoute||f.strikeStyle||!this.bus||!f.pattern)return
+    const mix=this.program.mix, b=f.sectionBeat
+    const rest=f.section==='breakdown'||f.section==='outro'
+    const accent=f.section==='drop'&&b%32<1.25
+    const quieter=rest?.6:f.section==='build'?.75:1
+    const bank=floor(b/8)%2
+    const layers=this.move===M.floor||this.move===M.relay
+    const source=this.move===M.fan||this.move===M.chase
+    const side=this.program.direction
+    const front=projectileX(this.program.phase)
+    for(let i=0;i<this.beams.length;i++){
+      const {pair,crown,side:wing}=towers[i]
+      const keep=accent?pair%2===0:source?crown===(bank===0)||pair%3===0:pair%2===0
+      const base=this.beams[i]*Number(keep)*quieter*(layers?.73:.91)
+      const focus=this.program.id===Scene.lance
+        ?block(abs(towers[i].canvasX-front),crown?5.2:7.3)*.34
+        :Number(!crown&&(pair%12===9||pair%12===10))*(.17+this.program.weight*.065)
+      const edge=focus*this.bus*f.beam*(.83+.17*side*wing*sin(PI*this.program.phase*2))
+      this.beams[i]=base+(edge-base)*mix
+    }
+    for(let i=0;i<this.spots.length;i++){
+      const ring=i<24, lane=i%12
+      const open=ring?lane%2===bank:floor((i-24)%36/12)===(bank?0:2)
+      this.spots[i]*=Number(open)*(source?.46:.76)*(1-mix)*quieter
+    }
+    for(let i=0;i<this.floor.length;i++)
+      this.floor[i]=this.spots[floorHeads[i]]=this.floor[i]*(1-mix)*(layers?.9:.55)
+    for(let i=0;i<this.lasers.length;i++)
+      this.lasers[i]*=(1-mix)*Number(!rest&&!accent&&(f.section==='build'||floor(b/4)%4===2))
+    for(let i=0;i<this.wash.length;i++)this.wash[i]*=(.68-.54*mix)*quieter
+    for(let i=0;i<this.blinders.length;i++)this.blinders[i]*=(1-mix)*(accent?.71:.29)
   }
 
   private lighting(f:StageFrame){

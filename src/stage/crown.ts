@@ -10,14 +10,19 @@ const short=[0,18.42,0,18.9,0,18.2,0,12.7]
 export function mapScreens(geo:BufferGeometry){
   const pos=geo.getAttribute('position'),mapping=geo.getAttribute('mapping')
   const uv=new Float32Array(pos.count*2)
+  const stageUv=new Float32Array(pos.count*2)
   for(let i=0;i<pos.count;i++){
     const {wing,petal,slot,row,inner,side}=addresses[mapping.getZ(i)]
     const x=pos.getX(i), y=pos.getY(i)
-    let u=0,v=0
+    let u=0,v=0,canvasX=x,canvasY=y-16
     if(wing){
       const t=(Math.abs(x)-15)/(45-row*2.4)
       u=t*12-slot
       v=(y-wingPoint(t,side,row,0).y)/2.16+.5
+      // Unfold all three curved ribbons onto adjacent slices of the same
+      // picture. The metal gaps contain no missing part of the subject.
+      canvasX=side*(15+45*t)
+      canvasY=(row-1+v-.5)*4.55
     }else if(petal){
       const a=slot*TAU/16, along=x*Math.sin(a)+(y-16)*Math.cos(a)
       const across=x*Math.cos(a)-(y-16)*Math.sin(a)
@@ -29,7 +34,10 @@ export function mapScreens(geo:BufferGeometry){
       v=.5+(y-16)/14
     }
     uv[i*2]=u;uv[i*2+1]=v
+    stageUv[i*2]=(canvasX+64)/128
+    stageUv[i*2+1]=(canvasY+20)/48
   }
+  geo.setAttribute('stageUv',new Float32BufferAttribute(stageUv,2))
   geo.setAttribute('panelUv',new Float32BufferAttribute(uv,2))
 }
 

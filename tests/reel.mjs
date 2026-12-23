@@ -33,6 +33,7 @@ async function revision(){
 
 async function soundtrack(page){
   const data=await page.evaluate(async({plan,fps,rate})=>{
+    const {followLevels}=await import('/src/engine/sync.ts')
     const {Orchestra}=await import('/src/audio/synth.ts')
     const {scores}=await import('/src/audio/catalog.ts')
     const {Venue}=await import('/src/audio/venue.ts')
@@ -66,8 +67,8 @@ async function soundtrack(page){
       const tick=()=>venue.impulse.has('co2')?done():setTimeout(tick,10)
       tick()
     }),new Promise(done=>setTimeout(done,1600))])
-    const levels=[{low:0,mid:0,high:0}]
-    const hz=rate/venue.meter.fftSize, alpha=1-Math.exp(-8/fps)
+    const levels=[{low:0,mid:0,high:0,mic:0}]
+    const hz=rate/venue.meter.fftSize
     let suspended=ctx.suspend(1/fps)
     const done=ctx.startRendering()
     for(let i=1;i<plan.length;i++){
@@ -75,11 +76,13 @@ async function soundtrack(page){
       const t=plan[i],previous=levels.at(-1)
       venue.meter.getByteFrequencyData(session.audio.bins)
       const bands=Object.entries({low:[25,220],mid:[220,1900],high:[1900,10500]})
-      levels.push(Object.fromEntries(bands.map(([key,[a,b]])=>
-        [key,previous[key]+(session.audio.band(a,b,hz)-previous[key])*alpha])))
+      const measured=Object.fromEntries(bands.map(([key,[a,b]])=>[key,session.audio.band(a,b,hz)]))
+      const next={...previous}
+      followLevels(next,{...measured,mic:0},1/fps)
+      levels.push(next)
       if(t===105)venue.effect('firework',73)
       if(t===30||t===105){venue.effect('cheer',4);venue.effect('co2',55)}
-      if((t>=30&&t<37.5||t>=105)&&t%1.875===0)venue.effect('flame',53)
+      if((t>=30&&t<33.75||t>=105&&t<108.75)&&t%1.875===0)venue.effect('flame',53)
       if(i+1<plan.length)suspended=ctx.suspend((i+1)/fps)
       await ctx.resume()
     }
