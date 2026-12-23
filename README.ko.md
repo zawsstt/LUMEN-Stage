@@ -30,6 +30,8 @@
 
 [![〈Halide〉 00:48에 무대 전면에 걸쳐 날개를 펼치는 주작](docs/visuals/phoenix.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=halide&t=48&seat=3&scene=phoenix&relay=ripple&length=32)
 
+<p align="center"><b><a href="https://zawsstt.github.io/LUMEN-Stage/guide/?lang=ko">장면 가이드에서 85개 구간을 둘러보거나 화면과 구역별 연출을 직접 조합해 보세요 ↗</a></b></p>
+
 | [00:31 · 붉은 금빛 조리개 · 3단 릴레이](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=31&seat=3&scene=shutter&relay=rows) | [00:22.50 · 구름 위 열차 · 32박](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=rail&length=32) |
 | :---: | :---: |
 | [![기계식 조리개를 중심으로 양쪽 3단 스크린이 차례로 빛나는 장면](docs/visuals/relay.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=31&seat=3&scene=shutter&relay=rows) | [![양쪽 스크린에 펼쳐진 구름 위를 가로지르는 열차](docs/visuals/rail.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=rail&length=32) |

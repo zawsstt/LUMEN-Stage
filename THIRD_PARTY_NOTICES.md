@@ -19,6 +19,8 @@ Barlow Condensed © 2017 The Barlow Project Authors。随字体分发的版权�
 
 [联屏素材目录](src/stage/art/plates/)中的 14 张 WebP 由 OpenAI ImageGen 生成，经本地处理后适配 LUMEN 舞台 LED。龙首、龙爪、鳞片和龙珠使用 `head.webp`、`claw.webp`、`scales.webp`、`pearl.webp`，全景背景使用 `mist.webp`、`titan.webp`、`land.webp`、`void.webp`、`lacquer.webp`。新增的 `meridian.webp`、`passage.webp`、`tempest.webp` 和 `zenith.webp` 分别提供两幅全景背景，`vermillion.webp` 用作朱雀的面部与胸甲纹理。翼骨、羽片、列车、船只和烟花等动作由程序实时绘制。这些素材随网页构建产物提供，演出时由[联屏渲染器](src/stage/art/plates.ts)在本地加载，无需调用图像生成服务。
 
+[选景手册中的 47 张预览图](docs/guide/assets/)来自 LUMEN 自身的实时舞台渲染，展示 32 个画面、8 种分块联动和 7 种烟花。手册使用同一套 Barlow Condensed 字体。
+
 ## 在线曲库与可选的本机服务
 
 [musicdl 2.14.2](https://github.com/CharlesPikachu/musicdl) 的版权归 CharlesPikachu 所有，独立适用 [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/)。启用 [musicdl 本机服务](gateway/README.md#musicdl-本机服务)或重新导出曲库时，请自行安装该依赖，并遵循[上游使用声明](https://github.com/CharlesPikachu/musicdl/blob/master/docs/Disclaimer.md)，限非商业的个人学习与实验。LUMEN 的源码包和网页包均不含 musicdl 库。

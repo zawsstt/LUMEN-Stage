@@ -6,6 +6,7 @@ import { readFileSync, copyFileSync, cpSync, existsSync, mkdirSync, readdirSync,
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
+import { buildGuide } from './guide.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const out = join(root, 'dist-pages')
@@ -56,10 +57,11 @@ const bundle = (name, dest) => cpSync(join(root, name), join(out, dest), {
 })
 bundle('dist', '.')
 bundle('dist-panel', 'desk')
+buildGuide(join(out, 'guide'))
 mkdirSync(join(out, 'film'))
 copyFileSync(join(root, 'docs/film/index.html'), join(out, 'film/index.html'))
 writeFileSync(join(out, 'film/LUMEN-Mobile.mp4'), film)
 writeFileSync(join(out, 'film/LUMEN-LED-Master.mp4'), wall)
 copyFileSync(join(root, 'docs/visuals/dragon-led.jpg'), join(out, 'film/dragon-led.jpg'))
 copyFileSync(join(root, 'docs/visuals/launch.jpg'), join(out, 'film/launch.jpg'))
-console.log('GitHub Pages ready in dist-pages/ (show, desk and films)')
+console.log('GitHub Pages ready in dist-pages/ (show, desk, scene guide and films)')

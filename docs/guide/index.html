@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<title>LUMEN · 现场选景手册</title>
+<link rel="icon" href="../lotus.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./guide.css">
+<script src="./guide.js" defer></script>
+</head>
+<body>
+<header>
+ <div class="brand"><img src="../lotus.svg" alt=""><img src="../lumen.svg" alt="LUMEN"><span data-i18n="guide">现场选景手册</span></div>
+ <nav><span class="version">STAGE &nbsp; / &nbsp; %%version%%</span><div class="select language"><select aria-label="语言" id="language"><option lang="zh-CN" value="zh-CN">简体中文</option><option lang="zh-TW" value="zh-TW">繁體中文</option><option lang="en" value="en">English</option><option lang="ja" value="ja">日本語</option><option lang="ko" value="ko">한국어</option></select></div><a id="desk" href="../desk/" target="_blank" rel="noopener noreferrer"><span data-i18n="openDesk">调试台</span><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 13 13 3M3 3h10v10"/></svg></a></nav>
+</header>
+<main>
+ <noscript>打开这份交互手册需要 JavaScript。也可以<a href="../">直接进入 LUMEN 现场</a>。</noscript>
+ <div class="modes">
+  <div class="tabs" role="group" aria-label="预览模式"><button id="set" type="button" aria-pressed="true"><span data-i18n="score">按曲目看</span></button><button id="custom" type="button" aria-pressed="false"><span data-i18n="manual">自选搭配</span></button></div>
+  <div class="chooser"><label for="song"><span data-i18n="song">演出曲目</span></label><div class="select"><select id="song"></select></div></div>
+ </div>
+ <section class="hero" id="stage" aria-label="当前选择">
+  <figure>
+   <img id="image" alt="">
+   <figcaption><span class="kicker"><i class="dot"></i> LUMEN &nbsp; / &nbsp; <span id="shotType">STAGE VIEW</span></span><div><div id="timing"></div><div id="sceneCap"></div></div></figcaption>
+   <div class="adj">
+    <button id="prev" aria-label="上一景"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.7" fill="none"><path d="M12.8 3.7 6.5 10l6.3 6.3"/></svg></button>
+    <button id="next" aria-label="下一景"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.7" fill="none"><path d="m7.2 3.7 6.3 6.3-6.3 6.3"/></svg></button>
+   </div>
+  </figure>
+  <div class="side">
+   <span class="eyebrow" id="kicker"></span>
+   <div aria-live="polite"><h1 id="title"></h1><div id="artist"></div></div>
+   <div id="facts">
+    <div><small><span data-i18n="part">当前乐段</span></small><b id="part"></b></div>
+    <div><small><span data-i18n="route">屏幕联动</span></small><b id="linkage"></b></div>
+    <div><small><span data-i18n="span">本景时长</span></small><b id="length"></b></div>
+   </div>
+   <div id="controls" hidden>
+    <div class="chooser"><label for="art"><span data-i18n="scene">联屏画面</span></label><div class="select"><select id="art"></select></div></div>
+    <div class="chooser"><label for="relay"><span data-i18n="link">分块联动</span></label><div class="select"><select id="relay"></select></div></div>
+    <div class="chooser"><span data-i18n="cycle">单景时长</span><div id="durations" role="group" aria-label="单景时长"><button data-n="16">16 拍</button><button data-n="32">32 拍</button><button data-n="48">48 拍</button></div></div>
+   </div>
+   <p id="detail" class="detail"></p>
+   <div class="actions">
+    <a id="start" href="../" target="_blank" rel="noopener noreferrer"><span id="cta">进入现场</span><svg viewBox="0 0 21 21" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 17 17 4M5 4h12v12"/></svg></a>
+    <button id="copy" title="复制此刻的现场链接" aria-label="复制此刻的现场链接"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="m10 14 4-4M8.8 9.3 6 12.1a4.2 4.2 0 0 0 5.9 5.9l2.8-2.8M15.2 14.7 18 11.9A4.2 4.2 0 0 0 12.1 6L9.3 8.8"/></svg></button>
+   </div>
+   <input id="fallback" aria-label="选中并复制现场链接" readonly hidden>
+  </div>
+ </section>
+ <div class="notice"><span id="note"></span><span id="notice-right"><span data-i18n="flash">演出含强光，可在入口开启「减少闪烁」。</span></span></div>
+ <div class="chart" id="chart"><div id="timeline" role="group" aria-label="点按波形切换演出段落"></div><div class="time-scale"><span>00:00</span><span id="total"></span></div></div>
+ <div class="cueHead">
+  <div class="heading"><h2 id="gridTitle">整曲编排</h2><span id="amount"></span></div>
+  <span class="legend" id="legend"><i></i><span data-i18n="fireMark">烟花起爆点</span></span>
+  <div class="filters" id="filters" role="group" aria-label="画面类型" hidden>
+   <button data-filter="all">全部 32</button><button data-filter="story">全景 20</button><button data-filter="motif">图案 12</button>
+  </div>
+ </div>
+ <div id="cards"></div>
+</main>
+<footer>
+ <span><span data-i18n="foot"></span></span>
+ <a target="_blank" rel="noopener noreferrer" href="https://github.com/zawsstt/LUMEN-Stage/blob/main/docs/lighting.md"><span data-i18n="reference">演出指南与灯光校准 ↗</span></a>
+</footer>
+<div role="status" id="toast" hidden></div>
+<script type="application/json" id="data">%%data%%</script>
+</body>
+</html>

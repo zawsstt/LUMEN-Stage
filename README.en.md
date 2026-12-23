@@ -30,6 +30,8 @@ LUMEN combines **20 panoramic scenes** with **12 animated patterns** for the dro
 
 [![Phoenix spreads its wings across the LED wall on “Halide” at 00:48](docs/visuals/phoenix.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=halide&t=48&seat=3&scene=phoenix&relay=ripple&length=32)
 
+<p align="center"><b><a href="https://zawsstt.github.io/LUMEN-Stage/guide/?lang=en">Open the scene guide to explore 85 moments or pair a scene with a screen sequence ↗</a></b></p>
+
 | [00:31 · Red and Gold Iris · Three-row relay](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=31&seat=3&scene=shutter&relay=rows) | [00:22.50 · Cloud Train · 32 beats](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=rail&length=32) |
 | :---: | :---: |
 | [![The three tiers of wing screens take turns pulsing around a mechanical iris](docs/visuals/relay.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=31&seat=3&scene=shutter&relay=rows) | [![A train crosses the cloudscape on the wing screens](docs/visuals/rail.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=rail&length=32) |

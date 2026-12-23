@@ -30,6 +30,8 @@
 
 [![「Halide」00:48 で朱雀がステージいっぱいに翼を広げる](docs/visuals/phoenix.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=halide&t=48&seat=3&scene=phoenix&relay=ripple&length=32)
 
+<p align="center"><b><a href="https://zawsstt.github.io/LUMEN-Stage/guide/?lang=ja">シーンガイドで全85場面を曲ごとに探す、または映像とスクリーンの連動を組み合わせる ↗</a></b></p>
+
 | [00:31 · 赤金の絞り · 3 段リレー](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=31&seat=3&scene=shutter&relay=rows) | [00:22.50 · 雲海列車 · 32 拍](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=rail&length=32) |
 | :---: | :---: |
 | [![機械式の絞りに合わせて両翼の 3 段のスクリーンが順に光る](docs/visuals/relay.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=31&seat=3&scene=shutter&relay=rows) | [![列車が両翼のスクリーンに映る雲海を横切る](docs/visuals/rail.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=rail&length=32) |
