@@ -7,6 +7,7 @@
   import Library from './Library.svelte'
   import Local from './Local.svelte'
   import { config, type Quality } from './config/runtime'
+  import { Scene, isStory, isMotif } from './engine/repertoire'
   import { viewer } from './config/source'
   let custom=$derived(desk.track.id.startsWith('local-')&&desk.credit?.id!==desk.track.id)
   let oldVolume=config.defaults.volume||viewer.volume.max,stickX=$state(0),stickY=$state(0)
@@ -26,6 +27,13 @@
     if(desk.dialog==='photo'){
       const {exposure,focus,grain}=session.state;sliders={exposure,focus,grain}
     }
+  }
+  function picture(key:'scene'|'relay'|'length',value:number){
+    session.field.selectPicture()
+    desk[key]=value
+    if(key==='scene')session.sceneOverride=value
+    if(key==='relay')session.routeOverride=value
+    if(key==='length')session.lengthOverride=value
   }
   function library(){
     desk.toast=''
@@ -150,9 +158,26 @@
           {@render toggle('减少闪烁',desk.reduceFlash,()=>session.comfort('reduceFlash'))}
           {@render toggle('减少动态',desk.reduceMotion,()=>session.comfort('reduceMotion'))}
           {#if desk.entered}
-            <label class="setting">联屏画面<select value={desk.scene} onchange={e=>desk.scene=session.sceneOverride=+e.currentTarget.value}>
-              {#each viewer.scenes as scene,id}<option value={id}>{scene}</option>{/each}
+            <label class="setting">联屏画面<select value={desk.scene} onchange={e=>picture('scene',+e.currentTarget.value)}>
+              <option value={Scene.idle}>{viewer.scenes[Scene.idle]}</option>
+              <optgroup label="全景故事">
+                {#each viewer.scenes as scene,id}{#if isStory(id)}<option value={id}>{scene}</option>{/if}{/each}
+              </optgroup>
+              <optgroup label="节拍图案">
+                {#each viewer.scenes as scene,id}{#if isMotif(id)}<option value={id}>{scene}</option>{/if}{/each}
+              </optgroup>
+              <option value={Scene.classic}>{viewer.scenes[Scene.classic]}</option>
             </select></label>
+            {#if desk.scene!==Scene.classic}
+              <label class="setting">分块联动<select value={desk.relay} onchange={e=>picture('relay',+e.currentTarget.value)}>
+                {#each viewer.relays as relay,id}<option value={id}>{relay}</option>{/each}
+              </select></label>
+              {#if desk.scene}
+                <label class="setting">单景时长<select value={desk.length} onchange={e=>picture('length',+e.currentTarget.value)}>
+                  {#each viewer.lengths as length,id}<option value={id}>{length}</option>{/each}
+                </select></label>
+              {/if}
+            {/if}
             <label class="setting offset">灯光 {desk.lightOffset>0?'+':''}{desk.lightOffset} ms
               <input aria-label="灯光提前量" type="range" {...viewer.lightOffset} value={desk.lightOffset} oninput={e=>session.offset(+e.currentTarget.value)}/>
             </label>

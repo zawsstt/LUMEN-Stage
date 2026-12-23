@@ -58,7 +58,7 @@ const gilt=[0,0,.52,0,.23,.45,.31,.55,.89,.61,.81,.93,1]
 export function optics(show:Sequence) {
   const noise = turbulence()
   const reel=createPanorama()
-  const story=uniform(0), exposure=uniform(0)
+  const story=uniform(0), exposure=uniform(0), dual=uniform(0)
   const c1 = uniform(new Color()), c2 = uniform(new Color()), c3 = uniform(new Color())
   const brightness = uniform(0), daylight = uniform(0), wheel = uniform(0), trim = uniform(0)
   const phase = uniform(0), impact = uniform(0), charge = uniform(0), detail = uniform(0)
@@ -253,22 +253,27 @@ export function optics(show:Sequence) {
   const ribbonEdge=cos(r.mul(.84).add(fold.mul(.24)).sub(travel.mul(8.5))).mul(.5).add(.5).pow(6)
   const hot=stroke.mul(.79).add(.035).mul(ink.mul(.72).add(.28))
     .add(negative.mul(plate.z).mul(.53))
-  const trace=handoff.b.mul(ribbonEdge.mul(.62).add(stroke.mul(.32)))
+  const trace=handoff.b.mul(dual.oneMinus()).mul(ribbonEdge.mul(.62).add(stroke.mul(.32)))
   const shade=mix(mix(mix(c2,main,.37),c3,stroke.mul(.095)),reply,inlay)
   const front=mix(white,shade,tint)
   const accentLight=front.mul(flags.r.mul(hot)).add(shade.mul(trace).mul(.77))
   const burst=mix(white.mul(flags.r).mul(ink),accentLight,mixLight).mul(impact)
   // The composition uses continuous stage coordinates. Physical pixel masks,
   // facets, trims, blackout and master levels still act after the video mix.
-  const movie=texture(reel.image,attribute('stageUv','vec2')).rgb.pow(2.12).mul(exposure)
+  const uv=attribute('stageUv','vec2')
+  const imageA=texture(reel.image,uv).rgb.pow(2.12)
+  const imageB=texture(reel.secondary,uv).rgb.pow(2.12)
+  const movie=mix(imageA,imageB,handoff.b.mul(dual)).mul(exposure)
   const original=outlineOnly.select(outline,program.mul(brightness))
-  const wall=mix(original,movie,story).mul(gate).add(burst.mul(story.mul(.965).oneMinus()))
+  const wall=mix(original,movie,story).mul(gate).add(burst.mul(story.oneMinus()))
   led.colorNode = wall.mul(mask).mul(border).add(glass)
   // The scene target is opaque. Its unused alpha channel carries the local
   // bloom transmittance at cutouts. Surrounding haze still sees full radiance.
   const resist=mix(flags.r.mul(18).clamp().mul(ink.oneMinus()),
     stroke.oneMinus().mul(.71).mul(gate.mul(9).clamp()),mixLight)
-  led.outputNode=vec4(surfaceOutput.rgb,resist.oneMinus())
+  // A source-B handover must not leave the legacy pattern in the bloom mask.
+  const cinemaResist=movie.dot(vec3(.21,.72,.07)).mul(gate).clamp().oneMinus().mul(.47)
+  led.outputNode=vec4(surfaceOutput.rgb,mix(resist,cinemaResist,story).oneMinus())
   tape.colorNode = mix(mix(c2,c3,.43),reply,trimOutput.a)
     .mul(trimOutput.g.mul(2).mul(trim).mul(trimFlag.a.oneMinus()))
     .add(mix(white,mix(white,c2,tint).mul(.52),mixLight).mul(trimFlag.r).mul(annulus.select(impact,tapeFlash)))
@@ -279,10 +284,8 @@ export function optics(show:Sequence) {
       const k = Math.round(f.pattern)
       reel.update(f,show.program)
       story.value=show.program.focus
-      // Fade to the unlit set at a direct cut, without exposing the older
-      // procedural layer. This costs no extra texture or off-screen pass.
-      const dimmer=1-show.program.focus+show.program.mix
-      exposure.value=f.led*(f.steady?1.11:1.96+.19*show.program.weight)*dimmer
+      dual.value=Number(!!show.program.second)
+      exposure.value=f.led*(f.steady?1.11:1.96+.19*show.program.weight)
       c1.value.set(f.primary)
       c2.value.set(f.secondary)
       c3.value.set(f.accent)

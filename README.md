@@ -15,7 +15,7 @@
 <p align="center">把一首歌拖进浏览器，站到调音塔，看第一声底鼓如何点亮整座舞台。</p>
 
 <p align="center">
-  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.3.1" src="https://img.shields.io/badge/release-v1.3.1-167c77?style=flat-square"></a>
+  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.4.0" src="https://img.shields.io/badge/release-v1.4.0-167c77?style=flat-square"></a>
   <img alt="Three.js r187" src="https://img.shields.io/badge/Three.js-r187-202833?style=flat-square">
   <img alt="Svelte 5" src="https://img.shields.io/badge/Svelte-5-cd4723?style=flat-square">
   <img alt="WebGPU / WebGL 2" src="https://img.shields.io/badge/WebGPU-WebGL%202-315d96?style=flat-square">
@@ -24,27 +24,27 @@
 
 > 演出和宣传片含强光与快速闪烁。可在入场前开启「减少闪烁」，进入现场后还可开启「减少动态」。
 
-## 七套原创动画，横跨 166 路 LED
+## 20 景、12 套动态图案，横跨 166 路 LED
 
-光梭掠过两翼，沿途的灯架依次亮起。游龙在圆屏前放慢，追着明珠游向另一侧。点击下图，从 **调音塔（3 号机位）** 观看《潮汐引力》的三个乐句。
+在《Halide》的第 48 秒，朱雀的双翼沿着三排屏幕展开。圆屏保留眉冠和胸甲，两侧的光从翼根向外传。点击下图，在 **3 号机位** 看这一段。
 
-[![游龙在中央圆屏追逐明珠](docs/visuals/dragon.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=33.75&seat=3)
+[![调音塔视角，朱雀在联屏展翼，两侧灯束随光圈向舞台边缘传递](docs/visuals/phoenix.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=halide&t=48&seat=3&scene=phoenix&relay=ripple&length=32)
 
-<p align="center"><b><a href="https://zawsstt.github.io/LUMEN-Stage/film/?v=led&amp;lang=zh-CN">▶ 播放七景联屏 · 00:52.5</a></b>　 · 　<a href="https://zawsstt.github.io/LUMEN-Stage/#track=tide&amp;t=33.75&amp;seat=3">现场游龙逐珠 ↗</a></p>
-
-| [00:22.50 · 光梭贯穿](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3) | [01:15.00 · 弦光共振](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=75&seat=3) |
+| [00:31 · 赤金光阑 × 三排接力](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=31&seat=3&scene=shutter&relay=rows) | [00:22.50 · 云海列车 × 32 拍](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=rail&length=32) |
 | :---: | :---: |
-| [![光梭横穿舞台，沿途灯架依次亮起](docs/visuals/lance.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3) | [![弦上的光点随音符抵达圆心](docs/visuals/strings.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=75&seat=3) |
+| [![三排屏幕依次接过光阑的亮纹](docs/visuals/relay.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=31&seat=3&scene=shutter&relay=rows) | [![列车穿过圆屏，车厢沿左翼向云海延伸](docs/visuals/rail.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=rail&length=32) |
 
-**自动选景** · [潮汐月轮](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=7.5&seat=3) · [星轨引力](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=15&seat=3)　 **手动预览** · [千峰云海](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=8&seat=3&scene=peaks) · [折纸飞鸟](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=8&seat=3&scene=cranes)
+**跟着音乐换景**　自动编排让一个主体跨越多小节。遇到连续的短高潮，第二路画面接过局部屏幕，灯束和喷口响应同一组鼓点。七种烟花分配在七首内置曲里，[从这里看演出时间表](docs/lighting.md#七种烟花)。
 
-**跟着音乐换景。** 导入歌曲后，LUMEN 按段落、能量和鼓点自动编排，跟随演奏中细微的节拍变化。入场后打开「设置 → 联屏画面」，可以固定一套动画，也能切回经典图案。
+**自己编一段**　进入现场，打开「设置 → 联屏画面」。选定主题后，可选 16、32 或 48 拍，再从「分块联动」选全景同屏或八种分区动作。按 **H** 隐藏界面。分享内置曲的链接可以保留画面、联动方式、时长和机位。
+
+<p align="center"><b><a href="https://zawsstt.github.io/LUMEN-Stage/film/?v=led&amp;lang=zh-CN">▶ 首批七景短片 · 00:52.5</a></b>　 · 　<a href="https://zawsstt.github.io/LUMEN-Stage/#track=tide&amp;t=33.75&amp;seat=3">游龙逐珠 ↗</a>　 · 　<a href="https://zawsstt.github.io/LUMEN-Stage/#track=tide&amp;t=22.5&amp;seat=3">光梭贯穿 ↗</a>　 · 　<a href="https://zawsstt.github.io/LUMEN-Stage/#track=tide&amp;t=75&amp;seat=3">弦光共振 ↗</a></p>
 
 **适配屏幕和音响。** 手机窄屏会降低全景画布的分辨率。系统会预估下一帧的显示时间，还可在设置里用 **±250 ms** 微调灯光，步长 5 ms。灯慢往右，灯快往左，音频播放位置保持不变。
 
 ## 走进舞池
 
-[从《潮汐引力》00:27 开始](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=27&seat=3)，点击「进入现场」，按 **H** 隐藏界面。三秒钟里，灯光从两翼收向圆心。底鼓落下时，一整圈冰蓝色螺旋穿过花瓣，沿三层翼屏展开。
+[从《潮汐引力》00:27 开始](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=27&seat=3)，点击「进入现场」，按 **H** 隐藏界面。光梭飞向右翼时，下一幅光阑已经从圆屏浮现。第一声底鼓带动两翼，八拍后游龙入场。想找回冰蓝螺旋，可以切到[经典图案](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=27&seat=3&scene=classic)。
 
 | [00:27 · 调音塔](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=27&seat=3) | [01:42 · 终场烟花](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=102&seat=3) |
 | --- | --- |
@@ -80,11 +80,11 @@
 
 ## 下载与本机运行
 
-| v1.3.1 · 下载 | 用途与环境 |
+| v1.4.0 · 下载 | 用途与环境 |
 | --- | --- |
-| [免登录点播版](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.1/LUMEN-Stage-v1.3.1-guest.zip) | 本机三平台点播，需要 Node.js 24+ 和 Python 3.10+。 |
-| [预构建网页包](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.1/LUMEN-Stage-v1.3.1-web.zip) | 解压后部署到 HTTPS 静态网站，含演出、调试台和宣传片。 |
-| [源码包](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.1/LUMEN-Stage-v1.3.1-source.zip) | 开发与调试，需要 Node.js 24+。 |
+| [免登录点播版](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.4.0/LUMEN-Stage-v1.4.0-guest.zip) | 本机三平台点播，需要 Node.js 24+ 和 Python 3.10+。 |
+| [预构建网页包](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.4.0/LUMEN-Stage-v1.4.0-web.zip) | 解压后部署到 HTTPS 静态网站，含演出、调试台和宣传片。 |
+| [源码包](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.4.0/LUMEN-Stage-v1.4.0-source.zip) | 开发与调试，需要 Node.js 24+。 |
 
 首次联网打开后，等待主舞台缓存完成，即可离线播放内置音乐和导入本地歌曲。清除站点数据后需重新联网。在线搜索与点播始终需要网络。
 

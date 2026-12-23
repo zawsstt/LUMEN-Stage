@@ -1,3 +1,4 @@
+import { sceneLabels,relayLabels } from '../engine/repertoire.ts'
 import { CHANNELS } from '../stage/channels.ts'
 
 export const groups = [
@@ -77,7 +78,9 @@ export const schema = {
   pattern: { ...number(light, '屏幕图案', 2, 0, 12, 1),
     labels:['00 待机环','01 轮廓','02 五臂螺旋','03 同心欧普','04 波纹','05 八臂旋涡','06 涟漪',
       '07 放射轮','08 焰舌','09 棱晶','10 曼陀罗','11 切面','12 十六瓣星芒'] },
-  cinema: program('联屏画面',['自动选景','游龙逐珠','光梭贯穿','潮汐月轮','星轨引力','千峰云海','折纸飞鸟','弦光共振','经典图案']),
+  cinema: program('联屏画面',sceneLabels),
+  cinemaRoute: program('分块联动',relayLabels),
+  cinemaLength: program('单景时长',['自动时长','16 拍','32 拍','48 拍']),
   screenRoute: program('屏幕编排',['自动','合屏','分区混播','左右应答','逐片追逐','圆屏独奏','熄屏','仅绘制分片']),
   routing:{...base(light,'舞台分片',{dynamic:false}),kind:'patch' as const,
     labels:feeds,default:'0'.repeat(CHANNELS),min:0,max:feeds.length-1,step:1,unit:'路'},

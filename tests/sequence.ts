@@ -84,13 +84,15 @@ test('hard strobe replaces the screen, closes it, then hands it back to panorama
   assert.ok(fine.length>=6&&fine.length<=20)
 })
 
-test('the normal downbeat reveals the artwork, then a glint travels from the iris to the wings',()=>{
+test('the classic downbeat reveals the artwork, then a glint travels from the iris to the wings',()=>{
+  const house=(t:number,patch:Partial<State>={},track=first,s=new Sequence())=>
+    sample(t,{cinema:8,...patch},track,s)
   const base=CHANNELS*4
   const trail=(s:Sequence,id:number)=>s.texture[2*base+id*4+2]
-  const held=sample(29.98)
+  const held=house(29.98)
   assert.ok(visible(held).slice(0,RIM).every(Boolean))
   assert.ok(visible(held).slice(WING).every(v=>!v))
-  const attack=sample(30.014),release=sample(30.106)
+  const attack=house(30.014),release=house(30.106)
   assert.equal(whites(attack).length,CHANNELS)
   assert.ok(trail(attack,0)>210&&trail(attack,WING)===0)
   assert.ok(trail(release,0)===0&&trail(release,WING+2)>40)
@@ -101,11 +103,11 @@ test('the normal downbeat reveals the artwork, then a glint travels from the iri
   }
   for(const fields of [{strobeTail:0},{strobeMode:1},{reduceFlash:true},{led:0},{strobePeak:0},
     {screenRoute:Layout.off},{coreLevel:0,wingLevel:0,petalLevel:0}]){
-    const sampleAt=sample(30.025,fields)
+    const sampleAt=house(30.025,fields)
     assert.ok(panels.every(p=>!trail(sampleAt,p.id)))
   }
   for(const t of [29.88,30.003,30.106,31.89,32.7,35.68,105.012]){
-    const direct=sample(t),replay=sample(t,{},first,sample(t+3.48))
+    const direct=house(t),replay=house(t,{},first,house(t+3.48))
     assert.deepEqual(replay.texture,direct.texture)
     assert.equal(direct.trailPhase,replay.trailPhase)
   }

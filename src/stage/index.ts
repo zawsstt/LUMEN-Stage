@@ -1,6 +1,7 @@
 import { reflect } from './art/palette.ts'
 import { Group, type Scene, type Camera } from 'three/webgpu'
 import { buildCrown,mapScreens } from './crown'
+import type { Selection } from './program.ts'
 import { Sequence } from './sequence'
 import { pools } from './pools'
 import { deck } from './deck'
@@ -12,7 +13,7 @@ import { rig } from './rig'
 import type { State } from '../config/runtime'
 import type { Frame } from '../engine/director'
 
-export type StageFrame=State & Frame
+export type StageFrame=State & Frame & {selection?:Selection}
 
 export function createStage(scene: Scene,kit:Kit) {
   const root = new Group()
@@ -37,7 +38,8 @@ export function createStage(scene: Scene,kit:Kit) {
     show,pool,
     update(f: StageFrame,camera:Camera) {
       show.update(f)
-      reflect(f,show.program.id,show.program.focus)
+      const art=show.program
+      reflect(f,art.id,art.focus,art.partner?0:art.second?.id,art.transition)
       lighting.update(f)
       lights(f,camera)
       dj(f)

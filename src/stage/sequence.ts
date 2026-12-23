@@ -1,4 +1,6 @@
 import { Program, Scene, projectileX } from './program.ts'
+import { Banks } from './relay.ts'
+import { isMotif,Relay } from '../engine/repertoire.ts'
 import type { StageFrame } from './index.ts'
 import { CHANNELS, RIM, PETAL, OFF, PANORAMA, IRIS, FACETS, CHEVRON, METER,
   SLITS, TUNNEL, ECLIPSE, floorHeads, towers, panels, wingAddress } from './channels.ts'
@@ -75,9 +77,12 @@ export function shutter(age:number,width:number) {
 
 export class Sequence {
   readonly program=new Program()
+  readonly banks=new Banks()
+  private alternate=new Program()
   // Row 0 = radiance, trim, content selector, reply mix.
   // Row 1 = hit, local phase, meter amplitude, gate after a hit.
   // Row 2 = outgoing program, outgoing weight, travelling glint, panorama echo.
+  // On the cinema bus the glint component carries the source B fader.
   // The panel plot and Blender bake share the first two rows as before.
   texture=new Uint8Array(CHANNELS*12)
   pixels=this.texture.subarray(0,CHANNELS*8)
@@ -111,6 +116,8 @@ export class Sequence {
 
   update(f:StageFrame){
     this.program.sample(f)
+    if(f.selection)this.program.select(f,this.alternate)
+    this.banks.update(f,this.program)
     const beat=f.sectionBeat+1e-7, bar=floor(beat/4)
     const part=score(f,bar)
     const build=f.section==='build',drop=f.section==='drop'
@@ -256,6 +263,9 @@ export class Sequence {
     if(!prior)this.trailPhase=clamp(age)
     const travelGlow=hard||prior||!this.select||age>1?0:1-ramp(age)
     const pull=hard?0:f.gather
+    const filmMix=this.program.focus,motif=isMotif(this.program.id),amount=this.program.accent
+    const regional=this.banks.energy
+    const pressure=this.banks.impact
     const accentMix=.5+.5*sin(this.clock*.39)
     let left=0,right=0,center=0,edge=0
     for(const p of panels){
@@ -398,12 +408,17 @@ export class Sequence {
       const echo=this.select===4&&offset===2
       // A continuous picture must remain legible as the underlying chase
       // changes. Preserve the region masters, LED dimmer and physical trim.
-      const filmMix=this.program.focus
       if(filmMix){
-        const radiance=(wing?.89:petal?.94:rim?.52:1.04)*level*this.bus*(rim?f.trimLevel:1)
-        gain+=(radiance-gain)*filmMix
-        trim+=(.19*level*this.bus*f.trimLevel-trim)*filmMix
-        if(!feed)feed=PANORAMA
+        const band=regional[id],support=wing?1:petal?.67:rim?.56:.14
+        const contrast=motif?.83:.49
+        const gate=1+support*(band*(contrast+.27+.18*pressure)-amount*contrast)
+        const close=1-pull*(wing?.63:petal?.36:0)
+        const radiance=(wing?.94:petal?.97:rim?.52:1.04)*level*this.bus*(rim?f.trimLevel:1)
+        gain+=(radiance*gate*close-gain)*filmMix
+        const edge=.19+band*(.26+.21*pressure)
+        trim+=(edge*level*this.bus*f.trimLevel*close-trim)*filmMix
+        color+=(band*.24-color)*filmMix
+        if(!feed||filmMix===1)feed=PANORAMA
       }
       const signal=hard?(selected?this.strike:pass?this.echo:0):(pick?this.strike:echo?this.echo:0)
       const visible=hard?1:ramp((gain-.04)/.36)
@@ -412,6 +427,7 @@ export class Sequence {
       const span=wing?.5+.5*lane/11:petal?inner?.27:.41:rim?.21:.085
       const trail=travelGlow*block(abs(span-age),.38)
       aux[idx+2]=enabled&&(!detail||pick)?round(255*clamp(trail*visible*(pick||echo?1:.44))):0
+      if(this.program.second)aux[idx+2]=round(255*this.banks.sourceB[id])
       // All values are quantized at the output. A zero channel stays zero all
       // the way to the LED material and the corresponding tape/fixture lenses.
       stage[idx]=round(255*clamp(gain/2))
@@ -424,7 +440,8 @@ export class Sequence {
       stage[j+1]=rim && !painted && (!control || pan)?255:round(255*((phase%12)/12))
       stage[j+2]=round(255*clamp(meter))
       stage[j+3]=cut*255
-      const power=(gain*(1-cut)+(stage[j]+aux[idx+2]*.5)/255*min(f.strobePeak,hard?4:1.2))*Number(feed!==0)
+      const glint=this.program.second?0:aux[idx+2]*.5
+      const power=(gain*(1-cut)+(stage[j]+glint)/255*min(f.strobePeak,hard?4:1.2)*(1-filmMix))*Number(feed!==0)
       if(!wing && !petal)center+=power
       else if(side<0)left+=power
       else right+=power
@@ -447,27 +464,85 @@ export class Sequence {
     const layers=this.move===M.floor||this.move===M.relay
     const source=this.move===M.fan||this.move===M.chase
     const side=this.program.direction
-    const front=projectileX(this.program.phase)
+    const art=this.program,linkGate=ramp((mix-.68)/.32),linked=art.accent*linkGate
+    // In a measured, unbroken panorama the instrument owns the towers.
+    // A picture fading up must not reassign them between two actual notes.
+    // Keep the previous bar's release until the next voice really attacks.
+    const solo=!!(art.id&&art.route===Relay.wall&&!this.calm&&!f.cinema&&f.attacks&&
+      f.barCues?.[this.phrase]&&f.section!=='build'&&f.section!=='drop')
+    const house=solo?0:1-ramp(mix/.68)
+    let upper=-1,lower=-1,sustain=0
+    if(solo){
+      for(let n=this.phrase;n>=Math.max(0,this.phrase-1);n--){
+        const voice=f.barCues?.[n]?.voice
+        if(!voice||voice==='rest')continue
+        const kick=voice==='kick',snare=voice==='snare'
+        const age=(kick?f.kickAge:snare?f.snareAge:f.noteAge)/f.spb
+        if(age>1.7||age>b-n*4+.0001)continue
+        const strike=kick?f.hitIndex:snare?f.snareIndex:f.noteIndex
+        const step=floor(strike*f.chaseRate)
+        upper=2+(step*3+(kick?0:snare?2:4))%9
+        lower=23-(step*2+(kick?0:snare?4:1))%7
+        const pulse=kick?f.kick:snare?f.snare:f.note
+        sustain=(.24+.27*pulse)*(1-ramp(age/1.7))
+        break
+      }
+    }
+    const pressure=this.banks.impact
+    const prior=art.partner?undefined:art.second
+    const beamAt=(i:number,id:number,phase:number)=>{
+      const {pair,crown,canvasX}=towers[i]
+      if(id===Scene.lance)return block(abs(canvasX-projectileX(phase)),crown?5.2:7.3)*.34
+      // Give each subject a resting silhouette. A low horizon needs side
+      // lights, a celestial subject gets a pair high above the iris.
+      const high=id===Scene.armillary||id===Scene.orbit||id===Scene.voyager
+      const wide=id===Scene.phoenix||id===Scene.aurora||id===Scene.rail
+      const pairA=high?3:wide?18:21,pairB=high?20:wide?23:22
+      return Number(pair===pairA||pair===pairB)*(.17+art.weight*.065)
+    }
+    const addressLight=(index:number)=>{
+      if(!linked)return 0
+      const value=this.banks.energy[index]
+      // Unlit banks hold a little image detail. Do not send that floor
+      // to the lamps. Only the part above this knee opens a shutter.
+      return value*linkGate*ramp((value/art.accent-.28)/.43)
+    }
     for(let i=0;i<this.beams.length;i++){
       const {pair,crown,side:wing}=towers[i]
       const keep=accent?pair%2===0:source?crown===(bank===0)||pair%3===0:pair%2===0
       const base=this.beams[i]*Number(keep)*quieter*(layers?.73:.91)
-      const focus=this.program.id===Scene.lance
-        ?block(abs(towers[i].canvasX-front),crown?5.2:7.3)*.34
-        :Number(!crown&&(pair%12===9||pair%12===10))*(.17+this.program.weight*.065)
-      const edge=focus*this.bus*f.beam*(.83+.17*side*wing*sin(PI*this.program.phase*2))*
-        (1-.8*(mix-this.program.mix))
-      this.beams[i]=base+(edge-base)*mix
+      let focus=solo?Number(pair===upper||pair===lower)*sustain:beamAt(i,art.id,art.phase)
+      if(prior&&!solo){
+        const before=beamAt(i,prior.id,prior.phase)
+        focus=before+(focus-before)*ramp(art.transition)
+      }
+      // Only the fixtures over a lit bank can join the response. One pair
+      // in three stays open for the duration of a note, the rest stay parked.
+      const address=crown?(wing>0?pair:23-pair):wingAddress(wing,(bank+pair)%3,pair%12)
+      const signal=addressLight(address)
+      const selected=crown?pair%4===bank:pair%3===2-bank
+      const follow=selected?signal*(.32+pressure*.64)*(crown?.67:1):0
+      const edge=(focus*(1-linked*.56)+follow)*this.bus*f.beam*(.87+.13*side*wing*sin(PI*art.phase*2))
+      this.beams[i]=base*house+edge*(solo?1:mix)
     }
     for(let i=0;i<this.spots.length;i++){
       const ring=i<24, lane=i%12
       const open=ring?lane%2===bank:floor((i-24)%36/12)===(bank?0:2)
-      this.spots[i]*=Number(open)*(source?.46:.76)*(1-mix)*quieter
+      this.spots[i]*=Number(open)*(source?.46:.76)*house*quieter
+      if(linked){
+        const row=floor((i-24)%36/12)
+        const address=ring?i:wingAddress(i<60?-1:1,row,lane)
+        const enabled=ring?lane%6===bank:row===bank&&lane%4===1+bank
+        if(enabled)this.spots[i]+=addressLight(address)*mix*this.bus*f.beam*pressure*(ring?.23:.42)
+      }
     }
-    for(let i=0;i<this.floor.length;i++)
-      this.floor[i]=this.spots[floorHeads[i]]=this.floor[i]*(1-mix)*(layers?.9:.55)
+    for(let i=0;i<this.floor.length;i++){
+      const partner=i===bank||i===3-bank
+      const value=partner&&linked?linked*ramp((pressure-.32)/.68)*mix*this.bus*f.beam*f.spotLevel*.33:0
+      this.floor[i]=this.spots[floorHeads[i]]=this.floor[i]*house*(layers?.9:.55)+value
+    }
     for(let i=0;i<this.lasers.length;i++)
-      this.lasers[i]*=(1-mix)*Number(!rest&&!accent&&(f.section==='build'||floor(b/4)%4===2))
+      this.lasers[i]*=house*Number(!rest&&!accent&&(f.section==='build'||floor(b/4)%4===2))
     for(let i=0;i<this.wash.length;i++)this.wash[i]*=(.68-.54*mix)*quieter
     for(let i=0;i<this.blinders.length;i++)this.blinders[i]*=(1-mix)*(accent?.71:.29)
   }

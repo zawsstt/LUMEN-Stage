@@ -15,7 +15,7 @@
 <p align="center">Drag a track into your browser, take your place at the mixing tower, and watch the first kick light up the stage.</p>
 
 <p align="center">
-  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.3.1" src="https://img.shields.io/badge/release-v1.3.1-167c77?style=flat-square"></a>
+  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.4.0" src="https://img.shields.io/badge/release-v1.4.0-167c77?style=flat-square"></a>
   <img alt="Three.js r187" src="https://img.shields.io/badge/Three.js-r187-202833?style=flat-square">
   <img alt="Svelte 5" src="https://img.shields.io/badge/Svelte-5-cd4723?style=flat-square">
   <img alt="WebGPU / WebGL 2" src="https://img.shields.io/badge/WebGPU-WebGL%202-315d96?style=flat-square">
@@ -24,13 +24,25 @@
 
 > The show and the film contain bright lights and rapid flashes. You can turn on Reduce flashes (减少闪烁) before entering. Once inside, you can also enable Reduce motion (减少动态).
 
-## Seven original animations across 166 LED channels
+## One stage, 166 LED channels
 
-A shaft of light sweeps across the wings, lighting each tower it passes. A dragon slows at the circular screen as it follows a pearl across the stage. Select a frame to watch a phrase of “Tide” from **camera 3, the mixing tower**.
+LUMEN combines **20 panoramic scenes** with **12 animated patterns** for the drops. On “Halide” at 00:48, a phoenix spreads its wings as light ripples out from the circular screen. Select a frame to watch from **camera 3 at the mixing tower**.
+
+[![Phoenix spreads its wings across the LED wall on “Halide” at 00:48](docs/visuals/phoenix.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=halide&t=48&seat=3&scene=phoenix&relay=ripple&length=32)
+
+| [00:31 · Red and Gold Iris · Three-row relay](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=31&seat=3&scene=shutter&relay=rows) | [00:22.50 · Cloud Train · 32 beats](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=rail&length=32) |
+| :---: | :---: |
+| [![The three tiers of wing screens take turns pulsing around a mechanical iris](docs/visuals/relay.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=31&seat=3&scene=shutter&relay=rows) | [![A train crosses the cloudscape on the wing screens](docs/visuals/rail.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=rail&length=32) |
+
+**Automatic cues.** LUMEN follows each track’s sections, dynamics, and drum hits, crossfading between scenes as the music changes. Seven firework designs include peonies, rings, and trailing willows.
+
+**Direct the screens.** Once inside, open **现场设置** (Show settings). Choose a scene or pattern under **联屏画面**. In **分块联动**, use the whole wall for a single panorama or choose one of **8 relay modes** to pass the beat between the center, petals, and wings. Set **单景时长** to **16, 32, or 48 beats** per cycle, or leave it on automatic.
+
+### The original seven scenes
 
 [![A dragon chases a pearl across the circular screen](docs/visuals/dragon.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=33.75&seat=3)
 
-<p align="center"><b><a href="https://zawsstt.github.io/LUMEN-Stage/film/?v=led&amp;lang=en">▶ Watch all seven scenes · 00:52.5</a></b>　 · 　<a href="https://zawsstt.github.io/LUMEN-Stage/#track=tide&amp;t=33.75&amp;seat=3">Dragon and Pearl · Live ↗</a></p>
+<p align="center"><b><a href="https://zawsstt.github.io/LUMEN-Stage/film/?v=led&amp;lang=en">▶ Watch the trailer for the first seven scenes · 00:52.5</a></b>　 · 　<a href="https://zawsstt.github.io/LUMEN-Stage/#track=tide&amp;t=33.75&amp;seat=3">Dragon and Pearl · Live ↗</a></p>
 
 | [00:22.50 · Light Lance](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3) | [01:15.00 · Resonant Strings](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=75&seat=3) |
 | :---: | :---: |
@@ -38,13 +50,11 @@ A shaft of light sweeps across the wings, lighting each tower it passes. A drago
 
 **Automatic cues** · [Tidal Moon](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=7.5&seat=3) · [Stellar Orbits](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=15&seat=3)　 **Manual previews** · [Peaks in Mist](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=8&seat=3&scene=peaks) · [Paper Cranes](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=8&seat=3&scene=cranes)
 
-**Follow the music.** LUMEN uses the sections, dynamics, and drum hits of an imported track to cue each scene and follow subtle shifts in timing. After entering, open **联屏画面** in Settings to hold one scene or switch back to classic patterns.
-
 **Adjust for your setup.** Narrow screens use a lower-resolution panorama. LUMEN estimates when the next frame will reach the display. Adjust the lights by up to **±250 ms** in 5 ms steps in Settings. Move right if the lights are late and left if they are early. This leaves audio playback unchanged.
 
 ## Step onto the dance floor
 
-[Start “Tide” (潮汐引力) at 00:27](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=27&seat=3), click **进入现场** to enter, then press **H** to hide the controls. Over the next three seconds, the lights draw inward from the wings. When the kick hits, an ice-blue spiral sweeps through the petals and out across all three tiers of the wing screens.
+[Start “Tide” (潮汐引力) at 00:27](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=27&seat=3), click **进入现场** to enter, then press **H** to hide the controls. As the lights draw inward, watch for the red and gold iris on the first drop at **00:30**. At **00:33.75** it starts to dissolve into Dragon and Pearl. Replay the same drop with the [classic ice-blue spiral](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=30&seat=3&scene=classic).
 
 | [00:27 · Front of house](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=27&seat=3) | [01:42 · Finale fireworks](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=102&seat=3) |
 | --- | --- |
@@ -80,15 +90,15 @@ The stage spans 120 meters, with a 14-meter circular screen at its center. Both 
 
 ## Download and run locally
 
-| v1.3.1 · Download | Contents and requirements |
+| v1.4.0 · Download | Contents and requirements |
 | --- | --- |
-| [Guest edition](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.1/LUMEN-Stage-v1.3.1-guest.zip) | Search three music services locally with Node.js 24+ and Python 3.10+. |
-| [Prebuilt site](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.1/LUMEN-Stage-v1.3.1-web.zip) | Extract and serve over HTTPS. Includes the show, lighting desk, and film. |
-| [Source code](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.3.1/LUMEN-Stage-v1.3.1-source.zip) | Develop and test with Node.js 24+. |
+| [Guest edition](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.4.0/LUMEN-Stage-v1.4.0-guest.zip) | Search three music services locally with Node.js 24+ and Python 3.10+. |
+| [Prebuilt site](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.4.0/LUMEN-Stage-v1.4.0-web.zip) | Extract and serve over HTTPS. Includes the show, lighting desk, and both films. |
+| [Source code](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.4.0/LUMEN-Stage-v1.4.0-source.zip) | Develop and test with Node.js 24+. |
 
 Once the stage has finished caching, you can play the built-in music and import local songs offline. Reconnect after clearing site data. Online search and downloads still require a connection.
 
-**Guest playback.** Extract the archive and run `macOS.command` or `Windows.cmd`, or run `python3 start.py` from the extracted folder. The first run needs internet access to install dependencies. Keep the terminal open. Enter the show, press **Tab**, then choose **在线 → 免登录点播 · 三平台**.
+**Guest playback.** Extract the archive and run `macOS.command` or `Windows.cmd`, or run `python3 start.py` from the extracted folder. The first run needs internet access to install dependencies. Keep the terminal open. Enter the show and search under **在线 → 免登录点播 · 三平台**. Press **Tab** if the library is closed.
 
 Only the local service can search NetEase Cloud Music, QQ Music, and Kugou. It lists full tracks the provider allows guests to download, skipping previews, paid versions, and tracks that require sign-in. Some popular songs may be unavailable. GitHub Pages still supports the browser catalog and local imports.
 

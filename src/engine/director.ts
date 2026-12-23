@@ -1,10 +1,10 @@
-import type { Accents, BarCue, Track } from '../audio/types.ts'
+import type { Accents, BarCue, Track, ShellForm } from '../audio/types.ts'
 import type { State } from '../config/runtime.ts'
 import { config, daylight } from '../config/runtime.ts'
 import { musicalBeat } from '../audio/phase.ts'
-import { pictureAt } from './phrases.ts'
+import { ScreenScore,type Take } from './phrases.ts'
 import { Pulse } from './pulse.ts'
-import { flameReplyBeats, shellReplyBeats } from './cueSound.ts'
+import { flameReplyBeats, shellWindow } from './cueSound.ts'
 
 export const clamp = (x:number, a=0, b=1) => Math.max(a,Math.min(b,x))
 export type Levels = {low:number;mid:number;high:number;mic:number}
@@ -19,16 +19,18 @@ export function random(seed:number) {
 export class Director {
   private state = {...config.defaults}
   private pulse = new Pulse()
+  private screens = new ScreenScore()
   frame = {
     time:0, cursor:0, attacks:undefined as Accents|undefined, beat:0, bar:1, section:'intro', look:'L00', energy:0, kick:0, build:0,
     songKey:0, sectionIndex:0, dropIndex:0, pinned:false, sectionEnergy:0,
-    pictureBefore:false, pictureAfter:false,
+    pictureBefore:false, pictureAfter:false, take:undefined as Take|undefined,
     barCues:null as BarCue[]|null,
     sectionBeat:0, progress:0, remaining:0, snare:0, hat:0, note:0, pitch:0,
     noteIndex:0, hitIndex:0, snareIndex:0, mic:0, spb:0,
     kickAge:100,snareAge:100,hatAge:100,noteAge:100,nextKick:100,nextSnare:100,
     low:0, mid:0, high:0, artist:'', motion:1, steady:false,
     burst:100, single:false, fire:100, steam:100, drop:100, paper:100, blackout:0, gather:0,
+    burstForm:undefined as ShellForm|undefined, burstIndex:0, burstSection:0, burstDuration:3.7, burstStrength:1, burstRise:1.85,
   }
 
   // The same clock and score determine all action ages. Seeking into a shot
@@ -42,28 +44,42 @@ export class Director {
     f.sectionEnergy=section.e
     f.pinned=!!section.pinned
     f.dropIndex=Math.max(0,track.drops.findLastIndex(v=>v.t<=t+1e-6))
-    f.songKey=track.id==='tide'?0:Math.abs((track.arrangement?.index??0)+
-      track.id.charCodeAt(track.id.length-1)+Math.round(track.bpm))%12
     const progress=clamp((t-section.t)/Math.max(.01,(next?.t ?? track.duration)-section.t))
-    let drop=100, burst=100, chorus=100
+    let drop=100, burst=100, chorus=100, downbeat=-1
     f.single=false
-    if(inShow) for(const mark of track.drops) {
+    f.burstForm=undefined
+    f.burstIndex=f.burstSection=0
+    f.burstDuration=3.7
+    f.burstRise=1.85
+    f.burstStrength=1
+    if(inShow) for(const [index,mark] of track.drops.entries()) {
       const age=t-mark.t
       if(mark.score===0){if(age>=0)chorus=Math.min(chorus,age);continue}
-      if(age>=0 && age<drop) drop=age
+      if(age>=0 && age<drop){drop=age;downbeat=index}
       if(mark.fireworks && age>=-1.85 && age<burst) {
         // A second, isolated shell punctuates the end of the first four bars.
-        const follow=age-shellReplyBeats*spb
+        const window=shellWindow(track,index)
+        if(age< -window.rise)continue
+        const follow=age-window.reply
         f.single=follow>=-1.85
         burst=f.single?follow:age
+        f.burstForm=mark.form
+        f.burstIndex=index
+        f.burstSection=window.section
+        f.burstStrength=clamp(mark.score)
+        f.burstRise=f.single?1.85:window.rise
+        const room=f.single?window.total-window.reply:Math.min(window.total,window.reply-1.85)
+        f.burstDuration=clamp(room,0,3.7)
       }
     }
     f.burst=burst
     f.drop=drop
     // One flame answer per drop. Later bars belong to the LED image.
     const reply=flameReplyBeats*spb
-    f.fire=drop<reply*2?drop%reply:100
-    f.steam=drop
+    const window=downbeat>=0&&drop<Math.max(2.35,reply*2)?shellWindow(track,downbeat):undefined
+    f.fire=window&&drop<window.fireRoom&&drop<reply*2?
+      drop<reply?drop:drop>=window.flame?drop-reply:100:100
+    f.steam=window&&drop<window.fireRoom?drop:100
     f.paper=Math.min(chorus,drop)
     f.beat=beat; f.bar=Math.floor(beat/4)+1
     f.time=time
@@ -92,10 +108,11 @@ export class Director {
       f.remaining=Math.max(0,(end-t)/spb)
     }
     f.section=section.type
-    // Look across a section boundary only near the cut. Seeking directly
-    // into a dissolve must give the same answer as playing through it.
-    f.pictureBefore=inShow&&f.sectionBeat<2&&this.adjacent(track,i-1,true,spb,base)
-    f.pictureAfter=inShow&&f.remaining<2&&this.adjacent(track,i+1,false,spb,base)
+    const screen=this.screens.read(track,i,f.sectionBeat,base)
+    f.songKey=screen.key
+    f.take=inShow?screen.take:undefined
+    f.pictureBefore=inShow&&screen.from
+    f.pictureAfter=inShow&&screen.into
     f.look=inShow?section.look:'L00'
     f.artist=track.id.startsWith('local-')?'LUMEN':track.artist
     f.low=clamp(levels.low+levels.mic*.6); f.high=levels.high; f.mid=levels.mid
@@ -121,20 +138,6 @@ export class Director {
       f.barCues=section.visual.bars
     }
     return s
-  }
-  private adjacent(track:Track,index:number,tail:boolean,spb:number,base:State){
-    const s=track.sections[index]
-    if(!s||s.pinned)return false
-    const look=config.looks[s.look]
-    const motif=s.visual?.look===s.look?config.looks[s.visual.motif]:undefined
-    if((motif?.pattern??look?.pattern??base.pattern)<2)return false
-    const end=track.sections[index+1]?.t??track.duration
-    const at=(t:number)=>{
-      const b=musicalBeat((t-track.offset)/spb,track.rhythm)
-      return track.rhythm&&Math.abs(b-Math.round(b))<.04?Math.round(b):b
-    }
-    const length=at(end)-at(s.t)
-    return !!pictureAt(s.type,tail?length-.00001:0,length)
   }
   light(s:State,levels:Levels){
     const f=this.frame

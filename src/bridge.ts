@@ -13,6 +13,7 @@ export function connect(field:Field, session:Session) {
   let frozen=false, resume=false, blocked=false, locked=false, deferred=false
   let forced:string|null=null, drift=0, exposure=1, previous=0, track=session.track
   const events=new Map<Cue,number>(), pending=new Set<Cue>()
+  let shell=-1
   const audition={flame:false,co2:false,triggers:pending}
   const age=(k:Cue)=>field.clock-(events.get(k)??-100)
   const clearCues=()=>{events.clear();pending.clear()}
@@ -65,7 +66,10 @@ export function connect(field:Field, session:Session) {
           s.exposure=session.state.exposure
           field.director.light(s,field.levels)
         }
-        if(Math.min(salvo,single)<8){f.burst=Math.min(salvo,single);f.single=single<salvo}
+        if(Math.min(salvo,single)<8){
+          f.burst=Math.min(salvo,single);f.single=single<salvo
+          f.burstForm=undefined;f.burstIndex=shell;f.burstSection=0;f.burstStrength=1;f.burstDuration=3.7;f.burstRise=1.85
+        }
         f.paper=Math.min(f.paper,salvo)
         const fire=Math.min(age('flame'),drop), steam=Math.min(age('co2'),drop)
         f.fire=Math.min(f.fire,fire)
@@ -84,6 +88,7 @@ export function connect(field:Field, session:Session) {
       }
     },
     trigger:cue=>{
+      if(cue==='single'||cue==='salvo'||cue==='drop')shell++
       if(frozen){
         if(cue==='shutter'&&age(cue)===0)events.delete(cue)
         else events.set(cue,field.clock-(cue==='shutter'?0:.54))

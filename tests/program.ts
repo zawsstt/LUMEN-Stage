@@ -6,6 +6,7 @@ import { Director,silent } from '../src/engine/director.ts'
 import { Sequence } from '../src/stage/sequence.ts'
 import { Program, Scene, sceneId, sceneName, projectileX, deskRoute, previewShutter, focusEffects } from '../src/stage/program.ts'
 import { notes } from '../src/stage/art/strings.ts'
+import { isMotif,isStory } from '../src/engine/repertoire.ts'
 import { towers } from '../src/stage/channels.ts'
 
 const tide=tracks.find(x=>x.id==='tide')!
@@ -56,7 +57,11 @@ test('physical routing, transport blackout and explicit controls own their fixtu
   const s=cue(37.5,{cinema,beamRoute:6})
   assert.equal(s.program.id,cinema)
   assert.equal(count(s.beams)+count(s.spots)+count(s.lasers),0)
-  const anchor=cue(30.035)
+  const split=cue(30.035)
+  assert.equal(split.program.id,Scene.shutter)
+  assert.equal(split.program.focus,1)
+  assert.ok(count(split.beams)>0&&count(split.spots)>0&&!count(split.lasers))
+  const anchor=cue(30.035,{cinema:Scene.classic})
   assert.equal(anchor.program.id,0)
   assert.deepEqual([anchor.beams,anchor.spots,anchor.lasers].map(count),[16,10,0])
 })
@@ -81,28 +86,33 @@ test('the tip crosses the centre on beat eight, and its lights track actual towe
   }
 })
 
-test('consecutive pictures keep the moving heads parked through the dip, even after a seek',()=>{
+test('adjacent pictures stay fully lit throughout a moving dissolve, even after a seek',()=>{
   const show=new Sequence()
   for(const t of [15,22.5,75,82.5,90,97.5]){
     for(const delta of [0,-.001,.001,-.375,.375,-.7,.7]){
       const s=cue(t+delta,{},show)
       assert.equal(s.program.focus,1,'lost the wall at '+(t+delta))
       assert.equal(count(s.lasers)+count(s.spots)+count(s.blinders),0)
-      if(!delta)assert.equal(s.program.mix,0)
+      assert.equal(s.program.mix,1)
+      if(!delta){
+        assert.ok(s.program.second)
+        assert.ok(!s.program.partner)
+        assert.ok(s.program.transition>0&&s.program.transition<1)
+      }
       const before=s.texture.slice()
       cue(30.035,{},show)
       cue(t+delta,{},show)
       assert.deepEqual(s.texture,before)
     }
   }
-  for(const t of [7.7,29.7,33.95,41.05]){
+  for(const t of [7.7,7.97,134.48,134.91]){
     const {mix,focus}=cue(t).program
     assert.ok(mix>0&&mix<1)
     assert.equal(focus,mix,'the house rig should own the adjoining gap')
   }
 })
 
-test('a short or locked neighbouring section cannot claim a panoramic handover',()=>{
+test('a short build holds the picture while a locked section retains control',()=>{
   const sections=tide.sections.map(s=>({...s}))
   const song={...tide,sections}
   sections[1].pinned=true
@@ -113,7 +123,11 @@ test('a short or locked neighbouring section cannot claim a panoramic handover',
   assert.ok(cue(15.04,{},new Sequence(),song).program.focus<.1)
   sections[0].pinned=false
   sections[2].t=18
-  assert.ok(cue(14.96,{},new Sequence(),song).program.focus<.1)
+  const prior=cue(14.96,{},new Sequence(),song).program
+  const brief=cue(15.11,{},new Sequence(),song).program
+  assert.equal(prior.focus,1)
+  assert.equal(brief.id,prior.id)
+  assert.ok(brief.phase>prior.phase)
   for(const patch of [{cinema:Scene.classic},{pattern:1},{screenRoute:2},{strikeStyle:1},{led:0}])
     assert.equal(cue(22.5,patch).program.focus,0)
   const manual=cue(22.5,{cinema:Scene.moon}).program
@@ -146,27 +160,37 @@ test('the local picture is selected once per phrase, independent of changing sou
   }
 })
 
-test('all built-in scores vary their pictures and leave space for house lighting',()=>{
-  const ids=new Set<number>()
+test('all built-in scores visit the twenty stories and twelve studies with a dedicated house outro',()=>{
+  const ids=new Set<number>(),routes=new Set<number>()
   for(const track of tracks){
-    const show=new Sequence()
+    const show=new Sequence(),d=new Director()
     let lit=0,steps=0,last=0
     for(let beat=0;beat<track.duration*track.bpm/60;beat+=.5){
-      cue(beat*60/track.bpm,{},show,track)
+      const t=beat*60/track.bpm
+      const state=d.cue(config.defaults,track,t,t,silent,true)
+      d.protect(state)
+      show.update({...state,...d.frame})
       const p=show.program
       if(p.id){
-        assert.ok(!last||last===p.id||p.mix<.3)
+        assert.ok(!last||last===p.id||p.mix<.3||p.second?.id===last,track.id+' at '+t)
         assert.ok(p.phase>=0&&p.phase<=1)
         ids.add(p.id)
+        routes.add(p.route)
         if(p.mix>.5)lit++
       }
-      if(p.mix===1)assert.equal(count(show.spots)+count(show.lasers),0)
+      if(p.mix===1){
+        assert.equal(count(show.lasers),0)
+        if(!p.accent)assert.equal(count(show.spots),0)
+      }
+      if(d.frame.section==='outro')assert.equal(p.id,0)
       last=p.id
       steps++
     }
-    assert.ok(lit/steps>.25&&lit/steps<.72)
+    assert.ok(lit/steps>.59&&lit/steps<.94,track.id)
   }
-  assert.equal(ids.size,7)
+  assert.equal([...ids].filter(isStory).length,20)
+  assert.equal([...ids].filter(isMotif).length,12)
+  assert.equal(routes.size,9)
 })
 
 test('exact eight and twenty-four beat builds never toggle their image between frames',()=>{

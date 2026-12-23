@@ -91,6 +91,22 @@ test('local cues follow the measured instrument, including off-grid hits and res
   assert.notDeepEqual(hits(.551),hits(1.28))
 })
 
+test('the picture entrance cannot light the towers before an imported note or renew a silent bar',()=>{
+  const showing=song(sample())
+  const open=(t:number)=>{
+    const {beams}=inspect(showing,t).seq
+    return [...beams.keys()].filter(i=>beams[i]>.01)
+  }
+  assert.deepEqual(open(.175),[])
+  assert.equal(open(.205).length,4)
+  assert.deepEqual(open(.205),open(.551))
+  assert.deepEqual(open(1.14),[])
+  assert.equal(open(2.23).length,4)
+  assert.equal(open(4.18).length,4)
+  assert.deepEqual(open(6.2),[])
+  assert.deepEqual(open(7.85),[])
+})
+
 test('edits survive rerolls, even an explicit pin equal to its automatic value, and can rejoin automatic mode',()=>{
   const f=sample(),history=new Edits()
   let base=song(f), edited=structuredClone(base)

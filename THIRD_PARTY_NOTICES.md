@@ -17,7 +17,7 @@ Barlow Condensed © 2017 The Barlow Project Authors。随字体分发的版权�
 
 ## 联屏美术素材
 
-[联屏素材目录](src/stage/art/plates/)中的 9 张 WebP 由 OpenAI ImageGen 生成，经本地处理后适配 LUMEN 舞台 LED。龙首、龙爪、鳞片和龙珠使用 `head.webp`、`claw.webp`、`scales.webp`、`pearl.webp`，全景背景使用 `mist.webp`、`titan.webp`、`land.webp`、`void.webp`、`lacquer.webp`。这些素材随网页构建产物提供，演出时由[联屏渲染器](src/stage/art/plates.ts)在本地加载，无需调用图像生成服务。
+[联屏素材目录](src/stage/art/plates/)中的 14 张 WebP 由 OpenAI ImageGen 生成，经本地处理后适配 LUMEN 舞台 LED。龙首、龙爪、鳞片和龙珠使用 `head.webp`、`claw.webp`、`scales.webp`、`pearl.webp`，全景背景使用 `mist.webp`、`titan.webp`、`land.webp`、`void.webp`、`lacquer.webp`。新增的 `meridian.webp`、`passage.webp`、`tempest.webp` 和 `zenith.webp` 分别提供两幅全景背景，`vermillion.webp` 用作朱雀的面部与胸甲纹理。翼骨、羽片、列车、船只和烟花等动作由程序实时绘制。这些素材随网页构建产物提供，演出时由[联屏渲染器](src/stage/art/plates.ts)在本地加载，无需调用图像生成服务。
 
 ## 在线曲库与可选的本机服务
 

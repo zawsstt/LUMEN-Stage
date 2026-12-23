@@ -10,7 +10,7 @@ export const scores: Score[] = [
     cues: [[0,'intro','L02',.45], [8,'build','L06',.64], [16,'drop','L02',.91],
       [32,'breakdown','L10',.37], [40,'verse','L11',.52], [48,'build','L04',.78],
       [56,'drop','L12',1], [72,'outro','L01',.31]],
-    bars: 80, pyro: [56],
+    bars: 80, pyro: {56:'crown'},
   },
   {
     id: 'halide', title: 'Halide', artist: 'NOMA/7', aliases: 'noma7 noma seven n7 卤光 luguang lg',
@@ -19,7 +19,7 @@ export const scores: Score[] = [
     cues: [[0,'intro','L03',.53],[8,'verse','L09',.67],[24,'build','L06',.8],
       [32,'drop','L08',1],[48,'breakdown','L01',.31],[56,'build','L04',.62],
       [64,'drop','L03',.91],[80,'outro','L02',.42]],
-    bars: 88, pyro: [32],
+    bars: 88, pyro: {32:'fan'},
   },
   {
     id: 'amber', title: '落日航线', artist: '琥珀岛', aliases: 'hupodao hpd amber luorihangxian lrhx sunset',
@@ -28,7 +28,7 @@ export const scores: Score[] = [
     cues: [[0,'intro','L11',.36],[8,'verse','L02',.58],[16,'build','L04',.76],
       [24,'drop','L07',.9],[40,'breakdown','L11',.32],[56,'build','L10',.62],
       [64,'drop','L12',1],[80,'outro','L07',.3]],
-    bars: 88, pyro: [64],
+    bars: 88, pyro: {64:'willow'},
   },
   {
     id: 'prism', title: 'Prism Shift', artist: 'KILO HZ', aliases: 'kilohz khz kilohertz 棱镜 lengjing lj',
@@ -36,7 +36,7 @@ export const scores: Score[] = [
     roots: [0, 0, 3, 5], hook: [7,4,-1,2, 0,-1,0,4, 7,4,-1,2, 4,5,4,2],
     cues: [[0,'intro','L09',.44],[8,'build','L03',.62],[16,'drop','L06',.9],
       [32,'verse','L10',.62],[40,'build','L04',.75],[48,'drop','L09',.96],[64,'outro','L03',.38]],
-    bars: 72, pyro: [],
+    bars: 72, pyro: {48:'rings'},
   },
   {
     id: 'drift', title: '夜航漂流', artist: '澜序', aliases: 'lanxu lx yehangpiaoliu yhpl drift',
@@ -45,7 +45,7 @@ export const scores: Score[] = [
     cues: [[0,'intro','L01',.36],[8,'verse','L10',.5],[24,'build','L02',.77],
       [32,'drop','L06',.95],[48,'breakdown','L11',.39],[56,'build','L04',.68],
       [64,'drop','L07',.92],[80,'outro','L01',.28]],
-    bars: 88, pyro: [32],
+    bars: 88, pyro: {32:'split'},
   },
   {
     id: 'nine', title: 'Sector 09', artist: 'NOMA/7', aliases: 'noma7 noma seven n7 sector09 第九区 dijiuqu djq',
@@ -54,7 +54,7 @@ export const scores: Score[] = [
     cues: [[0,'intro','L01',.33],[8,'verse','L09',.57],[16,'build','L03',.74],
       [24,'drop','L09',.93],[40,'breakdown','L02',.45],[48,'build','L06',.65],
       [56,'drop','L08',.99],[72,'outro','L03',.4]],
-    bars: 80, pyro: [],
+    bars: 80, pyro: {56:'palm'},
   },
   {
     id: 'halo', title: '光的半径', artist: '琥珀岛', aliases: 'hupodao hpd amber guangdebanjing gdbj halo',
@@ -62,7 +62,7 @@ export const scores: Score[] = [
     roots: [2, 0, 6, 5], hook: [9,7,-1,4, 6,7,-1,9, 8,7,6,4, -1,-1,2,4],
     cues: [[0,'intro','L11',.37],[8,'verse','L07',.56],[16,'build','L10',.6],
       [24,'drop','L11',.82],[40,'breakdown','L02',.43],[48,'outro','L07',.31]],
-    bars: 56, pyro: [],
+    bars: 56, pyro: {},
   },
   {
     id: 'ignition', title: 'Ignition', artist: 'KILO HZ', aliases: 'kilohz khz kilohertz 点燃 dianran dr',
@@ -70,7 +70,7 @@ export const scores: Score[] = [
     roots: [0, 5, 6, 4], hook: [11,-1,9,7, -1,6,7,9, 11,-1,9,7, 6,4,6,7],
     cues: [[0,'intro','L08',.52],[8,'build','L04',.68],[16,'drop','L07',.87],
       [32,'verse','L11',.53],[40,'build','L06',.77],[48,'drop','L12',1],[64,'outro','L08',.38]],
-    bars: 72, pyro: [48],
+    bars: 72, pyro: {48:'peony'},
   },
 ]
 
@@ -78,7 +78,7 @@ export const tracks: Track[] = scores.map(song => {
   const bar = 240 / song.bpm
   const sections = song.cues.map(([i, type, look, e]) => ({ t: i * bar, type, look, e }))
   const drops = song.cues.filter(cue => cue[1] === 'drop').map(([i,,,e]) =>
-    ({ t: i * bar, score: e, fireworks: song.pyro.includes(i) }))
+    ({ t: i * bar, score: e, fireworks: !!song.pyro[i], form:song.pyro[i] }))
   // Transport overview from section dynamics and the score's kick envelope.
   const waveform = Array.from({length: 384}, (_, i) => {
     const position = song.bars * i / 384

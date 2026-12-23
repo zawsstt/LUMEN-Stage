@@ -3,7 +3,7 @@ import type { Track } from './audio'
 import { config, type Quality } from './config/runtime'
 import type { Field } from './engine/field'
 import { clamp } from './engine/director'
-import { sceneId,sceneName } from './stage/program'
+import { sceneId,sceneName,relayId,relayName } from './engine/repertoire'
 import { seats } from './engine/positions'
 import type { Photograph } from './photo'
 import type { OnlineSong } from './audio/onlineTypes'
@@ -13,6 +13,8 @@ type Credit = {id:string; song:OnlineSong; format:string; original:File}
 
 const params = new URLSearchParams(location.hash.slice(1))
 const entryScene=sceneId(params.get('scene'))
+const entryRoute=relayId(params.get('relay'))
+const entryLength=['','16','32','48'].indexOf(params.get('length')??'')
 const initial = tracks.find(t=>t.id===params.get('track')) ?? tracks[0]
 const start = clamp(Number(params.get('t'))||0,0,initial.duration-.1)
 const seat = Number(params.get('seat'))-1
@@ -24,7 +26,7 @@ export const desk=$state({
   position:entrySeat, x:0,z:71,yaw:0, toast:'', mic:false, gyro:false, beat:0, visible:true,
   upload:null as Track|null, analyzing:0, failed:'', highlight:null as Photograph|null, holding:false,
   volume:config.defaults.volume, reduceFlash:config.defaults.reduceFlash, reduceMotion:config.defaults.reduceMotion,
-  lightOffset:config.defaults.lightOffset, scene:entryScene,
+  lightOffset:config.defaults.lightOffset, scene:entryScene, relay:entryRoute, length:Math.max(0,entryLength),
   quality:quality as Quality, muted:false, queue:[] as (Track|OnlineSong)[],
   transfer:null as Transfer|null, credit:null as Credit|null, onlineError:'', photoFilter:'原色',
 })
@@ -47,6 +49,8 @@ export class Session {
   private request=0
   private pausedAt=start
   sceneOverride:number=entryScene
+  routeOverride=entryRoute
+  lengthOverride=Math.max(0,entryLength)
   private revision=0
   private onlineJob?:AbortController
   constructor(){
@@ -326,6 +330,9 @@ export class Session {
       t:this.time.toFixed(3),seat:String(desk.position+1)})
     const name=sceneName(this.sceneOverride)
     if(this.sceneOverride&&name)share.set('scene',name)
+    const relay=relayName(this.routeOverride)
+    if(this.routeOverride&&relay)share.set('relay',relay)
+    if(this.lengthOverride&&this.sceneOverride)share.set('length',String(16*this.lengthOverride))
     url.hash=share.toString()
     try{await navigator.clipboard.writeText(url.href);say('已复制此刻的演出链接')}
     catch {location.hash=url.hash; say('已将演出时刻写入地址栏')}

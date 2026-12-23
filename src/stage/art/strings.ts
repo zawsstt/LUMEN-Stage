@@ -1,4 +1,4 @@
-import type { Program } from '../program.ts'
+import type { Picture } from '../program.ts'
 import { dot,glow,line,shape,smooth,tau,tint,type Brush,type Palette } from './ink.ts'
 
 const {abs,cos,sin,exp}=Math
@@ -29,7 +29,7 @@ function star(c:Brush,x:number,y:number,r:number,col:string){
     x+r*1.52,y,x+r*.28,y+r*.25,x,y+r,x-r*.28,y+r*.25)
 }
 
-export function strings(c:Brush,p:Palette,t:number,pulse:number,show:Program){
+export function strings(c:Brush,p:Palette,t:number,pulse:number,show:Picture){
   const time=tau*t
   const colors=[tint(p.main,'#ff9182',.71),tint(p.light,pearl,.84),'#68e6ec']
   // A resonator in the centre, with long filaments converging on the eye.

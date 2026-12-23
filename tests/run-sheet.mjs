@@ -18,7 +18,7 @@ function count(a){
 }
 for(const song of tracks){
   const director=new Director(),show=new Sequence(),frame={}
-  const record={id:song.id,samples:0,black:0,hits:0,broad:0,panorama:0,independent:0,
+  const record={id:song.id,samples:0,black:0,hits:0,broad:0,panorama:0,independent:0,dissolves:0,banks:0,
     layouts:{},moves:{},heads:{min:144,max:0,mean:0},longestAllOn:0}
   const rate=48
   let on=0,wasWhite=0
@@ -47,8 +47,12 @@ for(const song of tracks){
     }
     if(white&&!wasWhite)record.hits++
     if(white===CHANNELS&&wasWhite!==CHANNELS)record.broad++
-    if(program===1&&!multi)record.panorama++
-    if(multi)record.independent++
+    const picture=show.program
+    const banking=picture.partner&&show.banks.sourceB.some(value=>value>.02)
+    if(picture.second&&!picture.partner)record.dissolves++
+    if(banking)record.banks++
+    if(program===1&&!multi&&!banking)record.panorama++
+    if(multi||banking)record.independent++
     wasWhite=white
     record.samples++
   }

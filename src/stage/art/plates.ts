@@ -1,4 +1,4 @@
-// The two wide diptychs each contain two independent full-width panoramas.
+// Wide diptychs each contain two independent full-width panoramas.
 // URLs stay local in development, the static build and the offline cache.
 const sources={
   claw:new URL('./plates/claw.webp',import.meta.url).href,
@@ -10,6 +10,11 @@ const sources={
   land:new URL('./plates/land.webp',import.meta.url).href,
   void:new URL('./plates/void.webp',import.meta.url).href,
   lacquer:new URL('./plates/lacquer.webp',import.meta.url).href,
+  meridian:new URL('./plates/meridian.webp',import.meta.url).href,
+  passage:new URL('./plates/passage.webp',import.meta.url).href,
+  tempest:new URL('./plates/tempest.webp',import.meta.url).href,
+  zenith:new URL('./plates/zenith.webp',import.meta.url).href,
+  vermillion:new URL('./plates/vermillion.webp',import.meta.url).href,
 }
 type Name=keyof typeof sources
 export const plates:Partial<Record<Name,HTMLImageElement>>={}

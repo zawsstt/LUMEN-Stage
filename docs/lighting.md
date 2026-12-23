@@ -2,7 +2,57 @@
 
 **演出含强光与快速闪烁。** 可在入口和现场设置里开启「减少闪烁」。下方示例均为静帧。
 
-[七套联屏画面](#七套联屏画面) · [逐拍看演出](#从第一声底鼓开始) · [设备校准](#校准灯光提前量) · [选景优先级](#自动选景与手动覆盖) · [调试台](#单独搭配颜色与图案) · [实现与验证](#地址与实现)
+[全部画面](#二十幅全景与十二套图案) · [分块联动](#八种分块联动) · [烟花时间表](#七种烟花) · [首批七景](#七套联屏画面) · [逐拍看演出](#从第一声底鼓开始) · [设备校准](#校准灯光提前量) · [选景优先级](#自动选景与手动覆盖) · [调试台](#单独搭配颜色与图案) · [实现与验证](#地址与实现)
+
+## 二十幅全景与十二套图案
+
+从同一机位和拍位比较每幅画面。上面五排将一个完整场景铺在所有屏幕上，下面三排让第二路图案进入不同的翼屏或花瓣。点击名称即可在现场打开。
+
+| 组别 | 01 | 02 | 03 | 04 |
+| --- | --- | --- | --- | --- |
+| 东方 | [游龙逐珠](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=dragon&length=32&relay=wall) | [千峰云海](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=peaks&length=32&relay=wall) | [折纸飞鸟](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=cranes&length=32&relay=wall) | [朱雀振翅](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=phoenix&length=32&relay=wall) |
+| 海洋 | [潮汐月轮](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=moon&length=32&relay=wall) | [深海浮灯](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=jelly&length=32&relay=wall) | [碧海飞翼](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=manta&length=32&relay=wall) | [月港千帆](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=harbor&length=32&relay=wall) |
+| 天象 | [星轨引力](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=orbit&length=32&relay=wall) | [鎏金浑仪](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=armillary&length=32&relay=wall) | [雪境极光](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=aurora&length=32&relay=wall) | [星际航标](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=voyager&length=32&relay=wall) |
+| 远行 | [霓城夜航](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=city&length=32&relay=wall) | [沙海星门](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=dunes&length=32&relay=wall) | [云海列车](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=rail&length=32&relay=wall) | [光梭贯穿](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=lance&length=32&relay=wall) |
+| 元素 | [弦光共振](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=strings&length=32&relay=wall) | [琉璃花信](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=bloom&length=32&relay=wall) | [风暴之眼](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=storm&length=32&relay=wall) | [熔岩铸星](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=caldera&length=32&relay=wall) |
+| 金属与折面 | [赤金光阑](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=shutter&length=32&relay=answer) | [铜铸鳞甲](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=scales&length=32&relay=rows) | [折面风帆](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=sails&length=32&relay=iris) | [流银潮汐](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=mercury&length=32&relay=ripple) |
+| 空间与波形 | [琉璃回廊](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=lenses&length=32&relay=converge) | [音浪山脊](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=ridges&length=32&relay=shuttle) | [悬城投影](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=skyline&length=32&relay=braid) | [极夜隧道](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=tunnel&length=32&relay=echo) |
+| 色彩与速度 | [磁极列阵](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=poles&length=32&relay=answer) | [分光晶栅](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=spectrum&length=32&relay=rows) | [竞速天际](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=speedway&length=32&relay=iris) | [星棱矩阵](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=22.5&seat=3&scene=crystals&length=32&relay=ripple) |
+
+内置曲按曲库顺序播放，前十二次主图案各不相同。本地导入和在线点播共用另一组编排。新曲首次排演时，系统会给每个高潮乐句分配主图案，每轮十二套用完后再重排。暂停、跳转和重播同一编排都会保留原来的选择。最近 128 个编排只在当前页面记忆，刷新后重新开始。短促的分块回应可提前引用其中的图案。
+
+## 八种分块联动
+
+用同一套「赤金光阑」试听不同分区。圆屏始终保留主画面，花瓣和两翼可以显示第二路内容。要把画面完整铺回整座舞台，选[全景同屏](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=31&seat=3&scene=shutter&relay=wall)。
+
+| 联动方式 | 观众席能看到的动作 |
+| --- | --- |
+| [左右应答](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=31&seat=3&scene=shutter&relay=answer) | 底鼓选定一侧，另一侧用军鼓和切分音回应。 |
+| [三排接力](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=31&seat=3&scene=shutter&relay=rows) | 上下三排分开接拍，另一翼按小节错开一排。 |
+| [花瓣开合](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=31&seat=3&scene=shutter&relay=iris) | 相对的两组花瓣同时旋转，内外层交替接管亮纹。 |
+| [圆心扩散](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=31&seat=3&scene=shutter&relay=ripple) | 从圆心越过花瓣，向最外侧的翼屏传递。 |
+| [两翼汇聚](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=31&seat=3&scene=shutter&relay=converge) | 左右翼尖同时启动，亮纹沿灯带向内会合。 |
+| [穿屏追光](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=31&seat=3&scene=shutter&relay=shuttle) | 光头沿舞台宽度往返，三排略微错开。 |
+| [交错编织](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=31&seat=3&scene=shutter&relay=braid) | 上下两道斜纹逆向穿行，交叉处亮起第二幅图案。 |
+| [分区回声](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=31&seat=3&scene=shutter&relay=echo) | 四组相邻屏依次响应，保留上一组亮度的短尾。 |
+
+## 七种烟花
+
+[![冠形烟花从舞台中间向两翼错开绽放，圆屏保留夜航画面](visuals/crown.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=102&seat=3)
+
+点击曲名从起爆前约 2.5 秒进入。每首歌的主烟花有独立造型，留有足够时间时，16 拍后再放一枚不同造型的单发烟花。《光的半径》保留安静的天空。
+
+| 曲名 | 起爆位置 | 主烟花 |
+| --- | ---: | --- |
+| [潮汐引力](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=102.500&seat=3) | 1:45.00 | 金冠 · 两层长短不同的金红光线 |
+| [Halide](https://zawsstt.github.io/LUMEN-Stage/#track=halide&t=52.357&seat=3) | 0:54.86 | 扇面 · 从低处向两侧依次展开 |
+| [落日航线](https://zawsstt.github.io/LUMEN-Stage/#track=amber&t=101.284&seat=3) | 1:43.78 | 垂柳 · 长尾下垂 |
+| [Prism Shift](https://zawsstt.github.io/LUMEN-Stage/#track=prism&t=88.929&seat=3) | 1:31.43 | 双环 · 两个带倾角的交圈 |
+| [夜航漂流](https://zawsstt.github.io/LUMEN-Stage/#track=drift&t=60.451&seat=3) | 1:02.95 | 分裂 · 主枝先飞出，再爆出子星 |
+| [Sector 09](https://zawsstt.github.io/LUMEN-Stage/#track=nine&t=96.324&seat=3) | 1:38.82 | 棕榈 · 七束上扬的弧线 |
+| [Ignition](https://zawsstt.github.io/LUMEN-Stage/#track=ignition&t=84.773&seat=3) | 1:27.27 | 牡丹 · 双层球形星点 |
+
+导入歌曲仍按分析置信度、阈值和标记决定是否放烟花。可以在自定义时间线上单独关闭某个节点。遇到紧邻的下一次起爆，系统会缩短升空和余焰时间，取消容不下的回声。调试台连续触发齐射可以轮看不同造型。
 
 ## 七套联屏画面
 
@@ -37,21 +87,21 @@
 | [00:07.50](http://127.0.0.1:5173/#track=tide&t=7.5&seat=7) | 7 → 3 | 第一声底鼓落下，四点落光让位给潮汐月轮。切到 [3 号机位](http://127.0.0.1:5173/#track=tide&t=11.25&seat=3)看月轮与浪花 |
 | [00:15.00](http://127.0.0.1:5173/#track=tide&t=15&seat=3) | 3 | 星轨引力进入第一段蓄势，碎片在圆盘前后穿行 |
 | [00:22.50](http://127.0.0.1:5173/#track=tide&t=22.5&seat=3) | 3 | 光梭从左翼启动，00:26.25 梭尖越过中心。看沿途主光束怎样接力 |
-| [00:27](http://127.0.0.1:5173/#track=tide&t=27&seat=3) | 3 | 光梭奔向右翼，军鼓滚奏加速。最后一拍先撤两翼，再收花瓣 |
-| 00:30.000 | 3 | 第一段 Drop 到来，166 路共同描亮冰蓝螺旋。亮纹从圆心穿过花瓣，沿三层翼屏传出去 |
-| 00:30.104 | 3 | 首击峰值已过，侧翼仍有流光，图案间的细金线与暖色落光呼应 |
+| [00:27](http://127.0.0.1:5173/#track=tide&t=27&seat=3) | 3 | 光梭奔向右翼，军鼓滚奏加速。最后一拍收低两翼，光阑提前进入光梭的尾迹 |
+| 00:30.000 | 3 | 第一段 Drop 到来，赤金光阑接过圆屏。灯束跟随亮纹，从花瓣传向两翼 |
+| 00:30.104 | 3 | 光阑占据大部分画面，光梭的残影退出两侧 |
 | 00:30.469 起 | 3 | 花瓣、扇区和翼屏分组应答。首个八拍留给灯光和舞台特效 |
 | [00:33.75](http://127.0.0.1:5173/#track=tide&t=33.75&seat=3) | 3 | 游龙入画，00:37.50 经过中央。注意龙背的起伏怎样传向尾端 |
 | [01:15.00](http://127.0.0.1:5173/#track=tide&t=75&seat=3) | 3 | 弦光共振中，左边的光点预告下一次起音，到达圆心后继续向右 |
 | [01:22.50](http://127.0.0.1:5173/#track=tide&t=82.5&seat=3) | 3 | 千峰云海接过弦光。01:26.25 可见飞鸟剪影横越山脊 |
-| [01:30.00](http://127.0.0.1:5173/#track=tide&t=90&seat=3) | 3 | 折纸飞鸟进入第二段蓄势，01:33.75 领鸟居中，随后转入星轨引力 |
-| [01:42](http://127.0.0.1:5173/#track=tide&t=102&seat=3) | 3 或 7 | 烟花升空，01:45 起爆，火焰、光束和屏幕同时换段 |
+| [01:30.00](http://127.0.0.1:5173/#track=tide&t=90&seat=3) | 3 | 折纸飞鸟进入第二段蓄势，01:33.75 领鸟居中，随后转入星际航标 |
+| [01:42](http://127.0.0.1:5173/#track=tide&t=102&seat=3) | 3 或 7 | 金冠升空，01:45 从中间向两侧绽放。三排屏幕接力，火焰避开圆屏 |
 
 想单看四点落光，可以用 [00:07.50 · 经典图案](http://127.0.0.1:5173/#track=tide&t=7.5&seat=7&scene=classic)。听切分音可从[《落日航线》00:37](http://127.0.0.1:5173/#track=amber&t=37)开始。第一段 Drop 的底鼓落在第 0、1.5、2.75 拍，第 1、2 拍留空。
 
 ## 校准灯光提前量
 
-1. 先接好实际使用的音箱、耳机和显示器。打开「现场设置」，把「灯光」滑块**归零**。保持舒适的亮度，用 [00:27 到 00:34](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=27&seat=3) 听几次稳定的底鼓，对照螺旋展开和灯架换组。
+1. 先接好实际使用的音箱、耳机和显示器。打开「现场设置」，把「灯光」滑块**归零**。保持舒适的亮度，用 [00:27 到 00:34](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=27&seat=3) 听几次稳定的底鼓，对照光阑展开和灯架换组。
 2. **先听到鼓再看到灯，向右调正值。先看到灯再听到鼓，向左调负值。** 范围为 −250 至 +250 ms，步长 5 ms。可以先试 20 ms，再逐格细调。归零只清除手调值，自动补偿仍在运行。
 3. 设置保存在当前浏览器中。换接蓝牙耳机、外接屏或投影仪后，重新检查。若偏差忽大忽小，先尝试降低「画质档位」。固定提前量只能校正常见的时间偏差，无法补回漏掉的帧。
 
@@ -59,9 +109,10 @@
 
 ## 自动选景与手动覆盖
 
-- **自动选景**根据段落、乐句起点的主要声部、段落能量和编排版本选择主题。瞬时低频和麦克风响度会影响灯光强弱，不会让主题在乐句中途跳换。前奏先留出 16 拍，每段 Drop 开头留出 8 拍。蓄势段满 24 拍时可以安排两幅画面，最后 16 拍进入第二幅。剩余空间不足 8 拍时，保留原灯光编排。
-- **相邻画面**交接时，上一幅用 1.8 拍渐暗，下一幅用 1.55 拍渐亮。两侧的灯束收低，Spot 和激光等画面交接完再按乐句出场。可以从[第 14 秒](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=14&seat=3)观察月轮如何淡入星轨。遇到 Drop、留空或锁定的段落，交还原有灯光编排。
-- **指定画面**按歌曲拍位循环，通常每 16 拍完成一次动作。经典图案保留原有屏幕素材和灯光程序。自定义歌曲里已固定 Look 的段落跳过自动选景，仍可从设置里指定主题。内置曲目分享链接会带上手动选择的 `scene`，例如 `#track=tide&t=11.25&seat=3&scene=cranes`。
+- **自动选景**会在曲目载入时按乐段、拍速、主要声部和编排版本排好主题。八首内置曲按曲库顺序播放时，前十二次高潮图案各不相同。多数主景持续 24 到 40 拍。《潮汐引力》的首批七景保留 16 拍的展示时点。密集小段可沿用同一主景，各次踩点改变局部输出。
+- **相邻画面**共享一段重叠时间。新景在交接点前开始运动，旧景在交接点后继续走完动作。按屏幕地址进行线性光混合，从左右、中心或两翼分批接管。可从[第 14 秒](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=14&seat=3)看月轮转入星轨。暂停或跳转会按音频时钟重建两幅画面及每块屏的混合比例。
+- **指定画面**可以配合「分块联动」与「单景时长」。默认情况下，首批七景按 16 拍循环，新增主景按 32 拍循环，节拍图案按 8 拍循环。选择 16、32、48 拍可直接调整整个动作的时长。以 128 BPM 为例，对应 7.5、15、22.5 秒。播放中换景会叠化，暂停中立即换景。分享内置曲时，链接带上手动选择，例如 [朱雀振翅与圆心扩散](https://zawsstt.github.io/LUMEN-Stage/#track=halide&t=48&seat=3&scene=phoenix&relay=ripple&length=32)。
+- **经典图案**保留原有灯光程序。导入歌曲中已固定 Look 的段落跳过自动选景。开启「减少动态」或「减少闪烁」会让分区接力回到全景同屏。手动控制区域和分片时，先恢复「自动选景」便于检查。
 - **调试台**指定 Look 后，优先预览该 Look 的图案或其中已设定的联屏主题。手动设置「屏幕图案」或「屏幕编排」也会让自动选景退场。想在这个 Look 上试联屏，请把「联屏画面」切至「手动」，再选主题。手动「光束编排」可以单独控制灯具。
 - **选了主题却看不到**，请依次检查 LED 亮度、黑场、「00 待机环」和「硬切频闪」。将「屏幕编排」恢复为「自动」，四个区域内容恢复为「随编排」，并在备份后清空分片指定。分区、熄屏和分片控制优先，即使只指定了一块翼屏，整幅联屏也会让位。各区亮度和轮廓亮度仍然有效。
 
@@ -156,23 +207,23 @@
 
 左右以观众面向舞台为准。每个 Look 的 `routing` 在第二版 JSON 中是一串 166 位的十进制数字，0 跟随，1 全景，2 虹膜，3 棱镜，4 箭阵，5 频谱，6 熄屏，7 光栅，8 深井，9 日蚀。这些编号用于分片内容，与「联屏画面」的主题编号分开。旧配置缺少新增项时会沿用域中已有的设置。
 
-三维网格直接带地址。除全景画面外，每帧还上传一张 166 × 3 的 RGBA8 数据纹理，共 1,992 字节。第一行包含亮度、轮廓、内容与应答色权重。第二行包含屏闪、相位、频谱和快门。第三行包含交接前的节目源及其权重、余辉和全景叠色。交接按音乐时间反算。拖回同一拍可复现，不需要第二次场景渲染。HDR 值与颜色分存。暗纹使用场景目标的透明度通道限制局部泛光，外侧保留溢光。144 个摇头灯由 48 台主光束灯与 96 台 Spot 组成，另有 64 个染色灯、40 个致盲灯和 16 个激光位。
+三维网格直接带地址。除全景画面外，每帧还上传一张 166 × 3 的 RGBA8 数据纹理，共 1,992 字节。第一行包含亮度、轮廓、内容与应答色权重。第二行包含屏闪、相位、频谱和快门。第三行包含交接前的节目源及其权重、余辉和全景叠色。双路联屏时，余辉通道传递各块屏的第二路画面权重。两路画布供全部屏幕共用，单路时不重绘第二幅。交接按音乐时间反算。拖回同一拍可复现，不需要第二次场景渲染。HDR 值与颜色分存。暗纹使用场景目标的透明度通道限制局部泛光，外侧保留溢光。144 个摇头灯由 48 台主光束灯与 96 台 Spot 组成，另有 64 个染色灯、40 个致盲灯和 16 个激光位。
 
 ### 验证与参考
 
-运行 `npm run test:panorama`，用 Chromium 检查七景在不同画质和窗口下的素材加载、选景、暂停、跳转重现、减少动态和减少闪烁。可用 `BROWSER_PATH` 指定本机浏览器可执行文件。
+运行 `npm run test:panorama`，用 Chromium 检查 20 个主景和 12 套图案在不同画质和窗口下的素材加载、选景、暂停、跳转重现、减少动态和减少闪烁。可用 `BROWSER_PATH` 指定本机浏览器可执行文件。
 
 在默认编排下，按每拍 8 个时刻采样 8 首内置曲目，实时频谱输入设为静音。下表统计主光束、Spot 和激光中输出值大于 0.01 的通道数。数字反映同时工作的灯位数量，不能换算为照度、频闪强度或设备延迟。
 
-| 19,968 个采样时刻 | v1.2.0 | v1.3.0 | v1.3.1 |
-| --- | ---: | ---: | ---: |
-| 平均同时开启 | 25.41 | 8.75 | 7.89 |
-| 第 95 百分位 | 41 | 25 | 24 |
-| 最大值 | 52 | 38 | 38 |
+| 19,968 个采样时刻 | v1.2.0 | v1.3.0 | v1.3.1 | v1.4.0 |
+| --- | ---: | ---: | ---: | ---: |
+| 平均同时开启 | 25.41 | 8.75 | 7.89 | 9.58 |
+| 第 95 百分位 | 41 | 25 | 24 | 24 |
+| 最大值 | 52 | 38 | 38 | 33 |
 
-v1.3.1 在 46 次相邻联屏交接中保留了舞台轮廓。交接期间共采样 1,242 次，Spot 和激光均未超过上述阈值。此规则只适用于自动编排。调试台可单独指定光束编排。
+v1.4.0 的 76 次相邻联屏交接共覆盖 1,229 个采样时刻，联屏混合期间没有退回经典底图。普通叠化期间收起 Spot，分块接力时只打开对应区域的灯。调试台可单独指定光束编排。
 
-在项目根目录运行 `node --test tests/program.ts tests/sync.ts tests/drop-alignment.ts tests/director.ts tests/sequence.ts`，可检查选景时刻、灯架追光、8 拍与 24 拍的临界切换、提前量变化、屏闪保护和分片控制。测试使用乐谱与模拟帧时间，实际显示和听感需在目标设备上复核。
+在项目根目录运行 `node --test tests/program.ts tests/linkage.ts tests/fireworks.ts tests/sync.ts tests/drop-alignment.ts tests/director.ts tests/sequence.ts`，可检查选景时刻、灯架追光、8 拍与 24 拍的临界切换、提前量变化、屏闪保护和分片控制。测试使用乐谱与模拟帧时间，实际显示和听感需在目标设备上复核。
 
 - 对称选灯和多步灯效可参考 grandMA3 的 [Wings](https://help.malighting.com/grandMA3/2.3/HTML/matricks_wings.html) 与 [Phasers](https://help.malighting.com/grandMA3/2.3/HTML/phaser.html)。分屏取景和按拍运动可参考 Resolume 的 [Input Selection](https://resolume.com/support/en/input-selection) 与 [BPM](https://resolume.com/support/en/bpm)。LUMEN 在浏览器内独立实现这些视觉效果，不连接实体控台。
 - 音频时间与起音识别可查阅 [MDN · getOutputTimestamp](https://developer.mozilla.org/en-US/docs/Web/API/AudioContext/getOutputTimestamp) 和 [FMP · Onset Detection](https://www.audiolabs-erlangen.de/resources/MIR/FMP/C6/C6S1_OnsetDetection.html)。

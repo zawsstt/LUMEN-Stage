@@ -108,6 +108,8 @@ export class Field {
       session.state.lightOffset,playing)
     const s=this.director.cue(session.state,session.track,visual,playing?visual:this.clock,this.levels,desk.entered,fade)
     if(session.sceneOverride&&!s.cinema)s.cinema=session.sceneOverride
+    if(session.routeOverride&&!s.cinemaRoute)s.cinemaRoute=session.routeOverride
+    if(session.lengthOverride&&!s.cinemaLength)s.cinemaLength=session.lengthOverride
     this.submit(s)
     if(this.snapshots.length){
       const copy=document.createElement('canvas')
@@ -127,13 +129,22 @@ export class Field {
     const samples=audio.levels()
     followLevels(this.levels,samples,this.delta)
   }
+  selectPicture(){
+    const current=this.stageFrame
+    if(!this.session.audio.playing||!Number.isFinite(current.cursor))return
+    const {cinema,cinemaRoute,cinemaLength,cursor:at}=current
+    current.selection={cinema,cinemaRoute,cinemaLength,at}
+  }
   submit(s:State,audition?:Audition){
     const f=this.frame, { audio }=this.session
     this.director.protect(s)
     this.controls.update(s,f,this.delta)
+    const edit=this.stageFrame.selection
+    if(edit&&(this.presentation.previousCursor<0||!audio.playing||f.cursor<edit.at||f.cursor-edit.at>=.84))
+      this.stageFrame.selection=undefined
     this.stage.update(Object.assign(this.stageFrame,s,f),this.camera)
-    const focus=this.stage.show.program.focus
-    if(focus){
+    const focus=this.stage.show.program.rigFocus
+    if(this.stage.show.program.focus){
       s.primary=this.stageFrame.primary
       s.secondary=this.stageFrame.secondary
       s.accent=this.stageFrame.accent
@@ -142,7 +153,7 @@ export class Field {
     focusEffects(s,focus,audition)
     this.site.update(s,f,this.camera)
     this.audience(s,f,this.camera,this.controls.jumped)
-    this.fx.update(s,f,this.camera,focus)
+    this.fx.update(s,f,this.camera,focus,audition?.flame||audition?.co2?1:this.stage.show.program.route)
     const p=this.camera.position
     audio.updateSettings(s);audio.setListener(p.x,p.y,p.z,this.camera.rotation.y)
     if(desk.entered&&audio.playing){

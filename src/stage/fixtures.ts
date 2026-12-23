@@ -131,7 +131,7 @@ export function fixtures(root: Group, rig: Rig, noise: DataTexture,show:Sequence
     const relay=show.move===Move.relay
     const floor=show.move===Move.floor
     const directed=!f.beamRoute&&!f.strikeStyle
-    const focus=directed?show.program.focus:0
+    const focus=directed?show.program.rigFocus:0
     // Map opposed banks to one pair of axes. Each bank interpolates between
     // architectural positions over a phrase while individual shutters play
     // subdivisions. During the panoramic number both axes hold a proscenium.

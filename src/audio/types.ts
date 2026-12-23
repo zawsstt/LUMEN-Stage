@@ -8,7 +8,9 @@ export interface Section {
   visual?: {look:string; motif:string; bars:BarCue[]; voice:Voice}
   pinned?:boolean
 }
-export interface Drop { t: number; score: number; fireworks: boolean }
+export const shellForms=['palm','split','rings','crown','peony','fan','willow'] as const
+export type ShellForm=typeof shellForms[number]
+export interface Drop { t: number; score: number; fireworks: boolean; form?:ShellForm }
 
 // Time (s) and strength interleaved, ordered by attack time. Note values carry
 // a scale degree for the built-in scores and a spectral register for local music.
@@ -57,5 +59,5 @@ export interface Score {
   /** Cue tuples: absolute bar, section, Look, intensity. */
   cues: [number, SectionType, string, number][]
   bars: number
-  pyro: number[]
+  pyro: Partial<Record<number,ShellForm>>
 }
