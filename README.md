@@ -22,4 +22,10 @@ sha256sum LUMEN-LED-Master.mp4
 
 SHA-256 · `97753043b472744db12e1d5ff881058eec90937ef72bc5f5263890bd8876d6f0`
 
+## Twelve peak patterns
+
+[Download the 90-second LED reel](recordings/v1.4.0/LUMEN-LED-Patterns.mp4) or [explore the live scene guide](https://zawsstt.github.io/LUMEN-Stage/guide/?lang=en). The 1536 × 576, 48 fps recording follows the original Tide score. Each chapter lasts 16 beats. The clip contains bright flashes.
+
+SHA-256 · `b1311d9f8a8218b48c0cc6181aac37f6b8be8bb061c528583cc6fd99db19544c`
+
 [MIT + No Claude](LICENSE)
