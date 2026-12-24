@@ -3,6 +3,8 @@
   import { viewer } from './config/source'
   import { config } from './config/runtime'
   import { bounds,moveMarker } from './audio/markers'
+  import { stagingFor,trackDrive } from './engine/drive'
+  import type { Staging } from './audio/types'
   import { stamp,names } from './format'
   import Icon from './Icon.svelte'
   let input:HTMLInputElement
@@ -11,6 +13,10 @@
   let track=$derived(desk.upload)
   let active=$derived(track?.sections[selected])
   let plan=$derived(track?.arrangement)
+  const styles={scenic:'联屏',mixed:'均衡',sweep:'扫灯'} as const
+  const modes:Staging[]=['scenic','mixed','sweep']
+  const compact={intro:'开',verse:'主',build:'蓄',breakdown:'间',drop:'峰',outro:'尾'}
+  let detected=$derived(track?.accents?stagingFor(trackDrive(track)):undefined)
   let locked=$derived(track?.sections.every(s=>s.pinned))
   let playing=$derived(!!track&&desk.track.id===track.id&&desk.playing)
   let palette=$derived(active&&config.looks[active.look])
@@ -86,15 +92,29 @@
         <button class="variation" disabled={locked} onclick={()=>shift(1)}><Icon name="shuffle" size={16}/>换一版</button>
       </div>
     {/if}
+    {#if detected}
+      <div class="staging" role="group" aria-label="舞台编排">
+        <span>舞台编排</span>
+        <div>
+          <button disabled={locked} aria-pressed={!track.staging}
+            onclick={()=>{if(track)track.staging=undefined}}>自动 · {styles[detected]}</button>
+          {#each modes as mode}
+            <button disabled={locked} aria-pressed={track.staging===mode}
+              onclick={()=>{if(track)track.staging=mode}}>{styles[mode]}</button>
+          {/each}
+        </div>
+      </div>
+    {/if}
     <div class="timeline">
       <div class="shape">
         {#each track.waveform as peak,i}<i style:background-color={colours[i]} style:height={Math.max(1,peak*96)+'%'}></i>{/each}
       </div>
       {#each track.sections as sec,i}
-        <button title={stamp(sec.t)+' '+names[sec.type]+' · '+sec.look+(sec.pinned?' · 已固定':'')} class={['part',{current:i===selected}]} aria-pressed={i===selected} data-kind={sec.type}
+        <button title={stamp(sec.t)+' '+names[sec.type]+' · '+sec.look+(sec.pinned?' · 已固定':'')} class={['part',{current:i===selected}]}
+          aria-label={stamp(sec.t)+' '+names[sec.type]} aria-pressed={i===selected} data-kind={sec.type}
           style:--hue={config.looks[sec.look].secondary}
           style:left={sec.t/track.duration*100+'%'} style:width={((track.sections[i+1]?.t??track.duration)-sec.t)/track.duration*100+'%'}
-          onclick={()=>selected=i}>{names[sec.type]}</button>
+          onclick={()=>selected=i}><span data-short={compact[sec.type]}>{names[sec.type]}</span></button>
       {/each}
       {#each track.drops as mark,i}
         <input type="range" class={['dragmark',{pyro:mark.fireworks}]} min="0" max={track.duration} step=".01" value={mark.t}
@@ -122,14 +142,16 @@
     {/if}
     <div class="marks">
       {#each track.drops as mark,i}
-        {#if mark.score===0}
-          <span>{stamp(mark.t)} 彩纸</span>
-        {:else}
-          <label><input type="checkbox" bind:checked={mark.fireworks}/> {stamp(mark.t)} 烟花</label>
-        {/if}
-        <input type="number" inputmode="decimal" step=".01" min={bounds(track,i).min} max={bounds(track,i).max}
-          aria-label={(mark.score===0?'彩纸秒数 ':'高潮秒数 ')+(i+1)} value={+mark.t.toFixed(2)}
-          onchange={e=>move(i,e)} onkeydown={e=>{if(e.key==='Enter')e.currentTarget.blur()}}/>
+        <div class="mark">
+          {#if mark.score===0}
+            <span>{stamp(mark.t)} 彩纸</span>
+          {:else}
+            <label><input type="checkbox" bind:checked={mark.fireworks}/> {stamp(mark.t)} 烟花</label>
+          {/if}
+          <input type="number" inputmode="decimal" step=".01" min={bounds(track,i).min} max={bounds(track,i).max}
+            aria-label={(mark.score===0?'彩纸秒数 ':'高潮秒数 ')+(i+1)} value={+mark.t.toFixed(2)}
+            onchange={e=>move(i,e)} onkeydown={e=>{if(e.key==='Enter')e.currentTarget.blur()}}/>
+        </div>
       {:else}<span>{basic?'本次不触发烟花。':'未识别到明显高潮，使用常规灯光演出。'}</span>{/each}
     </div>
     <button class="solid" onclick={()=>session.launch()}>{playing?'应用并返回':'开始演出'} <Icon name="arrow"/></button>

@@ -15,7 +15,7 @@
 <p align="center">브라우저에 곡을 끌어다 놓고 음향 타워에 올라 보세요. 첫 킥이 울리는 순간 무대 전체가 빛납니다.</p>
 
 <p align="center">
-  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.4.0" src="https://img.shields.io/badge/release-v1.4.0-167c77?style=flat-square"></a>
+  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.5.0" src="https://img.shields.io/badge/release-v1.5.0-167c77?style=flat-square"></a>
   <img alt="Three.js r187" src="https://img.shields.io/badge/Three.js-r187-202833?style=flat-square">
   <img alt="Svelte 5" src="https://img.shields.io/badge/Svelte-5-cd4723?style=flat-square">
   <img alt="WebGPU / WebGL 2" src="https://img.shields.io/badge/WebGPU-WebGL%202-315d96?style=flat-square">
@@ -23,6 +23,16 @@
 </p>
 
 > 공연과 홍보 영상에는 강한 빛과 빠른 점멸이 포함되어 있습니다. 입장 전에 ‘减少闪烁’(깜빡임 줄이기)을 켤 수 있고, 입장 후에는 ‘减少动态’(동작 줄이기)도 켤 수 있습니다.
+
+## 곡에 따라 달라지는 무대
+
+[**내 음악 불러오기 ↗**](https://zawsstt.github.io/LUMEN-Stage/#library=custom&seat=3)　킥의 밀도, 잠시 멎었던 저음이 돌아오는 방식, 구간별 강약을 분석해 연출을 고릅니다. 잔잔한 팝의 벌스에서는 파노라마 한 장면을 길게 보여 줍니다. 빠른 댄스곡에서는 조명이 무대를 가로지르고 짧은 드롭이 이어져도 하나의 도형이 계속 움직입니다. 중간 성격의 곡은 벌스에 영상을, 빌드업에 조명을 강조합니다.
+
+| 파노라마 · 쥐가오리 | 스윕 조명 · 프리즘 |
+| --- | --- |
+| ![파노라마 · 쥐가오리](docs/visuals/staging-manta.jpg) | ![스윕 조명 · 프리즘](docs/visuals/staging-prism.jpg) |
+
+「舞台编排」에서 자동 선택 결과를 확인하세요. 「联屏」(파노라마), 「均衡」(균형), 「扫灯」(스윕 조명) 중에서 곡별로 바꿀 수 있습니다. 「换一版」을 눌러도 선택은 유지되며 다음 곡은 자동으로 돌아갑니다.
 
 ## LED 166개 채널이 하나로 이어지는 무대
 
@@ -96,11 +106,11 @@
 
 ## 다운로드 및 로컬 실행
 
-| v1.4.0 · 다운로드 | 용도 및 요구 사항 |
+| v1.5.0 · 다운로드 | 용도 및 요구 사항 |
 | --- | --- |
-| [게스트 버전](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.4.0/LUMEN-Stage-v1.4.0-guest.zip) | 세 음악 서비스의 로컬 검색에 Node.js 24 이상과 Python 3.10 이상이 필요합니다. |
-| [빌드된 웹사이트](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.4.0/LUMEN-Stage-v1.4.0-web.zip) | 압축을 풀고 HTTPS 정적 사이트에 배포하세요. 공연, 조명 콘솔, 영상 두 편이 포함됩니다. |
-| [소스 코드](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.4.0/LUMEN-Stage-v1.4.0-source.zip) | 개발과 테스트에 Node.js 24 이상이 필요합니다. |
+| [게스트 버전](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.5.0/LUMEN-Stage-v1.5.0-guest.zip) | 세 음악 서비스의 로컬 검색에 Node.js 24 이상과 Python 3.10 이상이 필요합니다. |
+| [빌드된 웹사이트](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.5.0/LUMEN-Stage-v1.5.0-web.zip) | 압축을 풀고 HTTPS 정적 사이트에 배포하세요. 공연, 조명 콘솔, 영상 두 편이 포함됩니다. |
+| [소스 코드](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.5.0/LUMEN-Stage-v1.5.0-source.zip) | 개발과 테스트에 Node.js 24 이상이 필요합니다. |
 
 처음에는 온라인으로 무대 캐시가 완료될 때까지 기다려 주세요. 이후에는 오프라인에서도 내장곡을 재생하고 기기의 음악을 불러올 수 있습니다. 사이트 데이터를 지우면 다시 접속해야 합니다. 온라인 검색과 다운로드에는 네트워크 연결이 필요합니다.
 

@@ -160,6 +160,7 @@ export async function readLocal(ctx:AudioContext,file:File,signal:AbortSignal,pr
       take=((edited?.arrangement?.index??take)+shift+variationCount)%variationCount
       if(id===lastId)lastTake=take
       const track:Track = {id,title,artist:credit?.artist || '本地音乐',genre:fallback?'基础联动':'自定义',...arrange(features,settings,take)}
+      if(edited?.staging)track.staging=edited.staging
       const old = baseline
       baseline = {...track, drops:track.drops.map(d=>({...d})), sections:track.sections.map(s=>({...s}))}
       return old && edited ? retainEdits(track,old,edited,edits) : track

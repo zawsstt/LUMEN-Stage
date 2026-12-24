@@ -2,11 +2,12 @@ import { musicalBeat } from '../audio/phase.ts'
 import type { Section,Track } from '../audio/types.ts'
 import { config, type State } from '../config/runtime.ts'
 import { Scene as S,Relay,isMotif } from './repertoire.ts'
+import { bassReturns,stagingDrive,stagingFor,surgeAt } from './drive.ts'
 
-export type ImageCue={id:number;direction:number;route:number;seed:number;span:number}
+export type ImageCue={id:number;direction:number;route:number;seed:number;span:number;cycle?:number}
 export type Take=ImageCue&{
   start:number;before?:ImageCue;after?:ImageCue;prevSection?:number;nextSection?:number
-  punctuation?:number
+  adaptive?:boolean;punctuation?:number
 }
 
 const album=['tide','halide','amber','prism','drift','nine','halo','ignition']
@@ -38,6 +39,10 @@ function sectionSpan(track:Track,i:number) {
   return Math.max(0,Math.round(span*1e6)/1e6)
 }
 const travel=[Relay.ripple,Relay.rows,Relay.shuttle,Relay.iris,Relay.converge,Relay.braid,Relay.answer,Relay.echo]
+// Match the strongest section's local construction to a large-scale study.
+// Ripple becomes flowing metal, faceted panels split light through a prism.
+const materials=[S.idle,S.idle,S.poles,S.lenses,S.mercury,S.speedway,S.ridges,
+  S.shutter,S.scales,S.spectrum,S.tunnel,S.spectrum,S.crystals]
 const pickDir=(id:number,seed:number)=>id===S.strings||id===S.lance||!(seed%2)?1:-1
 
 // Imports arrive one by one. Reserve their principal patterns when a score
@@ -76,12 +81,19 @@ class ImportPatterns {
 // scrubbing backwards and rendering offline pick exactly the same two images.
 export function arrange(track:Track,imports?:ImportPatterns) {
   const slot=album.indexOf(track.id),seed=seedFor(track)
-  const reserve=track.id.startsWith('local-')?imports?.open(seed):undefined
+  const drive=stagingDrive(track)
+  const mode=track.id.startsWith('local-')&&track.accents?stagingFor(drive):undefined
+  const spb=60/track.bpm
+  const reserve=track.id.startsWith('local-')?(imports??new ImportPatterns()).open(seed):undefined
+  const peak=mode==='sweep'?track.sections.reduce((best,s,i)=>
+    s.type==='drop'&&(best<0||s.e>track.sections[best].e)?i:best,-1):-1
+  const crestLook=track.sections[peak]?.visual?.motif??track.sections[peak]?.look
+  const signature=materials[config.looks[crestLook??'']?.pattern??0]||S.spectrum
   const key=slot===0?0:seed%65521
   const base=slot<0?seed:slot*7
   const cuts:Take[][]=[]
   const used:number[]=[],blocks:number[]=[]
-  let order=0,drop=0
+  let order=0,drop=0,moving=0,classic=0,studies=0
   function select(pool:number[],choice:number,preferred=0){
     if(preferred&&!used.includes(preferred))return preferred
     for(const set of [pool,stories]){
@@ -110,6 +122,10 @@ export function arrange(track:Track,imports?:ImportPatterns) {
       if(span<=0)return
       const variation=(seed+order*277+drop*31)>>>0
       const current:Take={id,start:t,span,route,seed:variation,direction:pickDir(id,variation)}
+      if(mode)current.adaptive=true
+      if(mode&&isMotif(id))current.cycle=track.bpm<108?4:8
+      classic=id?0:classic+span
+      if(!isMotif(id))moving=0
       if(id)remember(isMotif(id)?blocks:used,id)
       row.push(current)
       t+=span
@@ -121,7 +137,81 @@ export function arrange(track:Track,imports?:ImportPatterns) {
       const offset=note==='note'?2:note==='snare'?4:0
       add(select(pool,index+offset,preferred||(wantsStrings?S.strings:0)),length,route)
     }
-    if(chapter){
+    if(mode){
+      const next=track.sections[i+1],pickup=next?.type==='drop'
+      const last=cuts[i-1]?.at(-1)
+      const scenic=mode==='scenic'||mode==='mixed'&&!isDrop&&!pickup&&s.type!=='build'&&
+        (s.type!=='intro'||s.e>.4)
+      function motion(span:number,carry=false){
+        if(span<=0)return
+        if(carry&&last&&isMotif(last.id)){
+          add(last.id,span,last.route)
+          moving+=span
+          return
+        }
+        // Suggest different materials per song. Save its signature for a
+        // sustained crest, independently of any manual fireworks switch.
+        const n=studies++,draw=Math.imul(seed^(n+1)*7919,0x9e3779b1)>>>0
+        const featured=peak>=0&&(i===peak||i+1===peak)&&!blocks.includes(signature)
+        const other=S.shutter+((draw>>>12)%(peak>=0?11:12))
+        const id=featured?signature:peak>=0&&other>=signature?other+1:other
+        add(reserve!(id,blocks),span,travel[(base+n*5)%8])
+        moving=span
+      }
+      function house(span:number){
+        if(span<=0)return
+        add(S.idle,span)
+      }
+      if(s.type==='outro')house(total)
+      else if(scenic){
+        // A pop verse is a single readable shot. Give each subject time
+        // to develop, even if the detector found a double-time grid.
+        const target=Math.max(24,Math.round(18/spb/8)*8)
+        const pool=isDrop?crest:s.type==='build'?lift:calm
+        while(total-t>1e-6){
+          const left=total-t
+          if(left*spb<4)house(left)
+          else hero(left<target*1.55?left:target,pool,base+i*3+row.length*7,
+            isDrop?travel[(base+drop)%8]:Relay.wall)
+        }
+      }else if(isDrop){
+        // The artwork is already running on the pickup. Follow short
+        // consecutive drops with one continuous subject and moving banks.
+        const long=total*spb>27
+        const first=long?Math.floor(total/12)*4:total
+        motion(first,true)
+        if(long){
+          house(Math.floor((total-t)/8)*4)
+          motion(total-t)
+        }
+      }else if(pickup){
+        const upcoming=sectionSpan(track,i+1)
+        if(moving&&total*spb<7.5&&(moving+total+upcoming)*spb<28){
+          motion(total,true)
+        }else{
+          // Leave the classic per-panel bus in charge of the build. Light
+          // the prism before the downbeat so its first hit is fully visible.
+          const pre=spb>.5?2:4
+          if((total-pre)*spb>2.5)house(total-pre)
+          motion(total-t)
+        }
+      }else if(s.e>.5&&total*spb>=6&&s.type!=='breakdown'){
+        // Continuous dance tracks may have no marked drops at all. Settle
+        // on a geometry for a whole phrase, interleaved with live chases.
+        const phrase=Math.max(8,Math.round(10/spb/4)*4)
+        while(total-t>1e-6){
+          const left=total-t
+          if(left*spb<13){
+            if(classic*spb>=6&&left*spb>=6)motion(left)
+            else house(left)
+            break
+          }
+          house(Math.min(phrase,Math.floor(left/8)*4))
+          motion((total-t-phrase)*spb<6?total-t:phrase)
+        }
+      }else house(total)
+      if(isDrop)drop++
+    }else if(chapter){
       for(const id of chapter)add(id,16)
     }else if(isDrop){
       // A small number of contrasting structures keeps the first downbeat
@@ -166,14 +256,15 @@ export function arrange(track:Track,imports?:ImportPatterns) {
       }
     }
   }
-  tiePhrases(track,cuts)
-  return {key,cuts}
+  tiePhrases(track,cuts,!!mode)
+  const rings=peak>=0&&cuts[peak][0]?.id===S.spectrum?peak:-1
+  return {key,cuts,drive,rings,returns:drive>=.35?bassReturns(track):[]}
 }
 
 // A rapid build/drop/build sequence should not force a succession of
 // one-second establishing shots. Tie short sections to the same picture,
 // giving each of their downbeats its own bank and optional second source.
-function tiePhrases(track:Track,cuts:Take[][]){
+function tiePhrases(track:Track,cuts:Take[][],adaptive:boolean){
   type Cell={section:number;take:Take}
   type Group={cells:Cell[];main:Take;span:number;canTie:boolean}
   const groups:Group[]=[]
@@ -182,7 +273,9 @@ function tiePhrases(track:Track,cuts:Take[][]){
     const canTie=s.type!=='outro'&&live(s,config.defaults)
     const cell={section,take}
     const short=take.span<7.999
-    if(canTie&&last?.canTie&&((short&&last.main.id&&last.span<40)||last.span<7.999)){
+    const link=adaptive?take.id===last?.main.id:
+      last&&((short&&last.main.id&&last.span<40)||last.span<7.999)
+    if(canTie&&last?.canTie&&link){
       if(last.span<7.999&&(!short||!last.main.id))last.main=take
       last.cells.push(cell)
       last.span+=take.span
@@ -190,8 +283,8 @@ function tiePhrases(track:Track,cuts:Take[][]){
   }
   const image=(group?:Group):ImageCue|undefined=>{
     if(!group?.main.id)return
-    const {id,seed,direction,route}=group.main
-    return {id,seed,direction,route,span:group.span}
+    const {id,seed,direction,route,cycle}=group.main
+    return {id,seed,direction,route,cycle,span:group.span}
   }
   for(const [i,group] of groups.entries()){
     const before=image(groups[i-1]),after=image(groups[i+1]),main=group.main
@@ -199,7 +292,7 @@ function tiePhrases(track:Track,cuts:Take[][]){
     for(const {section,take} of group.cells){
       const span=take.span
       if(take!==main){
-        if(isMotif(take.id))take.punctuation=take.id
+        if(isMotif(take.id)&&!adaptive)take.punctuation=take.id
         take.id=main.id
         take.direction=main.direction
         take.seed=main.seed
@@ -238,10 +331,13 @@ export class ScreenScore {
   private offset=0
   private version=-1
   private rhythm?:number[]
-  read(track:Track,i:number,beat:number,base:State){
+  private accents?:Track['accents']
+  private staging?:Track['staging']
+  read(track:Track,i:number,beat:number,base:State,t=0){
     const sections=track.sections
     if(!this.run||track!==this.track||this.tempo!==track.bpm||this.duration!==track.duration||
         this.offset!==track.offset||this.rhythm!==track.rhythm||this.version!==(track.arrangement?.index??-1)||
+        this.accents!==track.accents||this.staging!==track.staging||
         this.timing.length!==sections.length||sections.some((s,j)=>{
           const old=this.timing[j]
           return s.t!==old.t||s.type!==old.type||s.e!==old.e||s.visual!==old.visual||s.pinned!==old.pinned||s.look!==old.look
@@ -251,6 +347,8 @@ export class ScreenScore {
       this.duration=track.duration
       this.offset=track.offset
       this.rhythm=track.rhythm
+      this.accents=track.accents
+      this.staging=track.staging
       this.version=track.arrangement?.index??-1
       this.timing=sections.map(s=>({...s}))
       this.run=arrange(track,this.imports)
@@ -258,6 +356,7 @@ export class ScreenScore {
     const row=this.run.cuts[i],take=row?.findLast(cue=>cue.start<=beat+1e-7)
     const from=!!take?.before&&live(sections[take.prevSection!],base)
     const into=!!take?.after&&live(sections[take.nextSection!],base)
-    return {take,from,into,key:this.run.key}
+    return {take,from,into,key:this.run.key,drive:this.run.drive,rings:this.run.rings,
+      surge:surgeAt(this.run.returns,t,track.bpm)}
   }
 }

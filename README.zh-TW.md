@@ -15,7 +15,7 @@
 <p align="center">將一首歌拖進瀏覽器，站上調音塔，看第一聲大鼓如何點亮整座舞台。</p>
 
 <p align="center">
-  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.4.0" src="https://img.shields.io/badge/release-v1.4.0-167c77?style=flat-square"></a>
+  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.5.0" src="https://img.shields.io/badge/release-v1.5.0-167c77?style=flat-square"></a>
   <img alt="Three.js r187" src="https://img.shields.io/badge/Three.js-r187-202833?style=flat-square">
   <img alt="Svelte 5" src="https://img.shields.io/badge/Svelte-5-cd4723?style=flat-square">
   <img alt="WebGPU / WebGL 2" src="https://img.shields.io/badge/WebGPU-WebGL%202-315d96?style=flat-square">
@@ -23,6 +23,16 @@
 </p>
 
 > 演出和宣傳片含強光與快速閃爍的畫面。入場前可開啟「減少閃爍」，進入現場後還可開啟「減少動態」。
+
+## 讓舞台跟著歌曲走
+
+[**匯入自己的歌 ↗**](https://zawsstt.github.io/LUMEN-Stage/#library=custom&seat=3)　LUMEN 會依底鼓密度、停頓後的鼓點和段落強弱選擇編排。抒情歌讓同一幅畫面陪著主歌展開。鼓點密集的電音以掃燈為主，連續幾個短高潮可共用一個幾何主題。節奏介於兩者之間時，主歌保留全景，蓄勢和重拍交給燈光。
+
+| 聯屏 · 碧海飛翼 | 掃燈 · 分光晶柵 |
+| --- | --- |
+| ![聯屏 · 碧海飛翼](docs/visuals/staging-manta.jpg) | ![掃燈 · 分光晶柵](docs/visuals/staging-prism.jpg) |
+
+「舞台编排」會顯示這首歌的自動選擇。點「联屏」「均衡」或「扫灯」可手動調整。按「换一版」保留選擇，下一首會重新判斷。
 
 ## 166 路 LED 連成一座全景舞臺
 
@@ -96,11 +106,11 @@
 
 ## 下載與本機執行
 
-| v1.4.0 · 下載 | 用途與環境 |
+| v1.5.0 · 下載 | 用途與環境 |
 | --- | --- |
-| [免登入點播版](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.4.0/LUMEN-Stage-v1.4.0-guest.zip) | 在本機使用三個平台點播，需要 Node.js 24+ 和 Python 3.10+。 |
-| [已建置的網站套件](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.4.0/LUMEN-Stage-v1.4.0-web.zip) | 解壓縮後部署至 HTTPS 靜態網站，包含演出、燈光控制台及兩部影片。 |
-| [原始碼](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.4.0/LUMEN-Stage-v1.4.0-source.zip) | 開發與除錯，需要 Node.js 24+。 |
+| [免登入點播版](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.5.0/LUMEN-Stage-v1.5.0-guest.zip) | 在本機使用三個平台點播，需要 Node.js 24+ 和 Python 3.10+。 |
+| [已建置的網站套件](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.5.0/LUMEN-Stage-v1.5.0-web.zip) | 解壓縮後部署至 HTTPS 靜態網站，包含演出、燈光控制台及兩部影片。 |
+| [原始碼](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.5.0/LUMEN-Stage-v1.5.0-source.zip) | 開發與除錯，需要 Node.js 24+。 |
 
 首次連線開啟後，等待主舞台快取完成，即可離線播放內建樂曲與匯入本機歌曲。清除網站資料後需重新連線。線上搜尋與點播需要網路。
 

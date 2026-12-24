@@ -89,6 +89,8 @@ export class Sequence {
   private blend=this.texture.subarray(CHANNELS*8)
   private previous=new Uint8Array(CHANNELS*8)
   beams=new Float32Array(48)
+  // Independent of the dimmers. A head can travel to the next mark in the dark.
+  readonly beamPose={mix:0,swing:0,cross:0}
   spots=new Float32Array(96)
   wash=new Float32Array(64)
   blinders=new Float32Array(40)
@@ -453,6 +455,8 @@ export class Sequence {
   }
 
   private balance(f:StageFrame){
+    const pose=this.beamPose
+    pose.mix=pose.swing=pose.cross=0
     // One visual lead per phrase. Paired towers frame the principal picture
     // while moving heads reset in the dark. Respect the operator's own patch.
     if(f.beamRoute||f.strikeStyle||!this.bus||!f.pattern)return
@@ -545,6 +549,88 @@ export class Sequence {
       this.lasers[i]*=house*Number(!rest&&!accent&&(f.section==='build'||floor(b/4)%4===2))
     for(let i=0;i<this.wash.length;i++)this.wash[i]*=(.68-.54*mix)*quieter
     for(let i=0;i<this.blinders.length;i++)this.blinders[i]*=(1-mix)*(accent?.71:.29)
+    if(f.drive>=.35&&f.barCues&&f.speed>0&&!this.calm&&!f.pinned&&
+        !f.cinema&&!f.cinemaRoute&&!f.cinemaLength&&!f.selection&&!f.screenRoute&&!rest){
+      if(art.id&&mix)this.overhead(f)
+      else if(f.drive>=.7&&f.surge>0&&f.take?.id===0&&f.pattern>=2&&f.led&&f.beam&&
+        !f.coreMedia&&!f.petalMedia&&!f.leftMedia&&!f.rightMedia&&!/[1-9]/.test(f.routing))
+        this.answer(f)
+    }
+  }
+
+  // Between pictures, pass the returning kick out along the existing axes.
+  // Hold the first fan, move a pair at a time, then release the house chase.
+  private answer(f:StageFrame){
+    const u=clamp(f.surge),fade=ramp(u/.47),fan=ramp((u-.64)/.22)
+    const front=(1-u)*4.3
+    for(let i=0;i<this.beams.length;i++){
+      const {pair,crown}=towers[i]
+      const wing=!crown&&pair%3===1
+      const trace=wing?block(abs((pair-13)/3-front),1.45):0
+      const level=wing?.16+.5*trace+.32*fan:crown&&pair===2?.46*u:0
+      this.beams[i]+=fade*(level*f.beam*this.bus-this.beams[i])
+    }
+    for(let i=0;i<this.lasers.length;i++)this.lasers[i]*=1-.82*fade
+  }
+
+  // A fast arrangement keeps a full picture, but gives the air above it to
+  // four mirrored pairs on the wings and one pair on the arch. Use the song
+  // clock for the axes, measured attacks for the shutters. Neither depends
+  // on frame history or the instant a new picture came to the foreground.
+  private overhead(f:StageFrame){
+    const pose=this.beamPose,drop=f.section==='drop'
+    const drive=ramp((f.drive-.35)/.38)
+    const phase=f.beat*(f.spb>.55?2:1)*f.chaseRate*PI/8
+    pose.swing=sin(phase)
+    pose.cross=.5-.5*Math.cos(phase)
+    const strength=drive*ramp(this.program.focus/.76)
+    const arrival=clamp(f.surge)
+    const phrasing=drop?1:this.roll?.65+.18*f.build:f.section==='verse'?.48:.24
+    const lead=pose.mix=strength*(drop||this.roll?1:phrasing)
+
+    // Hold the body of an attack across the fast transients in a drum roll.
+    // A long gap cannot renew it, even inside a nominal Drop.
+    const release=min(.51,1.46*f.spb)*clamp(.65+f.gateLength*.52)
+    const tail=(events:number[]|undefined,index:number,age:number)=>{
+      if(!events||index<0||age>=release)return 0
+      const amplitude=events[2*index+1]??0
+      return ramp((amplitude-.22)/.58)*(1-ramp(age/release))
+    }
+    const bass=max(f.kick,tail(f.attacks?.kick,f.hitIndex,f.kickAge))
+    const snare=max(f.snare,tail(f.attacks?.snare,f.snareIndex,f.snareAge))
+    const body=max(arrival,max(bass,snare*.44)*phrasing)
+    const punch=max(arrival,f.kick,f.snare*.54)
+    // Keep the firework silhouettes clear. The paired side lights stay low.
+    const span=min(f.burstDuration,2.3)
+    const shell=f.fireworks&&span>0?ramp((f.burst+.22)/.22)*(1-ramp(f.burst/span)):0
+    const power=this.bus*f.beam*strength*body
+    for(let i=0;i<this.beams.length;i++){
+      const {pair,crown,side}=towers[i]
+      const lane=pair%12
+      let level=0
+      if(crown&&pair===2)level=(.33+.2*punch)*(1-.74*shell)
+      if(!crown&&lane%3===1){
+        const bank=this.banks.energy[wingAddress(side,2,lane)]
+        const wave=.5+.5*sin(phase*2-lane*PI/6)
+        level=(.32+.19*wave+.2*punch+.14*bank+.11*arrival)*(1-.23*shell)
+      }
+      this.beams[i]=this.beams[i]*(1-lead)+level*power
+    }
+    for(let i=0;i<this.spots.length;i++)this.spots[i]*=1-.72*lead
+    for(let i=0;i<this.floor.length;i++){
+      const outer=i===0||i===3
+      const gate=outer?power*f.spotLevel*(.12+.29*max(snare,arrival)):0
+      this.floor[i]=this.spots[floorHeads[i]]=this.floor[i]*(1-lead)+gate
+    }
+    // A single mirrored laser pair answers a return. In the next phrase
+    // the arch can reply, leaving the rest of the sky to the moving heads.
+    const laser=this.bus*f.laser*ramp((drive-.41)/.59)*ramp((this.program.focus-.68)/.27)*(1-shell)
+    const wing=arrival*.58*ramp((arrival-.12)/.14)
+    const crown=drop?bass*.36*ramp((abs(pose.swing)-.77)/.23)*(1-ramp(arrival/.12)):0
+    for(let i=0;i<this.lasers.length;i++){
+      const value=i===9||i===13?wing:i===2||i===5?crown:0
+      this.lasers[i]=this.lasers[i]*(1-lead)+value*laser
+    }
   }
 
   private lighting(f:StageFrame){

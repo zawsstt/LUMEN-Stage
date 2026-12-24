@@ -80,6 +80,12 @@
 #app .take .variation{border:1px solid #9aeafd59;padding:0 11px;color:var(--cyan);background:#66daff0e}
 #app .take button:hover{background:#66daff21}
 #app .take button:disabled{opacity:.35;cursor:default}
+#app .staging,#app .staging div{display:flex;align-items:center}
+#app .staging{margin:0 0 12px;gap:10px;color:#d1dbe7;font-size:13px;justify-content:space-between}
+#app .staging div{background:#0004;border:1px solid var(--rule);border-radius:7px;padding:2px}
+#app .staging button{min-height:32px;padding-inline:14px;color:#b4c4d3;font-size:13px;border-radius:5px}
+#app .staging button[aria-pressed=true]{background:#68dbff22;color:var(--cyan)}
+#app .staging button:disabled{opacity:.53;cursor:default}
 #app .take-detail{gap:10px;font-size:12px;color:#d1dbe7;margin:8px 0 0;min-height:28px}
 #app .take-detail button{margin-left:auto;color:var(--cyan);gap:4px;min-height:28px;flex-shrink:0}
 .inks{gap:2px}
@@ -87,7 +93,14 @@
 .inks i:first-child{border-radius:2px 0 0 2px}
 .inks i:last-child{border-radius:0 2px 2px 0}
 #app .timeline .part{bottom:0;position:absolute;height:34px;background:#7fb7d421;border-right:1px solid #07131f;font:12px sans-serif;color:#b5c1ce;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
-#app .timeline .part[data-kind]{background:color-mix(in srgb,var(--hue) 15%,#070f1a)}
+#app .timeline .part[data-kind]{container-type:inline-size;background:color-mix(in srgb,var(--hue) 15%,#070f1a)}
+@container (width < 30px){
+  #app .timeline .part span{font-size:0}
+  #app .timeline .part span::before{content:attr(data-short);font-size:11px}
+}
+@container (width < 15px){
+  #app .timeline .part span::before{content:"";display:block;width:3px;height:3px;border-radius:50%;background:currentColor}
+}
 #app .timeline .part.current{color:white;box-shadow:0 -2px 0 var(--hue);background:color-mix(in srgb,var(--hue) 29%,#070f1a)}
 #app .timeline input.dragmark{position:absolute;appearance:none;margin:0;top:0;left:-6px;width:calc(100% + 12px);height:92px;background:none;pointer-events:none;outline:none;--dot:#f6c593}
 #app .timeline input.pyro{--dot:#ff8863}
@@ -96,8 +109,10 @@
 #app .hints{color:var(--dim);font-size:12px;padding:9px 0 16px}
 #app .adjust,#app .marks{gap:12px;flex-wrap:wrap}
 #app .adjust select{flex:1;min-width:0}
-#app .marks{margin:13px 0 0;font-size:12px;color:#e4d0be;max-height:114px;overflow:auto}
-#app .marks input[type=number]{width:82px;font-size:12px}
+#app .marks{margin:13px 0 0;font-size:12px;color:#e4d0be;gap:6px 10px;max-height:118px;overflow:auto}
+#app .mark,#app .mark label{display:flex;align-items:center;gap:6px;white-space:nowrap}
+#app .mark input[type=checkbox]{margin:0}
+#app .marks input[type=number]{width:72px;padding-inline:6px;font-size:12px}
 
 @media(max-width:760px),(pointer:coarse){
   #app header{padding-top:calc(env(safe-area-inset-top) + 17px)}
@@ -146,6 +161,9 @@
   #app .jump{right:29px;width:62px;height:62px}
 }
 @media(max-width:575px){
+  #app .staging{gap:5px;font-size:12px}
+  #app .staging button{padding-inline:clamp(6px,2.3vw,12px);font-size:12px;min-height:36px;flex:auto}
+  #app .staging div{flex:1}
   #app .take-detail{gap:6px}
   #app .take .variation{padding:0 8px}
   #app .take span{gap:4px}

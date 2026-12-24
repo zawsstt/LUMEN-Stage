@@ -22,20 +22,54 @@ export interface Analysis {
   accents?: Accents
 }
 
-// Four-beat energy windows can nominate the beat just before the bass
-// returns. Only trust a distinct restart: an audible build without kicks,
-// followed by three strong, consecutive downbeats. A pickup, double hit or
-// sparse syncopation leaves the original candidate alone.
+// On a half-time grid, a short burst can have several kicks per beat.
+// Require a quiet lead-in through the candidate beat, then two full beats
+// of sustained energy and a run of strong low attacks. The wide-band edge
+// can lead the low-frequency crest by a few tens of milliseconds.
+function burstEdge(f:Analysis,index:number,beat:number,i:number) {
+  const {bass,beatEnergy,accents}=f
+  if(!bass||!accents)return
+  const {kick,snare}=accents,start=kick[i]
+  const level=Math.min(bass[index+1],bass[index+2],beatEnergy[index+1],beatEnergy[index+2])
+  if(!(level>.4))return
+  for(let k=index-2;k<=index;k++)
+    if(!(Math.max(bass[k],beatEnergy[k])<level*.2))return
+  let count=0,last=start
+  for(let j=i;j<kick.length&&kick[j]<start+1.5*beat;j+=2){
+    if(kick[j+1]<.55)continue
+    if(kick[j]-last>.55*beat)return
+    count++
+    last=kick[j]
+  }
+  if(count<4||last-start<beat)return
+  for(let j=0;j<snare.length;j+=2){
+    if(snare[j]<start-.05)continue
+    if(snare[j]>start+.025||snare[j+1]<.6||(j>0&&snare[j]-snare[j-2]<beat))return
+    return Math.min(start,snare[j])
+  }
+}
+
+// Four-beat energy windows can nominate the beat before the bass returns.
+// Keep the original candidate unless a distinct restart confirms it.
 function returningKick(f:Analysis,c:Candidate,beat:number) {
   const hits=f.accents?.kick, t=c.t
-  if(!hits||c.confidence<.55||c.rise<.55||c.rank<.6)return t
+  if(!hits||c.rank<.6)return t
   const index=Math.round((t-f.offset)/beat)
-  if(!(f.beatEnergy[index-2]>.015&&f.beatEnergy[index-1]>.015))return t
+  const regular=c.confidence>=.55&&c.rise>=.55&&f.beatEnergy[index-2]>.015&&f.beatEnergy[index-1]>.015
+  const burst=c.confidence>=.45&&c.rise>.8
+  if(!regular&&!burst)return t
   let i=0
   while(i<hits.length&&hits[i]<t-.35*beat)i+=2
   if(!i||i+5>=hits.length)return t
   const onset=hits[i]
-  if(onset>t+beat||onset-hits[i-2]<2.5*beat||hits[i+1]<.65)return t
+  if(onset-hits[i-2]<2.5*beat||hits[i+1]<.65)return t
+  if(burst&&Math.abs(onset-t-beat)<.15*beat){
+    const edge=burstEdge(f,index,beat,i)
+    if(edge!==undefined)return edge
+  }
+  // The regular pulse path still needs an audible build and three
+  // consecutive downbeats. Isolated pickups and flams do not count.
+  if(!regular||onset>t+beat)return t
   for(const j of [i+2,i+4]){
     if(hits[j+1]<.45||Math.abs(hits[j]-hits[j-2]-beat)>.14*beat)return t
   }
@@ -126,8 +160,12 @@ export class Edits {
       if (!mark) return
       if (base.t!==mark.t) this.times.set(base.t,mark.t)
       else this.times.delete(base.t)
-      if (base.fireworks!==mark.fireworks) this.pyros.set(base.t,mark.fireworks)
-      else this.pyros.delete(base.t)
+      // The automatic choice may temporarily agree with the saved edit.
+      // A paper-only fallback has no fireworks control at all.
+      if (base.score>0 && this.pyros.get(base.t)!==mark.fireworks) {
+        if (base.fireworks!==mark.fireworks) this.pyros.set(base.t,mark.fireworks)
+        else this.pyros.delete(base.t)
+      }
     })
     baseline.sections.forEach((base,i)=>{
       const section=edited.sections[i]

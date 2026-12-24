@@ -15,7 +15,7 @@
 <p align="center">Drag a track into your browser, take your place at the mixing tower, and watch the first kick light up the stage.</p>
 
 <p align="center">
-  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.4.0" src="https://img.shields.io/badge/release-v1.4.0-167c77?style=flat-square"></a>
+  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.5.0" src="https://img.shields.io/badge/release-v1.5.0-167c77?style=flat-square"></a>
   <img alt="Three.js r187" src="https://img.shields.io/badge/Three.js-r187-202833?style=flat-square">
   <img alt="Svelte 5" src="https://img.shields.io/badge/Svelte-5-cd4723?style=flat-square">
   <img alt="WebGPU / WebGL 2" src="https://img.shields.io/badge/WebGPU-WebGL%202-315d96?style=flat-square">
@@ -23,6 +23,16 @@
 </p>
 
 > The show and the film contain bright lights and rapid flashes. You can turn on Reduce flashes (减少闪烁) before entering. Once inside, you can also enable Reduce motion (减少动态).
+
+## A show that follows the track
+
+[**Import a track ↗**](https://zawsstt.github.io/LUMEN-Stage/#library=custom&seat=3)　LUMEN measures kick density, how the bass returns after a pause and the energy of each section. A panoramic shot can carry a whole pop verse. On a fast dance track, sweeping beams lead while a single moving shape holds across several drops. A balanced arrangement keeps the verse scenic and lets the lights take over in the build.
+
+| Panorama · Manta ray | Sweeps · Prism |
+| --- | --- |
+| ![Panorama · Manta ray](docs/visuals/staging-manta.jpg) | ![Sweeps · Prism](docs/visuals/staging-prism.jpg) |
+
+**舞台编排** shows the automatic choice. Pick **联屏** (panorama), **均衡** (balanced) or **扫灯** (sweeps) to override it for this song. **换一版** keeps that choice. The next import starts on Auto.
 
 ## One stage, 166 LED channels
 
@@ -96,11 +106,11 @@ The stage spans 120 meters, with a 14-meter circular screen at its center. Both 
 
 ## Download and run locally
 
-| v1.4.0 · Download | Contents and requirements |
+| v1.5.0 · Download | Contents and requirements |
 | --- | --- |
-| [Guest edition](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.4.0/LUMEN-Stage-v1.4.0-guest.zip) | Search three music services locally with Node.js 24+ and Python 3.10+. |
-| [Prebuilt site](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.4.0/LUMEN-Stage-v1.4.0-web.zip) | Extract and serve over HTTPS. Includes the show, lighting desk, and both films. |
-| [Source code](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.4.0/LUMEN-Stage-v1.4.0-source.zip) | Develop and test with Node.js 24+. |
+| [Guest edition](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.5.0/LUMEN-Stage-v1.5.0-guest.zip) | Search three music services locally with Node.js 24+ and Python 3.10+. |
+| [Prebuilt site](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.5.0/LUMEN-Stage-v1.5.0-web.zip) | Extract and serve over HTTPS. Includes the show, lighting desk, and both films. |
+| [Source code](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.5.0/LUMEN-Stage-v1.5.0-source.zip) | Develop and test with Node.js 24+. |
 
 Once the stage has finished caching, you can play the built-in music and import local songs offline. Reconnect after clearing site data. Online search and downloads still require a connection.
 

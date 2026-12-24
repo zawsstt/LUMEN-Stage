@@ -22,7 +22,7 @@ export class Director {
   private screens = new ScreenScore()
   frame = {
     time:0, cursor:0, attacks:undefined as Accents|undefined, beat:0, bar:1, section:'intro', look:'L00', energy:0, kick:0, build:0,
-    songKey:0, sectionIndex:0, dropIndex:0, pinned:false, sectionEnergy:0,
+    songKey:0, drive:0, surge:0, sectionIndex:0, dropIndex:0, pinned:false, sectionEnergy:0,
     pictureBefore:false, pictureAfter:false, take:undefined as Take|undefined,
     barCues:null as BarCue[]|null,
     sectionBeat:0, progress:0, remaining:0, snare:0, hat:0, note:0, pitch:0,
@@ -108,8 +108,14 @@ export class Director {
       f.remaining=Math.max(0,(end-t)/spb)
     }
     f.section=section.type
-    const screen=this.screens.read(track,i,f.sectionBeat,base)
+    const screen=this.screens.read(track,i,f.sectionBeat,base,t)
     f.songKey=screen.key
+    f.drive=inShow&&!f.pinned?screen.drive:0
+    f.surge=f.drive>=.35?screen.surge:0
+    // Resolve against the destination section even during the ascent.
+    // Keep the score's manual form, enable switch and firing time intact.
+    if(burst<100&&f.burstSection===screen.rings&&!track.sections[screen.rings].pinned&&!base.cinema)
+      f.burstForm??='rings'
     f.take=inShow?screen.take:undefined
     f.pictureBefore=inShow&&screen.from
     f.pictureAfter=inShow&&screen.into
@@ -158,6 +164,7 @@ export class Director {
   protect(s:State) {
     const f=this.frame
     f.motion=s.reduceMotion?.15:1; f.steady=s.reduceFlash
+    if(s.reduceFlash||s.reduceMotion)f.surge=0
     s.laserHeight=Math.max(5,s.laserHeight)
     if(s.reduceFlash){
       s.flash=0; s.strobePeak=0; f.kick*=.07; f.low*=.35; f.hat=f.snare=f.note=f.mic=0

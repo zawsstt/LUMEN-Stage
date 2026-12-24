@@ -78,6 +78,8 @@ export class Session {
       if(params.get('library')==='online'){
         desk.tab='在线'
         desk.drawer=true
+      }else if(params.get('library')==='custom'){
+        desk.dialog='local'
       }else say(matchMedia('(pointer:coarse)').matches?'左侧摇杆移动 · 右侧滑动环顾':'W A S D 移动　·　拖动环顾　·　空格跟拍',4700)
     } catch(e) { console.error(e); say('音频启动失败，请重试或检查浏览器的声音设置') }
     finally { desk.entering=false }

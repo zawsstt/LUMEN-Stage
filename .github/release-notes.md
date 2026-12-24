@@ -1,19 +1,19 @@
-[进入现场](https://zawsstt.github.io/LUMEN-Stage/) · [朱雀振翅](https://zawsstt.github.io/LUMEN-Stage/#track=halide&t=48&seat=3&scene=phoenix&relay=ripple&length=32) · [三排接力](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=31&seat=3&scene=shutter&relay=rows) · [金冠烟花](https://zawsstt.github.io/LUMEN-Stage/#track=tide&t=102&seat=3) · [实时调试台](https://zawsstt.github.io/LUMEN-Stage/desk/#track=tide&t=27&seat=3)
+[导入一首歌](https://zawsstt.github.io/LUMEN-Stage/#library=custom&seat=3) · [进入现场](https://zawsstt.github.io/LUMEN-Stage/) · [实时调试台](https://zawsstt.github.io/LUMEN-Stage/desk/) · [灯光手册](https://github.com/zawsstt/LUMEN-Stage/blob/v1.5.0/docs/lighting.md)
 
-## v1.4.0 · 联屏接力与七种烟花
+## v1.5.0 · 按歌曲节奏自动编排
 
-[![朱雀振翅](https://raw.githubusercontent.com/zawsstt/LUMEN-Stage/v1.4.0/docs/visuals/phoenix.jpg)](https://zawsstt.github.io/LUMEN-Stage/#track=halide&t=48&seat=3&scene=phoenix&relay=ripple&length=32)
+[![分光晶栅与成对扫灯](https://raw.githubusercontent.com/zawsstt/LUMEN-Stage/v1.5.0/docs/visuals/staging-prism.jpg)](https://zawsstt.github.io/LUMEN-Stage/#library=custom&seat=3)
 
-- **20 幅全景**覆盖山海、星际和城市。多数主景持续 24 至 40 拍。相邻画面在拍点两侧继续运动，逐区交接。原有游龙、光梭等七景的入口仍然可用。
-- **12 套动态图案**按曲目和高潮位置编排。连续短高潮可保留圆屏的主体，另一路画面沿翼屏和花瓣完成踩点。内置曲按曲库顺序播放，前十二次主图案各不相同。
-- **8 种分块联动**可在「现场设置」里单独选择，手动主题还可切换 16、32 或 48 拍的循环时长。分享内置曲会保留选择。经典图案、局部指定、减少动态和减少闪烁继续生效。
-- **7 种烟花**有各自的轨迹、颜色和分组延时。火焰喷口分批启动，遇到过短的段落会收掉后续回应。查看[七首内置曲对应的烟花时间表](https://github.com/zawsstt/LUMEN-Stage/blob/v1.4.0/docs/lighting.md#七种烟花)。
+- **联屏、均衡、扫灯**　按导入曲目的底鼓、停顿和段落强弱选择舞台编排。可以单独调整当前歌曲。原来的内置曲目和手动选景保留各自的编排。
+- **短高潮**　连续几次重拍可以沿用同一个动态几何主体。鼓点回来时，两翼成对扫出，花瓣和灯带依次响应。烟花升空时，激光为它让出空间。
+- **落点修正**　音频被识别为半速时，检查低频空隙、连续强拍和起音位置，减少灯光抢拍。手工指定的烟花在调整阈值后仍能保留。
+- **手机操作**　从上方链接进入即可选择自己的音频。短乐段用紧凑标识，烟花开关和时间保持在一起。
 
-**English** · This release adds overlapping transitions, 20 panoramic scenes, 12 animated peak patterns and eight ways to pass a beat between the 166 LED channels. Keep a subject on the central screen while the wings answer the drums. Choose a 16, 32 or 48 beat cycle, or follow the score. Seven different fireworks have their own timing and trajectories.
+**English** · Imported songs now get a panoramic, balanced or beam-led arrangement based on the rhythm. Sweeps answer returning kicks, a moving motif can span multiple drops, and isolated half-time bursts get an extra timing check. You can override the choice per track.
 
 ## 下载与运行
 
-GitHub Pages 提供内置曲目、本地导入和浏览器在线音源。网易云、QQ 音乐与酷狗的免登录完整音源查询需要本机点播版。可用曲目取决于平台和地区。安装包不含第三方录音。[本机服务指南](https://github.com/zawsstt/LUMEN-Stage/blob/v1.4.0/gateway/README.md)
+GitHub Pages 提供内置曲目、本地导入和浏览器在线音源。网易云、QQ 音乐与酷狗的免登录完整音源查询需要本机点播版。可用曲目取决于平台和地区。安装包不含第三方录音。[本机服务指南](https://github.com/zawsstt/LUMEN-Stage/blob/v1.5.0/gateway/README.md)
 
 | 文件 · Asset | 用途 · Contents |
 | --- | --- |
@@ -28,4 +28,4 @@ GitHub Pages 提供内置曲目、本地导入和浏览器在线音源。网易�
 
 演出及宣传片包含强光与闪烁，入场前可开启「减少闪烁」。The show and film contain bright flashes. You can enable reduced flashes before entry.
 
-[MIT + No Claude · 使用受限的源码公开许可](https://github.com/zawsstt/LUMEN-Stage/blob/main/LICENSE) · [Third-party notices](https://github.com/zawsstt/LUMEN-Stage/blob/v1.4.0/THIRD_PARTY_NOTICES.md)
+[MIT + No Claude · 使用受限的源码公开许可](https://github.com/zawsstt/LUMEN-Stage/blob/main/LICENSE) · [Third-party notices](https://github.com/zawsstt/LUMEN-Stage/blob/v1.5.0/THIRD_PARTY_NOTICES.md)

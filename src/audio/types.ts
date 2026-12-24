@@ -15,6 +15,7 @@ export interface Drop { t: number; score: number; fireworks: boolean; form?:Shel
 // Time (s) and strength interleaved, ordered by attack time. Note values carry
 // a scale degree for the built-in scores and a spectral register for local music.
 export interface Accents { kick:number[]; snare:number[]; hat:number[]; note:number[] }
+export type Staging = 'scenic'|'mixed'|'sweep'
 
 export interface Track {
   id: string
@@ -30,6 +31,7 @@ export interface Track {
   accents?: Accents
   rhythm?: number[]
   arrangement?: { index:number; count:number; name:string }
+  staging?: Staging
 }
 
 export interface AudioSettings {

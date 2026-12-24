@@ -156,7 +156,10 @@ export class Program implements Picture {
     this.position=pos
     this.seed=take?.seed??f.songKey+id*37
     this.direction=take?.direction??1
-    this.phase=still?.5:phaseAt(pos,length,outgoing-anticip,head)
+    // An automatic geometric study can span several drops. Give it a
+    // beat-locked motor independent of the shot length and the crossfade.
+    // Both decoders sample the same motor on either side of a splice.
+    this.phase=still?.5:take?.cycle?(f.beat/take.cycle)%1:phaseAt(pos,length,outgoing-anticip,head)
     this.weight=calm?0:clamp(Math.max(f.kick,.56*f.snare,.22*f.note))
     if(id===Scene.strings&&!still){
       this.cursor=f.cursor
@@ -173,11 +176,13 @@ export class Program implements Picture {
       const strings=other===Scene.strings&&!still
       this.second={
         id:other,direction:cue?.direction??this.direction,
-        phase:still?.5:this.ahead?phaseAt(-end,span,0,anticip):phaseAt(span+pos,span,incoming-head),
+        phase:still?.5:cue?.cycle?(f.beat/cue.cycle)%1:
+          this.ahead?phaseAt(-end,span,0,anticip):phaseAt(span+pos,span,incoming-head),
         weight:this.weight,attacks:strings?f.attacks:undefined,
         cursor:strings?f.cursor:0,period:strings?f.spb:0
       }
     }
+    const adaptive=take?.adaptive
     const marked=!!take&&f.drop>=0&&f.drop<4*f.spb&&f.section!=='drop'
     const route=f.cinemaRoute||(marked?2+(f.songKey+f.dropIndex*3)%8:take?.route)||(motif?2+this.seed%8:Relay.wall)
     this.route=calm?Relay.wall:route
@@ -189,7 +194,8 @@ export class Program implements Picture {
       // Hold the background image through this accent, then open source B.
       this.accent=level*(marked?attack:Math.max(attack,fade(pos/.85)*fade(end/.96)))
       const back=this.accent*fade((pos+head-incoming)/.98)*fade((end-anticip)/1.26)
-      if(!this.second&&back>.001&&(motif||marked||f.cinemaRoute||f.section==='drop'||f.build>.4)){
+      if((!adaptive||f.cinemaRoute)&&!this.second&&back>.001&&
+          (motif||marked||f.cinemaRoute||f.section==='drop'||f.build>.4)){
         const variant=motif?(id-Scene.shutter+5+this.seed%5)%12:this.seed%12
         this.partnerMix=back
         this.partner=true
@@ -202,5 +208,6 @@ export class Program implements Picture {
     const adjacent=!this.partner&&isMotif(this.second?.id??0)?.73:0
     const stage=adjacent+(emphasis-adjacent)*fade(this.transition)
     this.rigFocus=calm?this.focus:this.focus*(1-Math.max(this.accent*.75,attack*.86,stage))
+    if(adaptive&&!calm)this.rigFocus*=1-.87*fade((f.drive-.35)/.42)
   }
 }

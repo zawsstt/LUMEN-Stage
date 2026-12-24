@@ -110,6 +110,7 @@ export function fixtures(root: Group, rig: Rig, noise: DataTexture,show:Sequence
     }
   }
   const c1 = new Color(), c2 = new Color(), c3 = new Color(), tone = new Color(), reply=new Color()
+  const ice=new Color(0xdff7ff),gold=new Color(0xffb453),edge=new Color(0xe793ff),targetTone=new Color()
   const pos = point(0, 0, 0)
   const forward=point(0,0,1)
   const lens = (p: Vector3, r: number, c: Color, v: number,ray=0) => flare.add(p, 0, 0, 0, r, ray, c, v)
@@ -131,6 +132,7 @@ export function fixtures(root: Group, rig: Rig, noise: DataTexture,show:Sequence
     const relay=show.move===Move.relay
     const floor=show.move===Move.floor
     const directed=!f.beamRoute&&!f.strikeStyle
+    const {mix:steer,swing:roll,cross:close}=show.beamPose
     const focus=directed?show.program.rigFocus:0
     // Map opposed banks to one pair of axes. Each bank interpolates between
     // architectural positions over a phrase while individual shutters play
@@ -160,8 +162,27 @@ export function fixtures(root: Group, rig: Rig, noise: DataTexture,show:Sequence
       const gain = show.beams[i]*(1+pulse)
       const white = mono ? .74 : .25+f.build*.5
       tone.copy(directed?(bank?c2:c1):relay&&side!==show.hand?reply:i%3?c2:c1).lerp(c3, white)
+      let radius=calm?6.3:mono?2.1:fanOut?4.9:3.5
+      if(steer){
+        // Facing out, four parallel wing pairs frame the image. Their odd
+        // and even axes then pass one another high above the ribbon. The
+        // pair on the arch closes into a narrow X every second pass.
+        const column=Math.floor(i%12/3)
+        const reach=bank?18-55*close:
+          10+4*column-(14+20*column)*roll*roll+(column%2?-15:15)*roll
+        dx+=(side*reach-dx)*steer
+        dy+=((bank?79:71+roll*5)-dy)*steer
+        dz+=((bank?16:21)-dz)*steer
+        radius+=((bank?1.55:3.25)-radius)*steer
+        if(bank)targetTone.copy(c3).lerp(ice,.67)
+        else{
+          targetTone.copy(c2).lerp(c3,.23)
+          if(column===3)targetTone.lerp(edge,.25)
+        }
+        tone.lerp(targetTone,steer)
+      }
       const source=devices.point(p,dx,dy,dz)
-      cone.add(source,dx,dy,dz,.14*width,(calm?6.3:mono?2.1:fanOut?4.9:3.5)*width,tone,gain*haze*.78)
+      cone.add(source,dx,dy,dz,.14*width,radius*width,tone,gain*haze*.78)
       lens(source,2.19,c3,gain*1.6)
     }
 
@@ -174,12 +195,17 @@ export function fixtures(root: Group, rig: Rig, noise: DataTexture,show:Sequence
       const spot=floorHeads.indexOf(i)
       if(spot>=0){
         const outer=spot===0||spot===3
-        const x=side*((outer?29:6)+(outer?10:6)*Math.sin((directed?sweep*1.5:theta*2.1)+(outer?0:1.4))*f.motion)
-        const z=(outer?46:60)+Math.cos((directed?sweep:theta*2.2)+(outer?.62:0))*16*f.motion
+        let x=side*((outer?29:6)+(outer?10:6)*Math.sin((directed?sweep*1.5:theta*2.1)+(outer?0:1.4))*f.motion)
+        let z=(outer?46:60)+Math.cos((directed?sweep:theta*2.2)+(outer?.62:0))*16*f.motion
+        if(outer&&steer){
+          x+=(side*(31+roll*9)-x)*steer
+          z+=(42+close*16-z)*steer
+        }
         const source=devices.point(p,x-p.x,-p.y,z-p.z,true,.81)
         const dx=x-source.x,dy=-source.y,dz=z-source.z
         const radius=width*(outer?4.1:3.32)
         tone.copy(outer?reply:c2).lerp(c3,mono?.64:.025)
+        if(outer&&steer)tone.lerp(gold,.82*steer)
         pool.set(spot,x,z,radius,dx,dy,dz,tone,gain)
         axis.set(dx,dy,dz).normalize()
         view.subVectors(camera.position,source).normalize()
@@ -205,21 +231,23 @@ export function fixtures(root: Group, rig: Rig, noise: DataTexture,show:Sequence
     for (let i=0;i<blinders.length;i++)lens(pos.copy(blinders[i]).addScaledVector(forward,.046),1.86+f.flash*4.7,c3,show.blinders[i]*5.6,.38)
 
     const canopy = f.pattern === 6 || f.pattern === 9
-    const density = canopy ? 7 : 3
+    const guided=steer>0&&show.program.focus>.68
+    const density = canopy && !guided ? 7 : 3
     const safe = Math.max(5, f.laserHeight)
     for (let i = 0; i < lasers.length; i++) {
       const p = lasers[i]
       pos.set(p.x, Math.max(safe + .3, p.y), p.z)
       const side = Math.sign(p.x)
-      const color = i % 2 ? c1 : c2
+      const color = guided?tone.copy(c2).lerp(ice,.22):i%2?c1:c2
       const index = Math.abs(p.x) / 55
-      const dx = side * ((i % 2 ? -1 : 1) * 39 + 38 * Math.sin(theta + index * 3) * f.motion)
+      const dx = guided ? side*(-Math.abs(p.x)*2.7-16+roll*29):
+        side * ((i % 2 ? -1 : 1) * 39 + 38 * Math.sin(theta + index * 3) * f.motion)
       // The safety line applies to the entire cone, including its outer edge.
-      const target = safe + 4 + (1 + Math.sin(theta * .62 + index * 4) * f.motion) * (canopy ? 27 : 9)
-      const spread = canopy ? 42 : 17
+      const target = guided?safe+39+22*close:safe + 4 + (1 + Math.sin(theta * .62 + index * 4) * f.motion) * (canopy ? 27 : 9)
+      const spread = guided?12+9*close:canopy ? 42 : 17
       const dy = target - pos.y
-      const gain = show.lasers[i] * (canopy ? 1.06 : mono || calm ? .21 : .72)
-      fan.add(pos, dx, dy, 174, .08, spread, color, gain * haze * (canopy ? .78 : .12))
+      const gain = show.lasers[i] * (guided?.86:canopy ? 1.06 : mono || calm ? .21 : .72)
+      fan.add(pos, dx, dy, 174, .08, spread, color, gain * haze * (guided?.19:canopy ? .78 : .12))
       for (let j = 0; j < density; j++) {
         cone.add(pos, dx + (j / (density - 1) * 2 - 1) * spread, dy, 174,
           .093, .42, color, gain * haze * (j === 0 || j === density - 1 ? 1.76 : .82))

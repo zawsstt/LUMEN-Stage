@@ -73,6 +73,7 @@ export class Banks {
     const motif=isMotif(show.id)
     const echo=show.partnerMix
     const calm=f.steady||f.motion<1
+    const surge=!calm&&!f.cinema&&!f.cinemaRoute&&motif?f.surge:0
     for(const {id,side,h,x,core,wing,petal,half,inner,radius,sector,lane} of geometry){
       let band=0
       switch(route){
@@ -123,7 +124,10 @@ export class Banks {
       // During the opening chord the centre stays legible. A real shell
       // passes its ignition outward in half-beat pairs, along the upper bank.
       const fire=wave(shell-1.5*radius,.52)*(h===0?1:.46)
-      const energy=clamp(max(band,fire))
+      // The prism stays intact as its centre sends a single paired wave
+      // through the petals and out across the upper and lower ribbons.
+      const front=surge?wave(1.68*(1-surge)-radius-.09*h,.43):0
+      const energy=clamp(max(band,fire,front))
       this.energy[id]=energy*accented
       let second=0
       if(dissolve){
