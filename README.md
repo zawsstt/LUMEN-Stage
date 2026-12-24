@@ -15,7 +15,7 @@
 <p align="center">把一首歌拖进浏览器，站到调音塔，看第一声底鼓如何点亮整座舞台。</p>
 
 <p align="center">
-  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.5.0" src="https://img.shields.io/badge/release-v1.5.0-167c77?style=flat-square"></a>
+  <a href="https://github.com/zawsstt/LUMEN-Stage/releases/latest"><img alt="Release v1.5.1" src="https://img.shields.io/badge/release-v1.5.1-167c77?style=flat-square"></a>
   <img alt="Three.js r187" src="https://img.shields.io/badge/Three.js-r187-202833?style=flat-square">
   <img alt="Svelte 5" src="https://img.shields.io/badge/Svelte-5-cd4723?style=flat-square">
   <img alt="WebGPU / WebGL 2" src="https://img.shields.io/badge/WebGPU-WebGL%202-315d96?style=flat-square">
@@ -96,11 +96,11 @@
 
 ## 下载与本机运行
 
-| v1.5.0 · 下载 | 用途与环境 |
+| v1.5.1 · 下载 | 用途与环境 |
 | --- | --- |
-| [免登录点播版](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.5.0/LUMEN-Stage-v1.5.0-guest.zip) | 本机三平台点播，需要 Node.js 24+ 和 Python 3.10+。 |
-| [预构建网页包](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.5.0/LUMEN-Stage-v1.5.0-web.zip) | 解压后部署到 HTTPS 静态网站，含演出、调试台和宣传片。 |
-| [源码包](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.5.0/LUMEN-Stage-v1.5.0-source.zip) | 开发与调试，需要 Node.js 24+。 |
+| [免登录点播版](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.5.1/LUMEN-Stage-v1.5.1-guest.zip) | 本机三平台点播，需要 Node.js 24+ 和 Python 3.10+。 |
+| [预构建网页包](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.5.1/LUMEN-Stage-v1.5.1-web.zip) | 解压后部署到 HTTPS 静态网站，含演出、调试台和宣传片。 |
+| [源码包](https://github.com/zawsstt/LUMEN-Stage/releases/download/v1.5.1/LUMEN-Stage-v1.5.1-source.zip) | 开发与调试，需要 Node.js 24+。 |
 
 首次联网打开后，等待主舞台缓存完成，即可离线播放内置音乐和导入本地歌曲。清除站点数据后需重新联网。在线搜索与点播始终需要网络。
 

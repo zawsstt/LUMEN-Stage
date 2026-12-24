@@ -152,3 +152,56 @@ test('an override only changes this import and a pinned look retains control',()
   assert.equal(at(41,{reduceMotion:true}).picture.phase,.5)
   assert.equal(playback(tracks[0])(30).frame.drive,0)
 })
+
+test('a quiet release carries the same moving geometry across a change of Look',()=>{
+  const track=song()
+  track.staging='sweep'
+  track.accents={kick:[46,1,48.5,1],snare:[],hat:[46.91,.12,47.1,.16],note:[]}
+  track.sections[6].look=track.sections[6].visual!.look='L09'
+  const ref=structuredClone(track),at=playback(track)
+  const left=at(47-1e-6),join=at(47),mid=at(47+60/track.bpm)
+  assert.ok(isMotif(join.picture.id))
+  assert.equal(join.picture.id,left.picture.id)
+  assert.equal(join.picture.seed,left.picture.seed)
+  assert.equal(join.picture.route,left.picture.route)
+  assert.equal(join.frame.look,'L09')
+  assert.ok(Math.abs(join.picture.phase-left.picture.phase)<1e-5)
+  assert.ok(join.picture.focus>.999&&left.picture.focus>.999)
+  assert.ok(Math.abs(mid.picture.focus-.5)<.00001)
+  assert.equal(at(47+120/track.bpm+.001).picture.id,Scene.idle)
+  assert.deepEqual(at(47),join)
+  assert.deepEqual(track,ref)
+  const end=at(68)
+  assert.ok(isMotif(end.picture.id))
+  assert.equal(at(69).picture.id,Scene.idle)
+})
+
+test('a real attack, a manual mark or a locked section keeps the original cut',()=>{
+  const run=(change:(t:Track)=>void)=>{
+    const track=song()
+    track.staging='sweep'
+    track.accents={kick:[],snare:[],hat:[],note:[]}
+    change(track)
+    assert.equal(playback(track)(47).picture.id,Scene.idle)
+  }
+  run(t=>t.accents!.kick.push(47.03,.9))
+  run(t=>t.accents!.snare.push(46.9,.7))
+  run(t=>t.accents!.note.push(47.59,0))
+  run(t=>t.accents!.hat.push(47,.6))
+  run(t=>t.drops.push({t:47.01,fireworks:false,score:.77}))
+  run(t=>t.sections[6].pinned=true)
+  run(t=>t.sections[5].pinned=true)
+  run(t=>t.sections[7].t=47.65)
+})
+
+test('moving a mark in place refreshes the handover without redealing the geometry',()=>{
+  const track=song()
+  track.staging='sweep'
+  track.accents={kick:[],snare:[],hat:[],note:[]}
+  const at=playback(track),held=at(47).picture
+  assert.ok(isMotif(held.id))
+  track.drops[1].t=47.025
+  assert.equal(at(47).picture.id,Scene.idle)
+  track.drops[1].t=41
+  assert.deepEqual(at(47).picture,held)
+})

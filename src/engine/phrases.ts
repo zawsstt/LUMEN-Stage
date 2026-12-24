@@ -2,7 +2,7 @@ import { musicalBeat } from '../audio/phase.ts'
 import type { Section,Track } from '../audio/types.ts'
 import { config, type State } from '../config/runtime.ts'
 import { Scene as S,Relay,isMotif } from './repertoire.ts'
-import { bassReturns,stagingDrive,stagingFor,surgeAt } from './drive.ts'
+import { bassReturns,quietRelease,stagingDrive,stagingFor,surgeAt } from './drive.ts'
 
 export type ImageCue={id:number;direction:number;route:number;seed:number;span:number;cycle?:number}
 export type Take=ImageCue&{
@@ -256,6 +256,20 @@ export function arrange(track:Track,imports?:ImportPatterns) {
       }
     }
   }
+  if(mode==='sweep'||mode==='mixed'){
+    // Finish the outgoing movement over the palette swap. The same motor
+    // crosses the bar line, then dissolves into the next local pattern.
+    for(let i=1;i<cuts.length;i++){
+      const prev=cuts[i-1].at(-1),first=cuts[i][0]
+      if(!prev?.cycle||first?.id!==S.idle||!live(track.sections[i-1],config.defaults)||
+        !live(track.sections[i],config.defaults)||!quietRelease(track,i))continue
+      const span=Math.min(2,first.span*.34)
+      if(span<1||prev.span<3)continue
+      cuts[i].unshift({...prev,start:0,span})
+      first.start+=span
+      first.span-=span
+    }
+  }
   tiePhrases(track,cuts,!!mode)
   const rings=peak>=0&&cuts[peak][0]?.id===S.spectrum?peak:-1
   return {key,cuts,drive,rings,returns:drive>=.35?bassReturns(track):[]}
@@ -270,7 +284,7 @@ function tiePhrases(track:Track,cuts:Take[][],adaptive:boolean){
   const groups:Group[]=[]
   for(const [section,row] of cuts.entries())for(const take of row){
     const s=track.sections[section],last=groups.at(-1)
-    const canTie=s.type!=='outro'&&live(s,config.defaults)
+    const canTie=(s.type!=='outro'||adaptive&&!!take.cycle)&&live(s,config.defaults)
     const cell={section,take}
     const short=take.span<7.999
     const link=adaptive?take.id===last?.main.id:
@@ -326,6 +340,7 @@ export class ScreenScore {
   private track?:Track
   private run?:ReturnType<typeof arrange>
   private timing:Section[]=[]
+  private marks:{t:number;active:boolean}[]=[]
   private tempo=0
   private duration=0
   private offset=0
@@ -338,6 +353,8 @@ export class ScreenScore {
     if(!this.run||track!==this.track||this.tempo!==track.bpm||this.duration!==track.duration||
         this.offset!==track.offset||this.rhythm!==track.rhythm||this.version!==(track.arrangement?.index??-1)||
         this.accents!==track.accents||this.staging!==track.staging||
+        this.marks.length!==track.drops.length||track.drops.some((d,i)=>
+          this.marks[i].t!==d.t||this.marks[i].active!==(d.score>0))||
         this.timing.length!==sections.length||sections.some((s,j)=>{
           const old=this.timing[j]
           return s.t!==old.t||s.type!==old.type||s.e!==old.e||s.visual!==old.visual||s.pinned!==old.pinned||s.look!==old.look
@@ -350,6 +367,7 @@ export class ScreenScore {
       this.accents=track.accents
       this.staging=track.staging
       this.version=track.arrangement?.index??-1
+      this.marks=track.drops.map(d=>({t:d.t,active:d.score>0}))
       this.timing=sections.map(s=>({...s}))
       this.run=arrange(track,this.imports)
     }

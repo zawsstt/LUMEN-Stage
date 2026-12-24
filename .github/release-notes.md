@@ -1,19 +1,20 @@
-[导入一首歌](https://zawsstt.github.io/LUMEN-Stage/#library=custom&seat=3) · [进入现场](https://zawsstt.github.io/LUMEN-Stage/) · [实时调试台](https://zawsstt.github.io/LUMEN-Stage/desk/) · [灯光手册](https://github.com/zawsstt/LUMEN-Stage/blob/v1.5.0/docs/lighting.md)
+[导入一首歌](https://zawsstt.github.io/LUMEN-Stage/#library=custom&seat=3) · [进入现场](https://zawsstt.github.io/LUMEN-Stage/) · [实时调试台](https://zawsstt.github.io/LUMEN-Stage/desk/) · [灯光手册](https://github.com/zawsstt/LUMEN-Stage/blob/v1.5.1/docs/lighting.md)
 
-## v1.5.0 · 按歌曲节奏自动编排
+## v1.5.1 · 让动态画面跨过安静的换色点
 
-[![分光晶栅与成对扫灯](https://raw.githubusercontent.com/zawsstt/LUMEN-Stage/v1.5.0/docs/visuals/staging-prism.jpg)](https://zawsstt.github.io/LUMEN-Stage/#library=custom&seat=3)
+[![分光晶栅与成对扫灯](https://raw.githubusercontent.com/zawsstt/LUMEN-Stage/v1.5.1/docs/visuals/staging-prism.jpg)](https://zawsstt.github.io/LUMEN-Stage/#library=custom&seat=3)
 
+- **安静的收尾**　高潮结束后遇到空拍，原有几何画面可以跨过底图和配色切换点，最多再延续两拍。下一段有明确起音或手动标记时保留原落点。拖动标记会更新过渡，保留已经选好的图案。
 - **联屏、均衡、扫灯**　按导入曲目的底鼓、停顿和段落强弱选择舞台编排。可以单独调整当前歌曲。原来的内置曲目和手动选景保留各自的编排。
 - **短高潮**　连续几次重拍可以沿用同一个动态几何主体。鼓点回来时，两翼成对扫出，花瓣和灯带依次响应。烟花升空时，激光为它让出空间。
 - **落点修正**　音频被识别为半速时，检查低频空隙、连续强拍和起音位置，减少灯光抢拍。手工指定的烟花在调整阈值后仍能保留。
 - **手机操作**　从上方链接进入即可选择自己的音频。短乐段用紧凑标识，烟花开关和时间保持在一起。
 
-**English** · Imported songs now get a panoramic, balanced or beam-led arrangement based on the rhythm. Sweeps answer returning kicks, a moving motif can span multiple drops, and isolated half-time bursts get an extra timing check. You can override the choice per track.
+**English** · During a quiet release, a moving motif now carries over the palette change for up to two beats. New attacks and manual cues keep their timing. Imported songs get a panoramic, balanced or beam-led arrangement based on the rhythm. Sweeps answer returning kicks, a moving motif can span multiple drops, and isolated half-time bursts get an extra timing check. You can override the choice per track.
 
 ## 下载与运行
 
-GitHub Pages 提供内置曲目、本地导入和浏览器在线音源。网易云、QQ 音乐与酷狗的免登录完整音源查询需要本机点播版。可用曲目取决于平台和地区。安装包不含第三方录音。[本机服务指南](https://github.com/zawsstt/LUMEN-Stage/blob/v1.5.0/gateway/README.md)
+GitHub Pages 提供内置曲目、本地导入和浏览器在线音源。网易云、QQ 音乐与酷狗的免登录完整音源查询需要本机点播版。可用曲目取决于平台和地区。安装包不含第三方录音。[本机服务指南](https://github.com/zawsstt/LUMEN-Stage/blob/v1.5.1/gateway/README.md)
 
 | 文件 · Asset | 用途 · Contents |
 | --- | --- |
@@ -28,4 +29,4 @@ GitHub Pages 提供内置曲目、本地导入和浏览器在线音源。网易�
 
 演出及宣传片包含强光与闪烁，入场前可开启「减少闪烁」。The show and film contain bright flashes. You can enable reduced flashes before entry.
 
-[MIT + No Claude · 使用受限的源码公开许可](https://github.com/zawsstt/LUMEN-Stage/blob/main/LICENSE) · [Third-party notices](https://github.com/zawsstt/LUMEN-Stage/blob/v1.5.0/THIRD_PARTY_NOTICES.md)
+[MIT + No Claude · 使用受限的源码公开许可](https://github.com/zawsstt/LUMEN-Stage/blob/main/LICENSE) · [Third-party notices](https://github.com/zawsstt/LUMEN-Stage/blob/v1.5.1/THIRD_PARTY_NOTICES.md)

@@ -113,3 +113,24 @@ export function trackDrive(track:Track):number{
   const evidence=unit(weight/10)*unit(density/.9)*unit(weight/count/.75)*(.62+.38*unit(body+support))
   return unit(drive*evidence)
 }
+
+// A change of material in a rest must not read as an extra downbeat.
+// Test both sides of the join, including the pickup of the next phrase.
+export function quietRelease(track:Track,index:number){
+  const a=track.accents,at=track.sections[index]?.t
+  if(!a||at==null||track.sections[index-1]?.type!=='drop'||track.sections[index].type==='drop')return false
+  const lead=Math.min(.52,Math.max(.32,36/track.bpm))
+  const until=at+120/track.bpm
+  if(track.drops.some(d=>d.t>=at-lead&&d.t<=until))return false
+  for(const hits of [a.kick,a.snare,a.hat,a.note]){
+    let lo=0,hi=hits.length>>1
+    while(lo<hi){
+      const i=(lo+hi)>>>1
+      if(hits[i*2]<at-lead)lo=i+1
+      else hi=i
+    }
+    for(let i=lo*2;i+1<hits.length&&hits[i]<=until;i+=2)
+      if(hits===a.note||hits[i+1]>=.42)return false
+  }
+  return true
+}
